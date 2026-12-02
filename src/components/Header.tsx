@@ -35,7 +35,7 @@ export function Header({
   return (
     <header
       className={clsx(
-        "z-50 flex items-center justify-between gap-6 border-b border-arcana-gold/10 bg-arcana-ink/80 px-6 py-4 backdrop-blur-sm",
+        "z-50 flex items-center justify-between gap-6 border-b border-arcana-accent/10 bg-arcana-ink/80 px-6 py-4 backdrop-blur-sm",
         fixed && "fixed inset-x-0 top-0",
         className,
       )}
@@ -43,7 +43,7 @@ export function Header({
       <Link
         href={brandHref}
         aria-label={brandLabel}
-        className="group flex items-center gap-2 font-serif text-xl tracking-wide text-arcana-parchment transition-colors hover:text-arcana-gold"
+        className="group flex items-center gap-2 font-serif text-xl tracking-wide text-arcana-parchment transition-colors hover:text-arcana-accent"
       >
         {brand}
       </Link>
