@@ -1,14 +1,33 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
-import { Button } from "./Button.js";
+import { Button, buttonVariants } from "./Button.js";
 
 describe("Button", () => {
   it("renders a primary medium button by default", () => {
     render(<Button>Begin</Button>);
     const button = screen.getByRole("button", { name: "Begin" });
     expect(button).toHaveAttribute("type", "button");
-    expect(button).toHaveClass("bg-arcana-accent", "px-6", "py-3");
+    expect(button).toHaveClass("bg-arcana-accent", "px-6", "py-3", "rounded-md");
+    expect(button).not.toHaveClass("rounded-full");
+  });
+
+  it("renders a pill with shape=\"pill\" without changing the size padding", () => {
+    render(
+      <Button shape="pill" variant="ghost">
+        Try again
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Try again" });
+    expect(button).toHaveClass("rounded-full", "px-6", "py-3");
+    expect(button).not.toHaveClass("rounded-md");
+  });
+
+  it("exposes the shape on buttonVariants for links styled as buttons", () => {
+    const classes = buttonVariants({ shape: "pill", size: "lg" }).split(" ");
+    expect(classes).toContain("rounded-full");
+    expect(classes).not.toContain("rounded-md");
+    expect(buttonVariants().split(" ")).toContain("rounded-md");
   });
 
   it("applies variant and size classes", () => {

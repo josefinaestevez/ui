@@ -8,6 +8,7 @@ const meta = {
   argTypes: {
     variant: { control: "inline-radio", options: ["primary", "ghost", "danger"] },
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
+    shape: { control: "inline-radio", options: ["rounded", "pill"] },
   },
 } satisfies Meta<typeof Button>;
 
@@ -30,6 +31,18 @@ export const Sizes: Story = {
       <Button {...args} size="sm">Small</Button>
       <Button {...args} size="md">Medium</Button>
       <Button {...args} size="lg">Large</Button>
+    </div>
+  ),
+};
+
+export const Pill: Story = { args: { shape: "pill", children: "Calculate my transits" } };
+
+export const Shapes: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-4">
+      <Button {...args} shape="rounded">Rounded</Button>
+      <Button {...args} shape="pill">Pill</Button>
+      <Button {...args} shape="pill" variant="ghost">Try again</Button>
     </div>
   ),
 };
