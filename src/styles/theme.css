@@ -1,0 +1,43 @@
+@source "./**/*.js";
+
+@theme {
+  --color-arcana-gold: #a78bfa;
+  --color-arcana-ink: #0d0d0f;
+  --color-arcana-parchment: #f5ecd7;
+  --color-arcana-mist: #a89f94;
+
+  --animate-card-enter: card-enter 0.5s ease-out both;
+  --animate-float-down: float-down 4s ease-in-out infinite;
+  --animate-pulse-glow: pulse-glow 2s ease-in-out infinite;
+}
+
+@theme inline {
+  --font-serif: var(--font-cormorant, "Cormorant Garamond"), Georgia, serif;
+  --font-sans: var(--font-inter, "Inter Variable"), system-ui, sans-serif;
+}
+
+@keyframes card-enter {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@keyframes float-down {
+  0%   { transform: translateY(0px) scale(0.4);  opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translateY(120px) scale(1);  opacity: 0; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.15); }
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-arcana-ink);
+    color: var(--color-arcana-parchment);
+    scroll-behavior: smooth;
+  }
+}
