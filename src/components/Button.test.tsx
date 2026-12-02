@@ -8,7 +8,7 @@ describe("Button", () => {
     render(<Button>Begin</Button>);
     const button = screen.getByRole("button", { name: "Begin" });
     expect(button).toHaveAttribute("type", "button");
-    expect(button).toHaveClass("bg-arcana-gold", "px-6", "py-3");
+    expect(button).toHaveClass("bg-arcana-accent", "px-6", "py-3");
   });
 
   it("applies variant and size classes", () => {

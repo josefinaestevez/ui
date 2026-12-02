@@ -4,7 +4,7 @@ import { Header } from "./Header.js";
 
 const brand = (
   <>
-    <span aria-hidden className="text-lg text-arcana-gold/60 group-hover:text-arcana-gold">
+    <span aria-hidden className="text-lg text-arcana-accent/60 group-hover:text-arcana-accent">
       ✦
     </span>
     Veyra

@@ -24,7 +24,7 @@ export interface FooterProps {
 }
 
 const linkClass =
-  "rounded-sm font-sans text-xs uppercase tracking-widest transition-colors hover:text-arcana-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-gold/60";
+  "rounded-sm font-sans text-xs uppercase tracking-widest transition-colors hover:text-arcana-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60";
 
 export function Footer({
   children,
@@ -38,7 +38,7 @@ export function Footer({
   return (
     <footer
       className={clsx(
-        "z-50 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-arcana-gold/10 bg-arcana-ink/80 px-6 py-4 text-arcana-mist/40 backdrop-blur-sm",
+        "z-50 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-arcana-accent/10 bg-arcana-ink/80 px-6 py-4 text-arcana-mist/40 backdrop-blur-sm",
         fixed && "fixed inset-x-0 bottom-0",
         className,
       )}

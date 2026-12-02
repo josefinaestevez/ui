@@ -4,12 +4,12 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { Spinner } from "./Spinner.js";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-md font-sans font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-gold focus-visible:ring-offset-2 focus-visible:ring-offset-arcana-ink disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 rounded-md font-sans font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent focus-visible:ring-offset-2 focus-visible:ring-offset-arcana-ink disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        primary: "bg-arcana-gold text-arcana-ink hover:bg-arcana-gold/90",
-        ghost: "border border-arcana-gold/40 text-arcana-parchment hover:bg-arcana-gold/10",
+        primary: "bg-arcana-accent text-arcana-ink hover:bg-arcana-accent/90",
+        ghost: "border border-arcana-accent/40 text-arcana-parchment hover:bg-arcana-accent/10",
         danger: "border border-red-500/40 text-red-400 hover:bg-red-500/10",
       },
       size: {

@@ -37,4 +37,11 @@ describe("Header", () => {
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
+
+  it("is not fixed by default and can opt in with fixed", () => {
+    const { container, rerender } = render(<Header brand="Veyra" />);
+    expect(container.querySelector("header")).not.toHaveClass("fixed");
+    rerender(<Header brand="Veyra" fixed />);
+    expect(container.querySelector("header")).toHaveClass("fixed", "top-0");
+  });
 });
