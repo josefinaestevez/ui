@@ -42,7 +42,12 @@ export const Card = forwardRef<HTMLElement, CardProps>(function Card(
   const Tag = as as ElementType;
   const Heading = headingTags[headingLevel];
   const hasTitle = isPresent(title);
-  const labelled = hasTitle && (as === "section" || as === "article");
+  // Label landmarks by their title, unless the caller already named them.
+  const labelled =
+    hasTitle &&
+    (as === "section" || as === "article") &&
+    props["aria-label"] === undefined &&
+    props["aria-labelledby"] === undefined;
   return (
     <Tag
       aria-labelledby={labelled ? titleId : undefined}

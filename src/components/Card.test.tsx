@@ -89,4 +89,13 @@ describe("Card", () => {
     expect(html).toMatch(/^<article aria-labelledby="[^"]+" class="[^"]*rounded-xl/);
     expect(html).toContain("<h3");
   });
+
+  it("keeps a caller's aria-label instead of labelling by the title", () => {
+    render(
+      <Card as="section" title="Title" aria-label="Override">
+        Body
+      </Card>,
+    );
+    expect(screen.getByRole("region", { name: "Override" })).not.toHaveAttribute("aria-labelledby");
+  });
 });

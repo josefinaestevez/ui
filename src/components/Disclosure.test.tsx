@@ -57,7 +57,7 @@ describe("Disclosure", () => {
     const { container } = render(<Disclosure summary="Terms">Body</Disclosure>);
     const chevron = container.querySelector("summary svg");
     expect(chevron).toHaveAttribute("aria-hidden", "true");
-    expect(chevron).toHaveClass("group-open:rotate-180", "motion-safe:transition-transform");
+    expect(chevron).toHaveClass("[details[open]>summary>&]:rotate-180", "motion-safe:transition-transform");
     expect(chevron).not.toHaveClass("transition-transform");
   });
 
@@ -96,5 +96,21 @@ describe("Disclosure", () => {
     };
     walk(renderDisclosure({ summary: "Terms", children: "Body" }, null));
     expect(functionProps).toEqual([]);
+  });
+
+  it("scopes the open state to its own details, so nested disclosures don't flip each other", () => {
+    const { container } = render(
+      <Disclosure summary="Outer" defaultOpen>
+        <Disclosure summary="Inner">Body</Disclosure>
+      </Disclosure>,
+    );
+    const [outer, inner] = Array.from(container.querySelectorAll("details"));
+    expect(outer).not.toHaveClass("group");
+    expect(inner).not.toHaveClass("group");
+    // The rotation only matches `details[open] > summary > svg`, i.e. the chevron's own details.
+    const innerChevron = inner!.querySelector("summary > svg")!;
+    expect(innerChevron.matches("details[open] > summary > svg")).toBe(false);
+    const outerChevron = outer!.querySelector(":scope > summary > svg")!;
+    expect(outerChevron.matches("details[open] > summary > svg")).toBe(true);
   });
 });
