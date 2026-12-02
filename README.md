@@ -6,7 +6,7 @@ What's inside:
 
 - `theme.css`: the `arcana` colour palette, font stacks, animations and base styles as a Tailwind 4 `@theme`
 - `fonts.css`: self-hosted Cormorant Garamond and Inter (optional)
-- Components: `Button`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`
+- Components: `Button`, `Card`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`
 
 The components carry no routing, auth or data logic. Links are rendered through an injectable `linkComponent`, so the package works with Next.js without depending on it. `AUDIT.md` explains how the two apps were reconciled.
 
@@ -71,7 +71,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Button` and `Spinner` have no client-side state and render in Server Components. `LanguageSwitcher` is marked `"use client"`.
+`Header`, `NavLink`, `Footer`, `Button`, `Card`, `Disclosure` and `Spinner` have no client-side state and render in Server Components. `LanguageSwitcher` is marked `"use client"`.
 
 ```tsx
 import Link from "next/link";
@@ -127,6 +127,31 @@ export function Languages() {
 ```
 
 To style a link as a button, use the exported variants: `<Link href="/transits" className={buttonVariants({ size: "lg" })}>`.
+
+For a fully rounded button, pass `shape="pill"` (to `Button` or `buttonVariants`). It only changes the radius; padding still comes from `size`.
+
+```tsx
+<Button shape="pill">Calculate my transits</Button>
+```
+
+### Card and Disclosure
+
+`Card` is the bordered surface used for content blocks. `variant` is `default` (ink, the usual card), `muted` (fainter, for secondary panels) or `accent` (tinted, for highlighted content). `as` renders a `div` (default), `section`, `article` or `li`. With a `title`, a `section` or `article` is labelled by it; `headingLevel` sets the heading (default `3`) and `eyebrow` adds a small label above it.
+
+`Disclosure` is an expand/collapse built on `<details>`/`<summary>`, so it works without JavaScript. `defaultOpen` starts it expanded, and disclosures that share a `name` form an exclusive accordion (supported in current browsers; older ones let several stay open). `variant="card"` gives it the muted card surface.
+
+```tsx
+import { Card, Disclosure } from "@josefinaestevez/ui";
+
+<Card as="article" eyebrow="Strong" title="Saturn square natal Sun">
+  <p className="text-sm text-arcana-mist">A period of testing structures.</p>
+  <Disclosure summary="Terms in this card" className="mt-4">
+    <dl>…</dl>
+  </Disclosure>
+</Card>
+```
+
+To make a whole card a link, style the link with `cardVariants`: `<Link href="/journal" className={cardVariants({ className: "block hover:border-arcana-accent/30" })}>`.
 
 ## Development
 

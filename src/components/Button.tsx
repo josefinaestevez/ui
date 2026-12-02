@@ -4,7 +4,7 @@ import { forwardRef, type ButtonHTMLAttributes, type MouseEvent } from "react";
 import { Spinner } from "./Spinner.js";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-md font-sans font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent focus-visible:ring-offset-2 focus-visible:ring-offset-arcana-ink disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 font-sans font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent focus-visible:ring-offset-2 focus-visible:ring-offset-arcana-ink disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
   {
     variants: {
       variant: {
@@ -17,10 +17,15 @@ export const buttonVariants = cva(
         md: "px-6 py-3 text-sm",
         lg: "px-8 py-4 text-base",
       },
+      shape: {
+        rounded: "rounded-md",
+        pill: "rounded-full",
+      },
     },
     defaultVariants: {
       variant: "primary",
       size: "md",
+      shape: "rounded",
     },
   },
 );
@@ -42,7 +47,7 @@ function blockWhileLoading(event: MouseEvent<HTMLButtonElement>) {
  * from a Client Component.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant, size, isLoading = false, disabled, className, children, type = "button", onClick, ...props },
+  { variant, size, shape, isLoading = false, disabled, className, children, type = "button", onClick, ...props },
   ref,
 ) {
   return (
@@ -57,7 +62,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-disabled={isLoading || props["aria-disabled"] || undefined}
       aria-busy={isLoading || props["aria-busy"] || undefined}
       onClick={isLoading ? blockWhileLoading : onClick}
-      className={clsx(buttonVariants({ variant, size }), className)}
+      className={clsx(buttonVariants({ variant, size, shape }), className)}
     >
       {isLoading && <Spinner size={16} aria-hidden />}
       {children}
