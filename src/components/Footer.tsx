@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { LinkComponent } from "../types.js";
 
 export interface FooterLink {
@@ -35,10 +35,11 @@ export function Footer({
   fixed = false,
   className,
 }: FooterProps) {
+  const moreById = useId();
   return (
     <footer
       className={clsx(
-        "z-50 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-arcana-accent/10 bg-arcana-ink/80 px-6 py-4 text-arcana-mist/40 backdrop-blur-sm",
+        "z-50 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-arcana-accent/10 bg-arcana-ink/80 px-6 py-4 text-arcana-mist/80 backdrop-blur-sm",
         fixed && "fixed inset-x-0 bottom-0",
         className,
       )}
@@ -46,8 +47,8 @@ export function Footer({
       <div className="flex items-center gap-6">{children}</div>
       <div className="flex flex-wrap items-center gap-6">
         {moreBy.length > 0 && (
-          <nav aria-label={moreByLabel} className="flex items-center gap-3">
-            <span className="font-sans text-xs text-arcana-mist/30">{moreByLabel}</span>
+          <nav aria-labelledby={moreById} className="flex items-center gap-3">
+            <span id={moreById} className="font-sans text-xs text-arcana-mist/80">{moreByLabel}</span>
             <ul className="flex items-center gap-3">
               {moreBy.map((link) => (
                 <li key={link.href}>

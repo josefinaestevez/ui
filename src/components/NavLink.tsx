@@ -1,19 +1,30 @@
 import { clsx } from "clsx";
-import type { LinkComponent, LinkProps } from "../types.js";
+import type { ComponentPropsWithoutRef, ElementType } from "react";
+import type { LinkComponent } from "../types.js";
 
-export interface NavLinkProps extends LinkProps {
+type NavLinkOwnProps<C extends LinkComponent> = {
   active?: boolean;
-  linkComponent?: LinkComponent;
-}
+  /** Router link to render, e.g. `next/link`. Its extra props (like `prefetch`) are accepted too. */
+  linkComponent?: C;
+};
 
-export function NavLink({ active = false, linkComponent: Link = "a", className, ...props }: NavLinkProps) {
+export type NavLinkProps<C extends LinkComponent = "a"> = NavLinkOwnProps<C> &
+  Omit<ComponentPropsWithoutRef<C>, keyof NavLinkOwnProps<C>> & { href: string };
+
+export function NavLink<C extends LinkComponent = "a">({
+  active = false,
+  linkComponent,
+  className,
+  ...props
+}: NavLinkProps<C>) {
+  const Link: ElementType = linkComponent ?? "a";
   return (
     <Link
       aria-current={active ? "page" : undefined}
       className={clsx(
-        "font-sans text-xs uppercase tracking-widest transition-colors hover:text-arcana-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60 rounded-sm",
-        active ? "text-arcana-accent" : "text-arcana-mist/60",
-        className,
+        "rounded-sm font-sans text-xs uppercase tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60",
+        active ? "text-arcana-accent" : "text-arcana-mist/80 hover:text-arcana-mist",
+        className as string | undefined,
       )}
       {...props}
     />

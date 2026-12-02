@@ -7,6 +7,8 @@ export interface HeaderNavItem {
   href: string;
   label: ReactNode;
   active?: boolean;
+  /** Extra props for the link component, e.g. `{ prefetch: false }` for `next/link`. */
+  linkProps?: Record<string, unknown>;
 }
 
 export interface HeaderProps {
@@ -53,7 +55,7 @@ export function Header({
             <ul className="flex items-center gap-6">
               {items.map((item) => (
                 <li key={item.href}>
-                  <NavLink href={item.href} active={item.active} linkComponent={Link}>
+                  <NavLink {...item.linkProps} href={item.href} active={item.active} linkComponent={Link}>
                     {item.label}
                   </NavLink>
                 </li>

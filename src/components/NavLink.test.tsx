@@ -1,0 +1,39 @@
+import { render, screen } from "@testing-library/react";
+import type { LinkProps } from "../types.js";
+import { NavLink } from "./NavLink.js";
+
+function PrefetchLink({ prefetch, ...props }: LinkProps & { prefetch?: boolean }) {
+  return <a data-prefetch={String(prefetch)} {...props} />;
+}
+
+describe("NavLink", () => {
+  it("renders a plain anchor by default", () => {
+    render(<NavLink href="/journal">Journal</NavLink>);
+    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("href", "/journal");
+  });
+
+  it("marks the active link and only dims inactive links on hover", () => {
+    render(
+      <>
+        <NavLink href="/a" active>
+          Active
+        </NavLink>
+        <NavLink href="/b">Inactive</NavLink>
+      </>,
+    );
+    const active = screen.getByRole("link", { name: "Active" });
+    expect(active).toHaveAttribute("aria-current", "page");
+    expect(active).not.toHaveClass("hover:text-arcana-mist");
+    expect(screen.getByRole("link", { name: "Inactive" })).toHaveClass("hover:text-arcana-mist");
+  });
+
+  it("accepts the link component's own props, like next/link's prefetch", () => {
+    // Also a type-level check: `prefetch` must be allowed by NavLinkProps.
+    render(
+      <NavLink href="/journal" linkComponent={PrefetchLink} prefetch={false}>
+        Journal
+      </NavLink>,
+    );
+    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("data-prefetch", "false");
+  });
+});
