@@ -33,6 +33,15 @@ Tailwind does not scan `node_modules`, so the theme registers the package's comp
 @source "../node_modules/@josefinaestevez/ui/dist";
 ```
 
+### Migrating an app that has its own `arcana` theme
+
+Veyra and Phase define the palette themselves, with the accent called `arcana-gold`. In this package it is `arcana-accent` (the colour is purple). Tailwind silently skips utilities it doesn't know, so after removing the app's own `@theme` block, `bg-arcana-gold` and friends would render unstyled with no build error. Rename them first:
+
+```sh
+grep -rl arcana-gold src app components lib 2>/dev/null | xargs sed -i '' 's/arcana-gold/arcana-accent/g'   # macOS sed
+grep -rn arcana-gold . --include='*.ts*' --include='*.css' --exclude-dir=node_modules   # should print nothing
+```
+
 ## Fonts
 
 The theme reads `--font-cormorant` and `--font-inter`, falling back to the family names `"Cormorant Garamond"` and `"Inter Variable"`.

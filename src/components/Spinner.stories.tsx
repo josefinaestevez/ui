@@ -4,7 +4,7 @@ import { Spinner } from "./Spinner.js";
 const meta = {
   title: "Components/Spinner",
   component: Spinner,
-  args: { className: "text-arcana-gold" },
+  args: { className: "text-arcana-accent" },
 } satisfies Meta<typeof Spinner>;
 
 export default meta;

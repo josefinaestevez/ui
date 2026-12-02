@@ -25,4 +25,11 @@ describe("Footer", () => {
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
     expect(screen.getByText("slot")).toBeInTheDocument();
   });
+
+  it("is not fixed by default and can opt in with fixed", () => {
+    const { container, rerender } = render(<Footer />);
+    expect(container.querySelector("footer")).not.toHaveClass("fixed");
+    rerender(<Footer fixed />);
+    expect(container.querySelector("footer")).toHaveClass("fixed", "bottom-0");
+  });
 });

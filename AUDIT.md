@@ -6,7 +6,7 @@ Audited `veyra/src/app/globals.css`, `veyra/src/app/layout.tsx`, `veyra/src/comp
 
 | Token | Veyra | Phase | Chosen |
 | --- | --- | --- | --- |
-| `--color-arcana-gold` | `#A78BFA` | same | same |
+| `--color-arcana-gold` | `#A78BFA` | same | same (renamed `--color-arcana-accent` in the library: the value is purple, not gold) |
 | `--color-arcana-ink` | `#0D0D0F` | same | same |
 | `--color-arcana-parchment` | `#F5ECD7` | same | same |
 | `--color-arcana-mist` | `#A89F94` | same | same |
