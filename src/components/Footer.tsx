@@ -1,0 +1,70 @@
+import { clsx } from "clsx";
+import type { ReactNode } from "react";
+import type { LinkComponent } from "../types.js";
+
+export interface FooterLink {
+  href: string;
+  label: ReactNode;
+}
+
+export const MORE_BY_JOSEFINA = [
+  { href: "https://veyra-one.vercel.app", label: "Veyra" },
+  { href: "https://phase-sandy.vercel.app", label: "Phase" },
+  { href: "https://jochimusica.netlify.app", label: "JOCHI" },
+] as const satisfies readonly FooterLink[];
+
+export interface FooterProps {
+  children?: ReactNode;
+  links?: readonly FooterLink[];
+  moreBy?: readonly FooterLink[];
+  moreByLabel?: string;
+  linkComponent?: LinkComponent;
+  fixed?: boolean;
+  className?: string;
+}
+
+const linkClass =
+  "rounded-sm font-sans text-xs uppercase tracking-widest transition-colors hover:text-arcana-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-gold/60";
+
+export function Footer({
+  children,
+  links = [],
+  moreBy = [],
+  moreByLabel = "More by Josefina",
+  linkComponent: Link = "a",
+  fixed = false,
+  className,
+}: FooterProps) {
+  return (
+    <footer
+      className={clsx(
+        "z-50 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-arcana-gold/10 bg-arcana-ink/80 px-6 py-4 text-arcana-mist/40 backdrop-blur-sm",
+        fixed && "fixed inset-x-0 bottom-0",
+        className,
+      )}
+    >
+      <div className="flex items-center gap-6">{children}</div>
+      <div className="flex flex-wrap items-center gap-6">
+        {moreBy.length > 0 && (
+          <nav aria-label={moreByLabel} className="flex items-center gap-3">
+            <span className="font-sans text-xs text-arcana-mist/30">{moreByLabel}</span>
+            <ul className="flex items-center gap-3">
+              {moreBy.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} className={linkClass}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        {links.map((link) => (
+          <Link key={link.href} href={link.href} className={linkClass}>
+            {link.label}
+          </Link>
+        ))}
+      </div>
+    </footer>
+  );
+}
