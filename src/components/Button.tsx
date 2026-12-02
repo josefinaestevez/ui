@@ -1,0 +1,51 @@
+import { cva, type VariantProps } from "class-variance-authority";
+import { clsx } from "clsx";
+import { forwardRef, type ButtonHTMLAttributes } from "react";
+import { Spinner } from "./Spinner.js";
+
+export const buttonVariants = cva(
+  "inline-flex items-center justify-center gap-2 rounded-md font-sans font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-gold focus-visible:ring-offset-2 focus-visible:ring-offset-arcana-ink disabled:pointer-events-none disabled:opacity-50",
+  {
+    variants: {
+      variant: {
+        primary: "bg-arcana-gold text-arcana-ink hover:bg-arcana-gold/90",
+        ghost: "border border-arcana-gold/40 text-arcana-parchment hover:bg-arcana-gold/10",
+        danger: "border border-red-500/40 text-red-400 hover:bg-red-500/10",
+      },
+      size: {
+        sm: "px-4 py-2 text-xs",
+        md: "px-6 py-3 text-sm",
+        lg: "px-8 py-4 text-base",
+      },
+    },
+    defaultVariants: {
+      variant: "primary",
+      size: "md",
+    },
+  },
+);
+
+export interface ButtonProps
+  extends ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {
+  isLoading?: boolean;
+}
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { variant, size, isLoading = false, disabled, className, children, type = "button", ...props },
+  ref,
+) {
+  return (
+    <button
+      ref={ref}
+      type={type}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
+      className={clsx(buttonVariants({ variant, size }), className)}
+      {...props}
+    >
+      {isLoading && <Spinner size={16} aria-hidden />}
+      {children}
+    </button>
+  );
+});
