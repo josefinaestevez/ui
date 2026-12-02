@@ -1,0 +1,100 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createRef, isValidElement, type ReactElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Disclosure } from "./Disclosure.js";
+
+function details(container: HTMLElement) {
+  return container.querySelector("details") as HTMLDetailsElement;
+}
+
+describe("Disclosure", () => {
+  it("renders a closed details element with the summary as its toggle", () => {
+    const { container } = render(<Disclosure summary="How to read this">Aspects are angles.</Disclosure>);
+    const element = details(container);
+    expect(element).not.toHaveAttribute("open");
+    expect(screen.getByRole("group")).toBe(element);
+    const summary = screen.getByText("How to read this").closest("summary");
+    expect(summary?.parentElement).toBe(element);
+    expect(summary).toHaveClass("focus-visible:ring-2", "focus-visible:ring-arcana-accent/60");
+  });
+
+  it("opens and closes natively when the summary is clicked, without React handlers", async () => {
+    const { container } = render(<Disclosure summary="Terms">Orb: distance from exact.</Disclosure>);
+    const element = details(container);
+    await userEvent.click(screen.getByText("Terms"));
+    expect(element.open).toBe(true);
+    await userEvent.click(screen.getByText("Terms"));
+    expect(element.open).toBe(false);
+  });
+
+  it("maps defaultOpen to the open attribute", () => {
+    const { container } = render(
+      <Disclosure summary="Terms" defaultOpen>
+        Body
+      </Disclosure>,
+    );
+    expect(details(container)).toHaveAttribute("open");
+  });
+
+  it("passes name through for exclusive accordions", () => {
+    const { container } = render(
+      <>
+        <Disclosure summary="One" name="glossary">
+          1
+        </Disclosure>
+        <Disclosure summary="Two" name="glossary">
+          2
+        </Disclosure>
+      </>,
+    );
+    for (const element of container.querySelectorAll("details")) {
+      expect(element).toHaveAttribute("name", "glossary");
+    }
+  });
+
+  it("hides the chevron from assistive tech and only animates it when motion is allowed", () => {
+    const { container } = render(<Disclosure summary="Terms">Body</Disclosure>);
+    const chevron = container.querySelector("summary svg");
+    expect(chevron).toHaveAttribute("aria-hidden", "true");
+    expect(chevron).toHaveClass("group-open:rotate-180", "motion-safe:transition-transform");
+    expect(chevron).not.toHaveClass("transition-transform");
+  });
+
+  it("applies the card variant and forwards refs", () => {
+    const ref = createRef<HTMLDetailsElement>();
+    render(
+      <Disclosure ref={ref} variant="card" summary="How to read this" className="mb-6">
+        Body
+      </Disclosure>,
+    );
+    expect(ref.current).toBeInstanceOf(HTMLDetailsElement);
+    expect(ref.current).toHaveClass("rounded-xl", "border-arcana-accent/10", "mb-6");
+  });
+
+  it("renders on the server as plain markup", () => {
+    const html = renderToStaticMarkup(
+      <Disclosure summary="Terms" defaultOpen name="glossary">
+        Body
+      </Disclosure>,
+    );
+    expect(html).toMatch(/^<details name="glossary" open="" class="[^"]*">\s*<summary/);
+    expect(html).toContain("Body");
+  });
+
+  it("renders no event handlers, so it works without JavaScript", () => {
+    // Walk the element tree Disclosure returns: a function prop anywhere would need client JS
+    // (and would fail to serialise from a Server Component).
+    const renderDisclosure = (Disclosure as unknown as { render: (props: object, ref: null) => ReactElement }).render;
+    const functionProps: string[] = [];
+    const walk = (node: ReactNode) => {
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (!isValidElement(node)) return;
+      const props = node.props as Record<string, unknown>;
+      for (const [key, value] of Object.entries(props)) if (typeof value === "function") functionProps.push(key);
+      walk(props.children as ReactNode);
+    };
+    walk(renderDisclosure({ summary: "Terms", children: "Body" }, null));
+    expect(functionProps).toEqual([]);
+  });
+});
