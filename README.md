@@ -132,7 +132,7 @@ npm run build            # dist/ with .d.ts, "use client" preserved
 npm run build-storybook
 ```
 
-Storybook has a story per component plus an **Introduction/Tokens** page with the palette, typography and motion. Live: https://josefinaestevez.github.io/ui/
+Storybook has a story per component plus an **Introduction/Tokens** page with the palette, typography and motion.
 
 ## Releasing
 
@@ -140,9 +140,9 @@ Releases are automated with [Changesets](https://changesets.dev) and `.github/wo
 
 1. In each PR that changes the package, run `npm run changeset`, pick patch, minor or major, and describe the change. Commit the generated file in `.changeset/`.
 2. When changesets reach `main`, the Release workflow opens (or updates) a **Version Packages** PR that bumps the version in `package.json` and writes `CHANGELOG.md`.
-3. Merging that PR runs the workflow again: it publishes the new version to npm (with provenance), tags it and creates a GitHub release.
+3. Merging that PR runs the workflow again: it publishes the new version to npm, tags it and creates a GitHub release.
 
-Publishing uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) from GitHub Actions, so no npm token is stored in the repo. The trusted publisher is configured on npmjs.com under the package's settings (repository `josefinaestevez/ui`, workflow `release.yml`).
+Publishing uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) from GitHub Actions, so no npm token is stored in the repo. The repo is private, so the published package has no provenance attestation (npm only generates those for public repos); the package itself is public on npm. The trusted publisher is configured on npmjs.com under the package's settings (repository `josefinaestevez/ui`, workflow `release.yml`).
 
 The Version Packages PR is opened with the workflow's own token, so GitHub doesn't run CI on it; the Release workflow runs lint, typecheck and tests before publishing instead.
 
