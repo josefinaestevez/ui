@@ -1,0 +1,40 @@
+import { render, screen, within } from "@testing-library/react";
+import type { LinkProps } from "../types.js";
+import { Header } from "./Header.js";
+
+function TestLink(props: LinkProps) {
+  return <a data-router-link {...props} />;
+}
+
+describe("Header", () => {
+  const items = [
+    { href: "/the-tarot", label: "The Tarot" },
+    { href: "/journal", label: "Journal", active: true },
+  ];
+
+  it("renders the brand and nav items with plain anchors by default", () => {
+    render(<Header brand="Veyra" brandLabel="Veyra — home" items={items} />);
+    expect(screen.getByRole("link", { name: "Veyra — home" })).toHaveAttribute("href", "/");
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(within(nav).getAllByRole("link")).toHaveLength(2);
+  });
+
+  it("renders every link through the injected link component", () => {
+    render(<Header brand="Veyra" items={items} linkComponent={TestLink} />);
+    for (const link of screen.getAllByRole("link")) {
+      expect(link).toHaveAttribute("data-router-link");
+    }
+  });
+
+  it("marks the active item with aria-current", () => {
+    render(<Header brand="Veyra" items={items} />);
+    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "The Tarot" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("renders the actions slot", () => {
+    render(<Header brand="Veyra" actions={<button type="button">Sign in</button>} />);
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  });
+});
