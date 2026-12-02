@@ -123,7 +123,7 @@ npm run build            # dist/ with .d.ts, "use client" preserved
 npm run build-storybook
 ```
 
-Storybook has a story per component plus an **Introduction/Tokens** page with the palette, typography and motion.
+Storybook has a story per component plus an **Introduction/Tokens** page with the palette, typography and motion. Live: https://josefinaestevez.github.io/ui/
 
 ## Releasing
 
