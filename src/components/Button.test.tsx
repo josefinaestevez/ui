@@ -70,4 +70,13 @@ describe("Button", () => {
     await userEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(onSubmit).not.toHaveBeenCalled();
   });
+
+  it("keeps the loading state when the caller passes aria-disabled={false}", () => {
+    render(
+      <Button isLoading aria-disabled={false}>
+        Saving
+      </Button>,
+    );
+    expect(screen.getByRole("button", { name: "Saving" })).toHaveAttribute("aria-disabled", "true");
+  });
 });

@@ -1,39 +1,40 @@
 import { clsx } from "clsx";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import type { LinkComponent } from "../types.js";
 import { NavLink } from "./NavLink.js";
 
-export interface HeaderNavItem {
+export interface HeaderNavItem<C extends LinkComponent = "a"> {
   href: string;
   label: ReactNode;
   active?: boolean;
   /** Extra props for the link component, e.g. `{ prefetch: false }` for `next/link`. */
-  linkProps?: Record<string, unknown>;
+  linkProps?: Partial<Omit<ComponentPropsWithoutRef<C>, "href" | "className" | "children">>;
 }
 
-export interface HeaderProps {
+export interface HeaderProps<C extends LinkComponent = "a"> {
   brand: ReactNode;
   brandHref?: string;
   brandLabel?: string;
-  items?: HeaderNavItem[];
+  items?: HeaderNavItem<C>[];
   navLabel?: string;
   actions?: ReactNode;
-  linkComponent?: LinkComponent;
+  linkComponent?: C;
   fixed?: boolean;
   className?: string;
 }
 
-export function Header({
+export function Header<C extends LinkComponent = "a">({
   brand,
   brandHref = "/",
   brandLabel,
   items = [],
   navLabel = "Main",
   actions,
-  linkComponent: Link = "a",
+  linkComponent,
   fixed = false,
   className,
-}: HeaderProps) {
+}: HeaderProps<C>) {
+  const Link: LinkComponent = linkComponent ?? "a";
   return (
     <header
       className={clsx(
@@ -55,7 +56,7 @@ export function Header({
             <ul className="flex items-center gap-6">
               {items.map((item) => (
                 <li key={item.href}>
-                  <NavLink {...item.linkProps} href={item.href} active={item.active} linkComponent={Link}>
+                  <NavLink {...(item.linkProps as Record<string, unknown> | undefined)} href={item.href} active={item.active} linkComponent={Link}>
                     {item.label}
                   </NavLink>
                 </li>

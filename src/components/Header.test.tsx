@@ -58,4 +58,10 @@ describe("Header", () => {
     );
     expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("data-prefetch", "false");
   });
+
+  it("types linkProps from the link component", () => {
+    // @ts-expect-error a plain <a> has no prefetch prop
+    render(<Header brand="Veyra" items={[{ href: "/j", label: "J", linkProps: { prefetch: false } }]} />);
+    expect(screen.getByRole("link", { name: "J" })).toBeInTheDocument();
+  });
 });
