@@ -1,0 +1,142 @@
+# @josefinaestevez/ui
+
+The shared design system behind [Veyra](https://veyra-one.vercel.app) and [Phase](https://phase-sandy.vercel.app): theme tokens for Tailwind CSS 4 and a small set of accessible React 19 components. Both apps consume this package, so a change to a colour, a font or the header lands in both in one release.
+
+What's inside:
+
+- `theme.css`: the `arcana` colour palette, font stacks, animations and base styles as a Tailwind 4 `@theme`
+- `fonts.css`: self-hosted Cormorant Garamond and Inter (optional)
+- Components: `Button`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`
+
+The components carry no routing, auth or data logic. Links are rendered through an injectable `linkComponent`, so the package works with Next.js without depending on it. `AUDIT.md` explains how the two apps were reconciled.
+
+## Install
+
+```sh
+npm install @josefinaestevez/ui
+```
+
+Peer dependencies: `react` and `react-dom` 19, `tailwindcss` 4.
+
+## Tailwind setup
+
+In the app's global stylesheet, import the theme after Tailwind:
+
+```css
+@import "tailwindcss";
+@import "@josefinaestevez/ui/theme.css";
+```
+
+Tailwind does not scan `node_modules`, so the theme registers the package's compiled components as a source itself. If your setup ignores that, or you prefer to be explicit, add the path relative to the stylesheet (this example is for `app/globals.css`):
+
+```css
+@source "../node_modules/@josefinaestevez/ui/dist";
+```
+
+## Fonts
+
+The theme reads `--font-cormorant` and `--font-inter`, falling back to the family names `"Cormorant Garamond"` and `"Inter Variable"`.
+
+**Next.js (recommended): keep `next/font`.** It preloads and subsets the fonts and avoids layout shift. Use the same variable names:
+
+```tsx
+import { Cormorant_Garamond, Inter } from "next/font/google";
+
+const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700"], variable: "--font-cormorant" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+
+// <html className={`${cormorant.variable} ${inter.variable}`}>
+```
+
+**Anywhere else (Storybook, Vite):** install the optional peers and import the bundled stylesheet:
+
+```sh
+npm install @fontsource/cormorant-garamond @fontsource-variable/inter
+```
+
+```ts
+import "@josefinaestevez/ui/fonts.css";
+```
+
+## Usage with Next.js
+
+`Header`, `NavLink`, `Footer`, `Button` and `Spinner` have no client-side state and render in Server Components. `LanguageSwitcher` is marked `"use client"`.
+
+```tsx
+import Link from "next/link";
+import { Button, Footer, Header, MORE_BY_JOSEFINA } from "@josefinaestevez/ui";
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <Header
+        brand="Veyra"
+        brandLabel="Veyra — return to home"
+        linkComponent={Link}
+        items={[
+          { href: "/the-tarot", label: "The Tarot" },
+          { href: "/journal", label: "Journal", active: true },
+        ]}
+        actions={<Button variant="ghost" size="sm">Sign in</Button>}
+      />
+      {children}
+      <Footer
+        linkComponent={Link}
+        links={[{ href: "/feedback", label: "Feedback" }]}
+        moreBy={MORE_BY_JOSEFINA.filter((project) => project.label !== "Veyra")}
+      />
+    </>
+  );
+}
+```
+
+`LanguageSwitcher` is controlled, so it plugs into whatever i18n state the app has:
+
+```tsx
+"use client";
+
+import { LanguageSwitcher } from "@josefinaestevez/ui";
+import { useLanguage } from "@/contexts/LanguageContext";
+
+const languages = [
+  { code: "en", label: "EN", name: "English" },
+  { code: "es", label: "ES", name: "Español" },
+] as const;
+
+export function Languages() {
+  const { language, setLanguage } = useLanguage();
+  return <LanguageSwitcher languages={languages} value={language} onChange={setLanguage} />;
+}
+```
+
+To style a link as a button, use the exported variants: `<Link href="/transits" className={buttonVariants({ size: "lg" })}>`.
+
+## Development
+
+```sh
+npm install
+npm run storybook        # http://localhost:6006
+npm test                 # Vitest + Testing Library
+npm run lint
+npm run typecheck
+npm run build            # dist/ with .d.ts, "use client" preserved
+npm run build-storybook
+```
+
+Storybook has a story per component plus an **Introduction/Tokens** page with the palette, typography and motion.
+
+## Releasing
+
+Releases use [Changesets](https://changesets.dev):
+
+1. With each change, run `npm run changeset` and describe it (patch, minor or major).
+2. To release, run `npx changeset version` to bump the version and write `CHANGELOG.md`, then commit.
+3. Run `npm run release` to build and publish to npm.
+
+## Consistency
+
+Veyra and Phase both depend on this package. Changes to tokens or component styles here are the way to change the shared look; avoid overriding them in an app, so the two stay identical.
+
+## License
+
+MIT © 2026 Josefina Estevez
