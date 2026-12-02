@@ -1,0 +1,68 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+
+const colors = [
+  { name: "arcana-gold", value: "#a78bfa", use: "Accent, primary actions, focus rings" },
+  { name: "arcana-ink", value: "#0d0d0f", use: "Page background, text on gold" },
+  { name: "arcana-parchment", value: "#f5ecd7", use: "Body text, headings" },
+  { name: "arcana-mist", value: "#a89f94", use: "Secondary text, navigation" },
+];
+
+const meta = {
+  title: "Introduction/Tokens",
+  parameters: { layout: "padded" },
+  tags: ["!autodocs"],
+} satisfies Meta;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Colors: Story = {
+  render: () => (
+    <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
+      {colors.map((color) => (
+        <div key={color.name} className="flex items-center gap-4 rounded-xl border border-arcana-gold/15 p-4">
+          <div className="size-14 shrink-0 rounded-lg border border-arcana-mist/20" style={{ background: color.value }} />
+          <div className="font-sans text-sm">
+            <p className="font-medium text-arcana-parchment">{color.name}</p>
+            <p className="text-arcana-mist">{color.value}</p>
+            <p className="text-xs text-arcana-mist/60">{color.use}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const Typography: Story = {
+  render: () => (
+    <div className="max-w-3xl space-y-8">
+      <section>
+        <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-gold/70">font-serif · Cormorant Garamond</p>
+        <p className="font-serif text-5xl font-light text-arcana-parchment">What&apos;s moving in your sky</p>
+        <p className="font-serif text-2xl text-arcana-parchment">Tarot for self-reflection</p>
+      </section>
+      <section>
+        <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-gold/70">font-sans · Inter</p>
+        <p className="font-sans text-lg text-arcana-mist">
+          Understand the planetary transits active in your life right now, explained in plain language.
+        </p>
+        <p className="font-sans text-xs uppercase tracking-widest text-arcana-mist/60">Navigation · Labels</p>
+      </section>
+    </div>
+  ),
+};
+
+export const Motion: Story = {
+  render: () => (
+    <div className="flex items-center gap-12 font-sans text-xs text-arcana-mist">
+      <div className="flex flex-col items-center gap-3">
+        <span className="animate-pulse-glow font-serif text-5xl text-arcana-gold">✦</span>
+        animate-pulse-glow
+      </div>
+      <div className="flex flex-col items-center gap-3">
+        <div className="animate-card-enter h-20 w-14 rounded-md border border-arcana-gold/40 bg-arcana-gold/10" />
+        animate-card-enter
+      </div>
+    </div>
+  ),
+};
