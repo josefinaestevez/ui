@@ -38,6 +38,12 @@
   body {
     background-color: var(--color-arcana-ink);
     color: var(--color-arcana-parchment);
-    scroll-behavior: smooth;
+  }
+
+  /* Inside the base layer so apps can still override it with utilities like scroll-auto. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }

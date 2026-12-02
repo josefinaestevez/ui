@@ -44,4 +44,24 @@ describe("Header", () => {
     rerender(<Header brand="Veyra" fixed />);
     expect(container.querySelector("header")).toHaveClass("fixed", "top-0");
   });
+
+  it("passes linkProps through to the link component", () => {
+    function PrefetchLink({ prefetch, ...props }: LinkProps & { prefetch?: boolean }) {
+      return <a data-prefetch={String(prefetch)} {...props} />;
+    }
+    render(
+      <Header
+        brand="Veyra"
+        items={[{ href: "/journal", label: "Journal", linkProps: { prefetch: false } }]}
+        linkComponent={PrefetchLink}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("data-prefetch", "false");
+  });
+
+  it("types linkProps from the link component", () => {
+    // @ts-expect-error a plain <a> has no prefetch prop
+    render(<Header brand="Veyra" items={[{ href: "/j", label: "J", linkProps: { prefetch: false } }]} />);
+    expect(screen.getByRole("link", { name: "J" })).toBeInTheDocument();
+  });
 });

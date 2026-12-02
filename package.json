@@ -11,10 +11,12 @@
   "files": [
     "dist"
   ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "default": "./dist/index.js"
     },
     "./theme.css": "./dist/theme.css",
     "./fonts.css": "./dist/fonts.css",
@@ -33,7 +35,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "changeset": "changeset",
-    "release": "npm run build && changeset publish",
+    "release": "changeset publish",
     "prepack": "npm run build"
   },
   "dependencies": {

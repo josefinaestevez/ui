@@ -6,6 +6,10 @@ export interface SpinnerProps extends SVGAttributes<SVGSVGElement> {
   label?: string;
 }
 
+/**
+ * A labelled loading graphic. It is not a live region: to announce loading to screen
+ * readers, update text in a persistent `role="status"` element owned by the app.
+ */
 export function Spinner({ size = 24, label = "Loading", className, ...props }: SpinnerProps) {
   return (
     <svg
@@ -13,7 +17,7 @@ export function Spinner({ size = 24, label = "Loading", className, ...props }: S
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      role="status"
+      role="img"
       aria-label={label}
       className={clsx("animate-spin", className)}
       {...props}

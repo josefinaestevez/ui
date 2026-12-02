@@ -13,10 +13,10 @@ Audited `veyra/src/app/globals.css`, `veyra/src/app/layout.tsx`, `veyra/src/comp
 | `--font-serif` / `--font-sans` | `var(--font-cormorant)` / `var(--font-inter)` | same | same, plus a named-family fallback so the fonts also work without `next/font` |
 | Radii, spacing | Tailwind defaults | Tailwind defaults | Tailwind defaults (no custom tokens exist yet) |
 | Keyframes `card-enter`, `float-down`, `pulse-glow` | defined, used by `ReadingLoader` and `CardReveal` | absent | kept, and exposed as `animate-*` utilities |
-| Base layer (`html, body` ink/parchment, smooth scroll) | yes | yes | yes, using the colour variables instead of hex literals |
+| Base layer (`html, body` ink/parchment, smooth scroll) | yes | yes | yes, using the colour variables instead of hex literals; smooth scroll only when the user hasn't asked for reduced motion |
 | Global `* { transition: … 150ms }` | no | yes | **dropped**: it animates every element on every state change, which costs performance and can fight component transitions. Components set their own `transition-colors`. |
 
-Both apps use `@theme inline` for everything. The package uses plain `@theme` for colours and animations so they are emitted as CSS variables that apps can read, and keeps `@theme inline` for the font stacks.
+Both apps use `@theme inline` for everything. The package uses plain `@theme` for colours and animations and keeps `@theme inline` for the font stacks. Tailwind 4 only emits a theme variable (for example `--animate-float-down`) when a utility in the app uses it, so apps should use the utilities rather than reading those variables directly. If an app ever needs them all emitted, the package can switch to `@theme static`.
 
 ## Fonts
 

@@ -2,14 +2,14 @@ import { render, screen } from "@testing-library/react";
 import { Spinner } from "./Spinner.js";
 
 describe("Spinner", () => {
-  it("announces a status with a default label", () => {
+  it("is labelled with a default name", () => {
     render(<Spinner />);
-    expect(screen.getByRole("status", { name: "Loading" })).toHaveClass("animate-spin");
+    expect(screen.getByRole("img", { name: "Loading" })).toHaveClass("animate-spin");
   });
 
   it("accepts a custom label and size", () => {
     render(<Spinner label="Shuffling" size={40} />);
-    const spinner = screen.getByRole("status", { name: "Shuffling" });
+    const spinner = screen.getByRole("img", { name: "Shuffling" });
     expect(spinner).toHaveAttribute("width", "40");
   });
 });
