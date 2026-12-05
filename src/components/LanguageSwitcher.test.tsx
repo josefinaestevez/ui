@@ -62,4 +62,11 @@ describe("LanguageSwitcher", () => {
     expect(group).toHaveClass("flex", "gap-3");
     expect(group).not.toHaveClass("gap-1");
   });
+
+  it("gives each language button a 44px touch target", () => {
+    render(<LanguageSwitcher languages={languages} value="en" onChange={() => {}} />);
+    for (const button of screen.getAllByRole("button")) {
+      expect(button).toHaveClass("min-h-11", "min-w-11");
+    }
+  });
 });

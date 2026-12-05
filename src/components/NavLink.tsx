@@ -22,7 +22,7 @@ export function NavLink<C extends LinkComponent = "a">({
     <Link
       aria-current={active ? "page" : undefined}
       className={cn(
-        "rounded-sm font-sans text-xs uppercase tracking-widest transition-colors focus-ring",
+        "inline-flex min-h-11 items-center whitespace-nowrap rounded-sm font-sans text-xs uppercase tracking-widest transition-colors focus-ring",
         !active && "text-arcana-muted hover:text-arcana-mist",
         className as string | undefined,
         // After className, so a plain text colour in className doesn't hide which link is active

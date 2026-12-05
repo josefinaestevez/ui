@@ -6,7 +6,9 @@ const disclosureVariants = cva("font-sans text-sm", {
   variants: {
     variant: {
       inline: "",
-      card: "rounded-xl border border-arcana-accent/10 bg-arcana-ink/40 px-5 py-4",
+      // No padding here: it lives on the summary and the content, so the whole summary row
+      // (not only its text) is clickable.
+      card: "rounded-xl border border-arcana-accent/10 bg-arcana-ink/40",
     },
   },
   defaultVariants: {
@@ -50,7 +52,12 @@ export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(functi
       suppressHydrationWarning
       className={cn(disclosureVariants({ variant }), className)}
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-sm font-medium text-arcana-parchment/80 transition-colors hover:text-arcana-parchment focus-ring [&::-webkit-details-marker]:hidden">
+      <summary
+        className={cn(
+          "flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm font-medium text-arcana-parchment/80 transition-colors hover:text-arcana-parchment focus-ring [&::-webkit-details-marker]:hidden",
+          variant === "card" && "rounded-xl px-5 py-4 focus-visible:ring-offset-0",
+        )}
+      >
         <span>{summary}</span>
         <svg
           aria-hidden
@@ -67,7 +74,7 @@ export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(functi
           <path d="m4 6 4 4 4-4" />
         </svg>
       </summary>
-      <div className="mt-3 leading-relaxed text-arcana-mist">{children}</div>
+      <div className={cn("leading-relaxed text-arcana-mist", variant === "card" ? "px-5 pb-4" : "mt-3")}>{children}</div>
     </details>
   );
 });
