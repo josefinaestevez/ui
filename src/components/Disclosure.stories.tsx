@@ -28,24 +28,25 @@ type Story = StoryObj<typeof meta>;
 
 export const Inline: Story = {
   /**
-   * The summary is the first tab stop and toggles the content. Enter and Space are checked
-   * with real key presses in `src/test/keyboard.browser.test.tsx`: the synthetic events
+   * The summary is focusable and toggles the content. Tab order and Enter/Space are checked
+   * with real key presses in `src/test/browser/keyboard.test.tsx`: the synthetic events
    * `userEvent` dispatches here don't trigger `<summary>`'s native activation.
    */
-  play: async ({ canvas, canvasElement, userEvent }) => {
-    const details = canvasElement.querySelector("details");
-    const summary = canvas.getByText("How to read this").closest("summary");
+  play: async ({ canvas, userEvent }) => {
+    const details = canvas.getByRole("group");
+    // `<summary>` has no ARIA role Testing Library can query, so find it from its text.
+    const summary = canvas.getByText("How to read this").closest("summary")!;
     const content = canvas.getByText(/Each transit is an angle/);
-    await userEvent.tab();
+    summary.focus();
     await expect(summary).toHaveFocus();
     await expect(content).not.toBeVisible();
 
-    await userEvent.click(summary!);
+    await userEvent.click(summary);
     await expect(details).toHaveAttribute("open");
     await expect(content).toBeVisible();
 
-    await userEvent.click(summary!);
-    await expect(content).not.toBeVisible();
+    await userEvent.click(summary);
+    await expect(details).not.toHaveAttribute("open");
   },
 };
 

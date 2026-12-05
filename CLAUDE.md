@@ -16,7 +16,7 @@
 npm install
 npm run storybook        # http://localhost:6006
 npm test                 # unit tests (jsdom)
-npm run test:stories     # stories in Chromium with axe and play functions, plus *.browser.test.tsx (first: npx playwright install chromium)
+npm run test:stories     # stories in Chromium with axe and play functions, plus src/test/browser/ (first: npx playwright install chromium)
 npm run lint
 npm run typecheck
 npm run build            # dist/
@@ -24,7 +24,7 @@ npm run build-storybook
 npm run check:package    # pack, publint, attw, then build fixtures/next-app against the tarball
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, test:stories, build, build-storybook and check:package on every PR. The Release workflow runs check:package before publishing.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, test:stories, build, build-storybook and check:package on every PR. The Release workflow runs check:package and test:stories before publishing.
 
 `check:package` (`scripts/check-package.sh`) checks the package as the apps install it: `npm pack`, `publint --strict`, `attw --profile esm-only` (the package is ESM-only, so the CommonJS resolutions are expected to fail), a check that every `"use client"` module keeps its directive, then installs the tarball into a temporary copy of `fixtures/next-app` (Next.js + Tailwind 4) and type-checks and builds it. The fixture is copied outside the repo, so its install never touches the root lockfile. It has its own `package-lock.json`; after changing its `package.json`, run `npm install --package-lock-only --ignore-scripts` in `fixtures/next-app`. In the Release workflow it runs in a separate read-only job that the publishing job needs. It needs network access for the fixture's install.
 
@@ -34,7 +34,7 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, test:stories, build,
 src/components/   One component per file, with Name.test.tsx and Name.stories.tsx next to it
 src/styles/       theme.css (tokens) and fonts.css, copied to dist/ on build
 src/docs/         Storybook token docs
-src/test/         setup.ts (Testing Library setup), theme tests, keyboard.browser.test.tsx (real key presses)
+src/test/         setup.ts (Testing Library setup), theme tests; browser/ has real-browser tests (own tsconfig.json)
 src/index.ts      Public exports
 src/types.ts      Shared types (e.g. link component props)
 src/utils/cn.ts   Class merging; its tailwind-merge config must list the custom `@theme` tokens
@@ -49,7 +49,7 @@ fixtures/next-app Next.js + Tailwind 4 app built against the packed package (not
 - No routing, auth or data logic in components. Links go through an injectable `linkComponent`.
 - Relative imports use `.js` extensions (ESM); double quotes and semicolons.
 - Accessibility is a requirement. Tests query by role with Testing Library and use `user-event` for interactions.
-- Every story is a test (`vite.config.ts` has three Vitest projects: `unit` in jsdom, `storybook` and `browser` in Chromium). `a11y.test: "error"` in `.storybook/preview.ts` makes any axe violation fail; fix the cause rather than disabling a rule, and if a rule must be disabled, do it for that story only with a comment linking a follow-up issue. Keyboard flows go in a `play` function; when they rely on native behaviour that synthetic events don't trigger (e.g. Enter on `<summary>`), add them to a `*.browser.test.tsx`, which presses real keys (`vitest/browser`; type-checked by `tsconfig.browser.json`, since its matcher types clash with the unit tests').
+- Every story is a test (`vite.config.ts` has three Vitest projects: `unit` in jsdom, `storybook` and `browser` in Chromium). `a11y.test: "error"` in `.storybook/preview.ts` makes any axe violation fail; fix the cause rather than disabling a rule, and if a rule must be disabled, do it for that story only with a comment linking a follow-up issue. Keyboard flows go in a `play` function; when they rely on native behaviour that synthetic events don't trigger (e.g. Enter on `<summary>`), add them to `src/test/browser/`, whose tests press real keys (`vitest/browser`; type-checked by its own `tsconfig.json`, since those matcher types clash with the unit tests').
 - Every PR that changes the package needs a changeset (`npm run changeset`).
 
 ## Workflow

@@ -42,15 +42,20 @@ export const WithActions: Story = {
       </Button>
     ),
   },
-  /** Tab order: brand, then the nav links, then the actions. */
+  /**
+   * Tab order: brand, then the nav links, then the actions. Starts on the brand rather than
+   * tabbing in from the page, so it also works with several stories on the Docs page.
+   */
   play: async ({ canvas, userEvent }) => {
-    const order = [
+    const [brand, ...rest] = [
       canvas.getByRole("link", { name: "Veyra — return to home" }),
       canvas.getByRole("link", { name: "The Tarot" }),
       canvas.getByRole("link", { name: "Journal" }),
       canvas.getByRole("button", { name: "Sign in" }),
     ];
-    for (const element of order) {
+    brand!.focus();
+    await expect(brand).toHaveFocus();
+    for (const element of rest) {
       await userEvent.tab();
       await expect(element).toHaveFocus();
     }

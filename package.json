@@ -29,7 +29,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.browser.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/test/browser",
     "test": "vitest run --project unit",
     "test:watch": "vitest --project unit",
     "test:stories": "vitest run --project storybook --project browser",

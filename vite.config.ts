@@ -3,9 +3,9 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
-const browserTests = ["src/**/*.browser.test.{ts,tsx}"];
+const browserTests = ["src/test/browser/**/*.test.{ts,tsx}"];
 
 // Headless Chromium through Playwright, shared by the projects that need a real browser
 // (real CSS, layout, focus and key presses). A function: Vitest mutates `instances`.
@@ -26,7 +26,7 @@ export default defineConfig({
         test: {
           name: "unit",
           include: ["src/**/*.test.{ts,tsx}"],
-          exclude: browserTests,
+          exclude: [...configDefaults.exclude, ...browserTests],
           environment: "jsdom",
           globals: true,
           setupFiles: ["./src/test/setup.ts"],
@@ -40,7 +40,7 @@ export default defineConfig({
         plugins: [storybookTest({ configDir: fileURLToPath(new URL("./.storybook", import.meta.url)) })],
         test: { name: "storybook", browser: browser() },
       },
-      // `*.browser.test.tsx`: tests that need a real browser, e.g. real key presses.
+      // src/test/browser/: tests that need a real browser, e.g. real key presses.
       {
         extends: true,
         test: {

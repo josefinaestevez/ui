@@ -203,7 +203,7 @@ npm run check:package    # pack, publint, attw, then build fixtures/next-app aga
 
 Storybook has a story per component plus an **Introduction/Tokens** page with the palette, typography and motion.
 
-`npm run test:stories` runs every story as a test in headless Chromium (Storybook's Vitest addon, Vitest browser mode with Playwright) with the real theme and fonts. A story fails if it throws, if its `play` function fails, or if axe (the a11y addon) reports any violation, colour contrast included. The Storybook **Accessibility** panel shows the same results. The `*.browser.test.tsx` files run in the same browser and press real keys (the keyboard flows of `Header`, `Disclosure` and `LanguageSwitcher`). The first run needs the browser: `npx playwright install chromium`. If a story has to break a rule, disable only that rule for that story (`parameters: { a11y: { config: { rules: [{ id: "…", enabled: false }] } } }`) with a comment linking the follow-up issue.
+`npm run test:stories` runs every story as a test in headless Chromium (Storybook's Vitest addon, Vitest browser mode with Playwright) with the real theme and fonts. A story fails if it throws, if its `play` function fails, or if axe (the a11y addon) reports any violation, colour contrast included. The Storybook **Accessibility** panel shows the same results. The tests in `src/test/browser/` run in the same browser and press real keys (the keyboard flows of `Header`, `Disclosure` and `LanguageSwitcher`). The first run needs the browser: `npx playwright install chromium`. If a story has to break a rule, disable only that rule for that story (`parameters: { a11y: { config: { rules: [{ id: "…", enabled: false }] } } }`) with a comment linking the follow-up issue.
 
 ## Releasing
 
@@ -217,7 +217,7 @@ Publishing uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishe
 
 The workflow uses `changesets/action` v2, which needs Changesets CLI v3: it reads the published packages from the `CHANGESETS_OUTPUT` file to push the `vX.Y.Z` tag and create the release, so a custom `publish-script` must pass that variable through to `changeset publish` (`npm run release` does).
 
-The Version Packages PR is opened with the workflow's own token, so GitHub doesn't run CI on it; the Release workflow runs lint, typecheck, tests and `npm run check:package` before publishing instead, so a broken package is never published.
+The Version Packages PR is opened with the workflow's own token, so GitHub doesn't run CI on it; the Release workflow runs lint, typecheck, unit tests, story tests and `npm run check:package` before publishing instead, so a broken package is never published.
 
 `npm run check:package` packs the package with `npm pack`, lints the tarball with [publint](https://publint.dev) and [Are the Types Wrong?](https://arethetypeswrong.github.io) (`--profile esm-only`, since the package is ESM-only and CommonJS `require` is not supported), then installs it into a temporary copy of `fixtures/next-app`, a minimal Next.js + Tailwind 4 app that imports the components, `theme.css` and `fonts.css`, and type-checks and builds it. It fails on a missing entry point, CSS file or type declaration, a lost `"use client"` directive, or if the `arcana-*` utilities are missing from the compiled CSS.
 

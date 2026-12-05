@@ -1,10 +1,10 @@
 import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
-import preview from "../../.storybook/preview.js";
-import * as DisclosureStories from "../components/Disclosure.stories.js";
-import * as HeaderStories from "../components/Header.stories.js";
-import * as LanguageSwitcherStories from "../components/LanguageSwitcher.stories.js";
+import preview from "../../../.storybook/preview.js";
+import * as DisclosureStories from "../../components/Disclosure.stories.js";
+import * as HeaderStories from "../../components/Header.stories.js";
+import * as LanguageSwitcherStories from "../../components/LanguageSwitcher.stories.js";
 
 // Keyboard flows with real key presses (Playwright, in Chromium), so the browser itself
 // decides the tab order and runs native behaviour such as `<summary>` activation.
@@ -29,6 +29,7 @@ describe("keyboard flows", () => {
 
   test("Disclosure: Enter and Space toggle the content", async () => {
     render(<Inline />);
+    // `<summary>` has no ARIA role Testing Library can query, so find it from its text.
     const summary = screen.getByText("How to read this").closest("summary");
     const content = screen.getByText(/Each transit is an angle/);
     await userEvent.tab();

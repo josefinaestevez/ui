@@ -39,7 +39,7 @@ jobs:
       - if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
       # Every story rendered with the real theme, checked by axe and its play function,
-      # plus the real-keyboard tests (*.browser.test.tsx).
+      # plus the real-keyboard tests in src/test/browser/.
       - run: npm run test:stories
       - run: npm run build
       - run: npm run build-storybook
