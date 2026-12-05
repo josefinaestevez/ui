@@ -65,6 +65,13 @@ jobs:
       # Same npm as the ci job and scripts/visual-docker.sh; bump them together.
       - run: npm install -g npm@11.21.3
       - run: npm ci
+      # The image's browsers belong to its Playwright version; fail clearly if the lockfile moved on.
+      - run: |
+          expected="$(node -p 'require("playwright/package.json").version')"
+          if ! grep -qF "image: mcr.microsoft.com/playwright:v${expected}-noble" .github/workflows/ci.yml; then
+            echo "::error::Set the visual job's image to mcr.microsoft.com/playwright:v${expected}-noble (playwright ${expected} in package-lock.json)"
+            exit 1
+          fi
       - id: visual
         run: npm run test:visual
       # On a visual change: the reference, actual and diff images, then a full set of

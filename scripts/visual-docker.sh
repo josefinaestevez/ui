@@ -62,6 +62,8 @@ fi
 mkdir -p node_modules
 
 echo "==> Running the visual tests in $image"
+# Git Bash on Windows would otherwise rewrite the container paths (/work) into Windows paths.
+export MSYS_NO_PATHCONV=1
 # node_modules lives in an anonymous volume: the container installs Linux binaries without
 # touching the host's. linux/amd64 like CI's runners: on Apple silicon an arm64 Chromium can
 # render slightly differently. Files the container writes are handed back to the host user.

@@ -80,9 +80,11 @@ async function renderStory(Story: ComposedStory) {
 /** Pauses every running animation half-way (at most `MOTION_FRAME` ms in), so the frame is deterministic. */
 function freezeAnimations() {
   for (const animation of document.getAnimations()) {
-    const duration = Number(animation.effect?.getComputedTiming().duration ?? 0);
+    // Theme animations fill `both`, so a finished one is still listed and frozen here.
+    const timing = animation.effect?.getComputedTiming();
+    const duration = Number(timing?.duration ?? 0);
     animation.pause();
-    animation.currentTime = Math.min(MOTION_FRAME, duration / 2);
+    animation.currentTime = (timing?.delay ?? 0) + Math.min(MOTION_FRAME, duration / 2);
   }
 }
 
@@ -90,12 +92,13 @@ for (const [path, module] of Object.entries(modules)) {
   const stories = Object.entries(composeStories(module, preview)) as [string, ComposedStory][];
   describe(module.default.title ?? path, () => {
     for (const [name, Story] of stories) {
-      const raw = module[name] as { globals?: Record<string, unknown> };
+      // The story's own globals over its meta's (composed stories don't expose merged globals).
+      const globals = { ...module.default.globals, ...(module[name] as { globals?: Record<string, unknown> }).globals };
       const id = Story.id;
 
       // Inside each test, so an unknown viewport fails that story rather than the whole file.
       const applyViewport = async () => {
-        const { width, height } = storyViewport({ parameters: Story.parameters, globals: raw.globals });
+        const { width, height } = storyViewport({ parameters: Story.parameters, globals });
         await page.viewport(width, height);
       };
 
