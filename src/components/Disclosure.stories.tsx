@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import { Card } from "./Card.js";
 import { Disclosure } from "./Disclosure.js";
 
@@ -25,7 +26,29 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Inline: Story = {};
+export const Inline: Story = {
+  /**
+   * The summary is focusable and toggles the content. Tab order and Enter/Space are checked
+   * with real key presses in `src/test/browser/keyboard.test.tsx`: the synthetic events
+   * `userEvent` dispatches here don't trigger `<summary>`'s native activation.
+   */
+  play: async ({ canvas, userEvent }) => {
+    const details = canvas.getByRole("group");
+    // `<summary>` has no ARIA role Testing Library can query, so find it from its text.
+    const summary = canvas.getByText("How to read this").closest("summary")!;
+    const content = canvas.getByText(/Each transit is an angle/);
+    summary.focus();
+    await expect(summary).toHaveFocus();
+    await expect(content).not.toBeVisible();
+
+    await userEvent.click(summary);
+    await expect(details).toHaveAttribute("open");
+    await expect(content).toBeVisible();
+
+    await userEvent.click(summary);
+    await expect(details).not.toHaveAttribute("open");
+  },
+};
 
 export const CardVariant: Story = { name: "Card", args: { variant: "card" } };
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import { Button } from "./Button.js";
 import { Header } from "./Header.js";
 import { LanguageSwitcher } from "./LanguageSwitcher.js";
@@ -41,9 +42,27 @@ export const WithActions: Story = {
       </Button>
     ),
   },
+  /**
+   * Tab order: brand, then the nav links, then the actions. Starts on the brand rather than
+   * tabbing in from the page, so it also works with several stories on the Docs page.
+   */
+  play: async ({ canvas, userEvent }) => {
+    const [brand, ...rest] = [
+      canvas.getByRole("link", { name: "Veyra — return to home" }),
+      canvas.getByRole("link", { name: "The Tarot" }),
+      canvas.getByRole("link", { name: "Journal" }),
+      canvas.getByRole("button", { name: "Sign in" }),
+    ];
+    brand!.focus();
+    await expect(brand).toHaveFocus();
+    for (const element of rest) {
+      await userEvent.tab();
+      await expect(element).toHaveFocus();
+    }
+  },
 };
 
-export const BrandOnly: Story = { args: { items: [], brand: "Phase" } };
+export const BrandOnly: Story = { args: { items: [], brand: "Phase", brandLabel: "Phase — return to home" } };
 
 const narrowViewports = {
   mobile320: { name: "Small phone (320px)", styles: { width: "320px", height: "568px" }, type: "mobile" },

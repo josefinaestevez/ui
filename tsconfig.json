@@ -13,5 +13,7 @@
     "noEmit": true,
     "types": ["node", "vitest/globals", "@testing-library/jest-dom"]
   },
-  "include": ["src", ".storybook", "*.ts"]
+  "include": ["src", ".storybook", "*.ts"],
+  // Type-checked by src/test/browser/tsconfig.json.
+  "exclude": ["src/test/browser"]
 }
