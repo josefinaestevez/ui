@@ -1,0 +1,55 @@
+# CLAUDE.md
+
+`@josefinaestevez/ui`: shared design system for Veyra and Phase. Tailwind CSS 4 theme tokens plus a small set of accessible React 19 components. See `README.md` and `AUDIT.md`.
+
+## Stack
+
+- TypeScript, React 19, Tailwind CSS 4 (`@theme` in `src/styles/theme.css`).
+- Variants with `class-variance-authority` and `clsx`.
+- Built with tsup (ESM only, unbundled, `.d.ts` emitted, `"use client"` preserved).
+- Vitest + Testing Library (jsdom), Storybook 10, ESLint (flat config).
+- Releases with Changesets, published to npm from `.github/workflows/release.yml`.
+
+## Run, test, build
+
+```sh
+npm install
+npm run storybook        # http://localhost:6006
+npm test                 # Vitest
+npm run lint
+npm run typecheck
+npm run build            # dist/
+npm run build-storybook
+```
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, build and build-storybook on every PR.
+
+## Structure
+
+```
+src/components/   One component per file, with Name.test.tsx and Name.stories.tsx next to it
+src/styles/       theme.css (tokens) and fonts.css, copied to dist/ on build
+src/docs/         Storybook token docs
+src/test/setup.ts Testing Library setup
+src/index.ts      Public exports
+src/types.ts      Shared types (e.g. link component props)
+```
+
+## Conventions
+
+- Components: PascalCase files. Styled primitives (`Button`, `Card`, `Disclosure`) use `forwardRef` and export their cva variants (`buttonVariants`, `cardVariants`) so apps can style links the same way.
+- Styling: Tailwind utilities with `arcana-*` tokens only; no hard-coded colours. Change the shared look here, not in the apps.
+- No routing, auth or data logic in components. Links go through an injectable `linkComponent`.
+- Relative imports use `.js` extensions (ESM); double quotes and semicolons.
+- Accessibility is a requirement. Tests query by role and use `user-event`; keep that style.
+- Every PR that changes the package needs a changeset (`npm run changeset`).
+
+## Workflow
+
+Claude Code commands live in `.claude/commands/`:
+
+- `/qa-feature <description>`: run before every deploy.
+- `/qa-app`: full QA pass before releases or sharing the project.
+- `/code-review [path]`: periodic code-quality review.
+
+Reports are saved in `docs/code-review.md` and `docs/qa/`.
