@@ -11,9 +11,8 @@ trap 'rm -rf "$work"' EXIT
 cd "$root"
 
 echo "==> Packing (runs the build via prepack)"
-npm pack --pack-destination "$work" --silent >/dev/null
+npm pack --pack-destination "$work"
 tarball="$(ls "$work"/*.tgz)"
-echo "    $(basename "$tarball")"
 
 echo "==> publint"
 npx --no-install publint run "$tarball" --strict
@@ -24,21 +23,35 @@ echo "==> attw"
 # entry points have no types to check; publint and the fixture build cover them.
 npx --no-install attw "$tarball" --profile esm-only --exclude-entrypoints ./theme.css ./fonts.css
 
-echo "==> \"use client\" directive"
-# Next.js needs the directive at the top of each client module. LanguageSwitcher
-# uses state, so it has to keep it after the build.
-if ! tar -xzOf "$tarball" package/dist/components/LanguageSwitcher.js | head -n 1 | grep -qF '"use client"'; then
-  echo "error: dist/components/LanguageSwitcher.js lost its \"use client\" directive" >&2
-  exit 1
-fi
+echo "==> \"use client\" directives"
+# Next.js needs the directive at the top of each client module, so every source
+# file that starts with it must still start with it in the tarball.
+mkdir "$work/unpacked"
+tar -xzf "$tarball" -C "$work/unpacked"
+while IFS= read -r src; do
+  rel="${src#src/}"
+  out="$work/unpacked/package/dist/${rel%.*}.js"
+  if [[ ! -f "$out" ]]; then
+    echo "error: $src has no built file at dist/${rel%.*}.js" >&2
+    exit 1
+  fi
+  if ! grep -qE '^"use client";?$' <(head -n 1 "$out"); then
+    echo "error: dist/${rel%.*}.js lost the \"use client\" directive from $src" >&2
+    exit 1
+  fi
+done < <(grep -rlE --include='*.ts' --include='*.tsx' --exclude='*.test.tsx' --exclude='*.stories.tsx' '^"use client"' src)
 
 echo "==> Fixture app (fixtures/next-app)"
-# Copied outside the repo so its install can't touch the root lockfile or
-# resolve anything from the root node_modules.
+# Copied outside the repo so its install can't touch the root lockfile or resolve
+# anything from the root node_modules. Its own lockfile pins every dependency but
+# the package under test; scripts are off because nothing in it needs them and
+# the Release workflow shouldn't run third-party install scripts.
 app="$work/next-app"
-rsync -a --exclude node_modules --exclude .next --exclude next-env.d.ts "$root/fixtures/next-app/" "$app/"
+cp -R "$root/fixtures/next-app" "$app"
+rm -rf "$app/node_modules" "$app/.next" "$app/next-env.d.ts"
 cd "$app"
-npm install --no-package-lock --no-audit --no-fund "$tarball"
+npm ci --ignore-scripts --no-audit --no-fund
+npm install --no-save --ignore-scripts --no-audit --no-fund "$tarball"
 npm run typecheck
 NEXT_TELEMETRY_DISABLED=1 npm run build
 

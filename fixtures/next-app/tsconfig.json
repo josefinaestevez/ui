@@ -11,6 +11,8 @@
     "isolatedModules": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
+    "allowJs": true,
+    "incremental": true,
     "skipLibCheck": false,
     "plugins": [{ "name": "next" }]
   },

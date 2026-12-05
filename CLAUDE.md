@@ -25,7 +25,7 @@ npm run check:package    # pack, publint, attw, then build fixtures/next-app aga
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, build, build-storybook and check:package on every PR. The Release workflow runs check:package before publishing.
 
-`check:package` (`scripts/check-package.sh`) checks the package as the apps install it: `npm pack`, `publint --strict`, `attw --profile esm-only` (the package is ESM-only, so the CommonJS resolutions are expected to fail), a `"use client"` check on `LanguageSwitcher`, then installs the tarball into a temporary copy of `fixtures/next-app` (Next.js + Tailwind 4, pinned versions) and type-checks and builds it. The fixture is copied outside the repo, so its install never touches the root lockfile. It needs network access for the fixture's install.
+`check:package` (`scripts/check-package.sh`) checks the package as the apps install it: `npm pack`, `publint --strict`, `attw --profile esm-only` (the package is ESM-only, so the CommonJS resolutions are expected to fail), a check that every `"use client"` module keeps its directive, then installs the tarball into a temporary copy of `fixtures/next-app` (Next.js + Tailwind 4) and type-checks and builds it. The fixture is copied outside the repo, so its install never touches the root lockfile. It has its own `package-lock.json`; after changing its `package.json`, run `npm install --package-lock-only --ignore-scripts` in `fixtures/next-app`. In the Release workflow it runs in a separate read-only job that the publishing job needs. It needs network access for the fixture's install.
 
 ## Structure
 
