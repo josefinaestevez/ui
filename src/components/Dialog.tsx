@@ -102,8 +102,10 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
   useEffect(() => {
     const dialog = dialogRef.current;
     return () => {
-      if (dialog?.open) dialog.close();
-      if (dialog) restoreFocus(dialog);
+      // Still in the DOM: not a real unmount (Strict Mode runs effects twice in development).
+      // Closing here would fire `close` and make the parent close the dialog.
+      if (!dialog || dialog.isConnected) return;
+      restoreFocus(dialog);
     };
   }, []);
 

@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
+import { StrictMode, useState } from "react";
 import { Dialog, type DialogProps } from "./Dialog.js";
 
 /*
@@ -258,6 +258,32 @@ describe("Dialog", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign in" })).toHaveFocus();
+  });
+
+  it("stays open under Strict Mode's double effects", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <StrictMode>
+        <Harness onChange={onChange} />
+      </StrictMode>,
+    );
+    const dialog = await openDialog(user);
+    expect(dialog).toHaveAttribute("open");
+    expect(onChange).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("button", { name: "Sign in" })).toHaveFocus();
+  });
+
+  it("opens on mount under Strict Mode when rendered only while open", () => {
+    const onOpenChange = vi.fn();
+    render(
+      <StrictMode>
+        <Dialog open title="Hi" onOpenChange={onOpenChange} />
+      </StrictMode>,
+    );
+    expect(screen.getByRole("dialog", { name: "Hi" })).toHaveAttribute("open");
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it("doesn't take focus back if the app moved it elsewhere on close", async () => {
