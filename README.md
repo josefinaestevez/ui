@@ -10,7 +10,7 @@ What's inside:
 
 - `theme.css`: the `arcana` colour palette, font stacks, animations and base styles as a Tailwind 4 `@theme`
 - `fonts.css`: self-hosted Cormorant Garamond and Inter (optional)
-- Components: `Button`, `Card`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`
+- Components: `Button`, `Card`, `Dialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`
 
 The components carry no routing, auth or data logic. Links are rendered through an injectable `linkComponent`, so the package works with Next.js without depending on it. `AUDIT.md` explains how the two apps were reconciled.
 
@@ -105,7 +105,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Card`, `Disclosure` and `Spinner` have no client-side state and render in Server Components. `Button` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher` needs an `onChange` function, so render it from a Client Component. `buttonVariants` and `cardVariants` are plain functions, callable in Server Components.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure` and `Spinner` have no client-side state and render in Server Components. `Button`, `Dialog` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher` and `Dialog` need a function (`onChange`, `onOpenChange`), so render them from a Client Component. `buttonVariants` and `cardVariants` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
@@ -189,6 +189,40 @@ import { Card, Disclosure } from "@josefinaestevez/ui";
 ```
 
 To make a whole card a link, style the link with `cardVariants`: `<Link href="/journal" className={cardVariants({ className: "focus-ring block hover:border-arcana-accent/30" })}>`.
+
+### Dialog
+
+`Dialog` is a modal dialog on the native `<dialog>` element, opened with `showModal()`. The browser makes the rest of the page inert, shows it above everything (no `z-index` needed) and moves focus into it; Tab can't reach the page behind it. The `title` is rendered as an `h2` and names the dialog (`aria-labelledby`); the optional `description` describes it (`aria-describedby`).
+
+It is controlled: `open` says whether it is shown and `onOpenChange(false)` is called when the user asks to close it (Escape, the close button, a backdrop click, or a `<form method="dialog">` inside it). The dialog closes when you set `open` to `false`, so app state and the screen never disagree, and you can refuse, for example while saving, by leaving it `true`. Keep it mounted, or render it only while open (`{isOpen && <Dialog open … />}`); either way focus returns to the element that had it before opening, usually the trigger. (Safari and Firefox on macOS don't focus a button when it is clicked, so after a mouse-opened dialog focus goes back to the page instead.)
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { Button, Dialog } from "@josefinaestevez/ui";
+
+export function SignIn() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>Sign in</Button>
+      <Dialog open={open} onOpenChange={setOpen} title="Welcome back" description="Sign in to access your journal">
+        <form>…</form>
+      </Dialog>
+    </>
+  );
+}
+```
+
+- Focus starts on the first focusable element in the content (the close button is last in tab order, though it is shown top right). With no other control, it lands on the close button.
+- `closeLabel` names the close button (default `"Close"`; pass the translation, e.g. `"Cerrar"`). `showCloseButton={false}` removes it when the content has its own Cancel button.
+- `closeOnBackdropClick` (default `true`) closes on a click outside the panel; a press that starts inside (for example a text selection dragged out) doesn't count. Turn it off for forms where losing input would hurt.
+- While a `Dialog` is open, `theme.css` stops the page behind it from scrolling (`overflow: hidden` on `html`, with `scrollbar-gutter: stable` so a scrolling page doesn't shift sideways), so no scroll-lock code is needed. It assumes the page scrolls on `html`, the default; an app that scrolls a `body` or wrapper with its own `overflow` isn't locked. A page too short to scroll gains a scrollbar gutter while the dialog is open; to avoid that, set `scrollbar-gutter: stable` on `html` in the app.
+- If React hides an open `Dialog` without unmounting it (`<Activity mode="hidden">`, which Next.js uses for the previous route), it closes so the page doesn't stay inert, and reopens when shown again, without calling `onOpenChange`.
+- It fades and rises in with `animate-dialog-enter`; with reduced motion it only fades.
+- Your own `aria-describedby` is added after the description's id; `aria-labelledby` replaces the title as the name. `onClick` can call `preventDefault()` to stop a backdrop click from closing it.
+- `className` goes on the `<dialog>` (the panel), merged last, so `className="max-w-lg"` widens it. The panel is a flex column only while open (`open:flex`); don't pass a plain display utility such as `flex` or `block`, which would override the browser's `display: none` while it is closed. When the content is taller than the screen, it scrolls under the title, and the close button stays in view.
 
 ### Overriding styles
 
