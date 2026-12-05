@@ -38,6 +38,7 @@ describe("cn", () => {
   it("knows the theme animations", () => {
     expect(cn("animate-spin", "animate-pulse-glow")).toBe("animate-pulse-glow");
     expect(cn("animate-card-enter", "animate-float-down")).toBe("animate-float-down");
+    expect(cn("animate-dialog-enter", "animate-none")).toBe("animate-none");
     expect(cn("animate-card-enter", "animate-none")).toBe("animate-none");
   });
 
