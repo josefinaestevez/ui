@@ -39,4 +39,12 @@ describe("Footer", () => {
     rerender(<Footer fixed />);
     expect(container.querySelector("footer")).toHaveClass("fixed", "bottom-0");
   });
+
+  it("lets className replace the conflicting base classes", () => {
+    render(<Footer className="px-4 bg-arcana-ink" />);
+    const footer = screen.getByRole("contentinfo");
+    expect(footer).toHaveClass("px-4", "py-4", "bg-arcana-ink");
+    expect(footer).not.toHaveClass("px-6");
+    expect(footer).not.toHaveClass("bg-arcana-ink/80");
+  });
 });

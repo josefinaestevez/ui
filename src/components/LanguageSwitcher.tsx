@@ -1,7 +1,7 @@
 "use client";
 
-import { clsx } from "clsx";
 import { Fragment } from "react";
+import { cn } from "../utils/cn.js";
 
 export interface Language<T extends string = string> {
   code: T;
@@ -25,7 +25,7 @@ export function LanguageSwitcher<T extends string>({
   className,
 }: LanguageSwitcherProps<T>) {
   return (
-    <div role="group" aria-label={label} className={clsx("flex items-center gap-2", className)}>
+    <div role="group" aria-label={label} className={cn("flex items-center gap-2", className)}>
       {languages.map(({ code, label: short, name }, i) => (
         <Fragment key={code}>
           {i > 0 && (
@@ -38,7 +38,7 @@ export function LanguageSwitcher<T extends string>({
             lang={code}
             aria-pressed={code === value}
             onClick={() => onChange(code)}
-            className={clsx(
+            className={cn(
               "rounded-sm font-sans text-xs tracking-widest transition-colors focus-ring",
               code === value ? "text-arcana-accent" : "text-arcana-muted hover:text-arcana-mist",
             )}

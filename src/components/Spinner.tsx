@@ -1,5 +1,5 @@
-import { clsx } from "clsx";
 import type { SVGAttributes } from "react";
+import { cn } from "../utils/cn.js";
 
 export interface SpinnerProps extends SVGAttributes<SVGSVGElement> {
   size?: number;
@@ -20,7 +20,7 @@ export function Spinner({ size = 24, label = "Loading", className, ...props }: S
       role="img"
       aria-label={label}
       // Under reduced motion it pulses instead of rotating, so loading is still visible.
-      className={clsx("motion-safe:animate-spin motion-reduce:animate-pulse", className)}
+      className={cn("motion-safe:animate-spin motion-reduce:animate-pulse", className)}
       {...props}
     >
       <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" strokeOpacity="0.25" />

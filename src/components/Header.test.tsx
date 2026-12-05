@@ -72,4 +72,11 @@ describe("Header", () => {
     render(<Header brand="Veyra" items={[{ href: "/j", label: "J", linkProps: { prefetch: false } }]} />);
     expect(screen.getByRole("link", { name: "J" })).toBeInTheDocument();
   });
+
+  it("lets className replace the conflicting base classes", () => {
+    render(<Header brand="Veyra" className="px-4 sm:px-6" />);
+    const header = screen.getByRole("banner");
+    expect(header).toHaveClass("px-4", "sm:px-6", "py-4");
+    expect(header).not.toHaveClass("px-6");
+  });
 });

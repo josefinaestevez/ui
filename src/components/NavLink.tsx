@@ -1,6 +1,6 @@
-import { clsx } from "clsx";
 import type { ComponentPropsWithoutRef, ElementType } from "react";
 import type { LinkComponent } from "../types.js";
+import { cn } from "../utils/cn.js";
 
 type NavLinkOwnProps<C extends LinkComponent> = {
   active?: boolean;
@@ -21,10 +21,14 @@ export function NavLink<C extends LinkComponent = "a">({
   return (
     <Link
       aria-current={active ? "page" : undefined}
-      className={clsx(
+      className={cn(
         "rounded-sm font-sans text-xs uppercase tracking-widest transition-colors focus-ring",
-        active ? "text-arcana-accent" : "text-arcana-muted hover:text-arcana-mist",
+        !active && "text-arcana-muted hover:text-arcana-mist",
         className as string | undefined,
+        // After className, so a plain text colour in className doesn't hide which link is active
+        // (variant colours like `hover:` still apply). To restyle the active link, use
+        // `aria-[current=page]:` utilities in className.
+        active && "text-arcana-accent",
       )}
       {...props}
     />
