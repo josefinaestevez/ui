@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 import { Button } from "./Button.js";
 import { Dialog, type DialogProps } from "./Dialog.js";
 
@@ -49,8 +49,27 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A sign-in window like Veyra's: focus starts on the first field and returns to the trigger on close. */
+/** Waits for the entry animation (it starts at opacity 0), so visibility and axe's contrast checks see the final state. */
+async function settled(dialog: HTMLElement) {
+  await Promise.all(dialog.getAnimations().map((animation) => animation.finished));
+}
+
+/**
+ * A sign-in window like Veyra's: focus starts on the first field and returns to the trigger on
+ * close. The play function opens it, so axe also checks the open dialog. Real key presses,
+ * inertness and backdrop clicks are tested in `src/test/browser/dialog.test.tsx`.
+ */
 export const SignIn: Story = {
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Sign in" }));
+    const dialog = canvas.getByRole("dialog", { name: "Save your reading" });
+    await settled(dialog);
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAccessibleDescription("Create a free account to build your journal.");
+    await expect(canvas.getByRole("textbox", { name: "Email" })).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Close" })).toBeVisible();
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
+  },
   render: (args) => (
     <WithTrigger
       {...args}
@@ -81,6 +100,19 @@ export const Confirm: Story = {
     description: "Your transits for today aren't saved yet.",
     showCloseButton: false,
     closeOnBackdropClick: false,
+  },
+  /** Opens it, then Cancel closes it (through `onOpenChange(false)`) and focus returns to the trigger. */
+  play: async ({ args, canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Leave" });
+    await userEvent.click(trigger);
+    const dialog = canvas.getByRole("dialog", { name: "Save before leaving?" });
+    await settled(dialog);
+    await expect(dialog).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await expect(args.onOpenChange).toHaveBeenCalledWith(false);
+    await expect(dialog).not.toBeVisible();
+    await expect(trigger).toHaveFocus();
   },
   render: (args) => (
     <WithTrigger
