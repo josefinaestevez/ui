@@ -75,10 +75,11 @@ describe("TextField", () => {
   });
 
   it("uses the caller's id", () => {
-    render(<TextField id="birth-place" label="Birth place" hint="City" />);
+    render(<TextField id="birth place" label="Birth place" hint="City" />);
     const input = screen.getByRole("textbox", { name: "Birth place" });
-    expect(input).toHaveAttribute("id", "birth-place");
-    expect(input).toHaveAttribute("aria-describedby", "birth-place-hint");
+    expect(input).toHaveAttribute("id", "birth place");
+    // The hint id doesn't reuse the caller's id, so spaces in it don't break the link.
+    expect(input).toHaveAccessibleDescription("City");
   });
 
   it("works controlled with user typing", async () => {
@@ -139,5 +140,6 @@ describe("TextField", () => {
     const id = html.match(/<label for="([^"]+)"/)?.[1];
     expect(html).toContain(`id="${id}"`);
     expect(html).toContain(`aria-describedby="${id}-error ${id}-hint"`);
+    expect(html.indexOf(">Error<")).toBeLessThan(html.indexOf(">Hint<"));
   });
 });

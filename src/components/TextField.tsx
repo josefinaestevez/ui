@@ -20,13 +20,14 @@ export function inputVariants(props?: Parameters<typeof inputStyles>[0]) {
   return cn(inputStyles(props));
 }
 
-export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "className"> {
+export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "children"> {
   /** Visible label, linked to the input. Put "(optional)" text here if the app marks optional fields. */
   label: ReactNode;
   /**
    * Hide the label visually (`sr-only`); it stays in the DOM and still names the input. Prefer a
    * visible label: use this only when the design already gives the context (e.g. a compact
-   * sign-in form under a "Sign in" heading). A placeholder alone is not a label.
+   * sign-in form under a "Sign in" heading). A placeholder alone is not a label. The required
+   * asterisk is hidden with the label, so show that fields are required some other way.
    */
   hideLabel?: boolean;
   /** Help text under the input, linked with `aria-describedby`. */
@@ -57,11 +58,12 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   const generatedId = useId();
   // `||`, not `??`: an empty id would break the label link and the hint and error ids.
   const inputId = id || generatedId;
-  const hintId = `${inputId}-hint`;
-  const errorId = `${inputId}-error`;
+  // Generated, not built from a caller's id, which may contain spaces (aria-describedby is a list).
+  const hintId = `${generatedId}-hint`;
+  const errorId = `${generatedId}-error`;
   const hasHint = isPresent(hint);
   const hasError = isPresent(error);
-  // The error comes first so it is announced before the hint; a caller's ids are kept.
+  // The error comes first (also on screen) so it is announced before the hint; a caller's ids are kept.
   const describedBy =
     [hasError && errorId, hasHint && hintId, props["aria-describedby"]].filter(Boolean).join(" ") || undefined;
   return (
@@ -87,15 +89,17 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
         aria-describedby={describedBy}
         className={inputVariants({ className: inputClassName })}
       />
-      {hasHint && (
-        <p id={hintId} className="mt-1.5 font-sans text-xs text-arcana-muted">
-          {hint}
-        </p>
-      )}
+      {/* divs, not p, so a hint or error can contain block elements. The error comes first,
+          matching the aria-describedby order. */}
       {hasError && (
-        <p id={errorId} className="mt-1.5 font-sans text-sm text-arcana-danger">
+        <div id={errorId} className="mt-1.5 font-sans text-sm text-arcana-danger">
           {error}
-        </p>
+        </div>
+      )}
+      {hasHint && (
+        <div id={hintId} className="mt-1.5 font-sans text-xs text-arcana-muted">
+          {hint}
+        </div>
       )}
     </div>
   );

@@ -73,6 +73,7 @@ export const HiddenLabels: Story = {
       <h2 id="sign-in" className="font-serif text-2xl text-arcana-parchment">
         Sign in
       </h2>
+      <p className="font-sans text-xs text-arcana-muted">Both fields are required.</p>
       <TextField label="Email" hideLabel placeholder="Email" type="email" name="email" autoComplete="email" required />
       <TextField
         label="Password"
