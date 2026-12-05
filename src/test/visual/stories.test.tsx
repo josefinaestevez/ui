@@ -39,13 +39,16 @@ afterEach(async () => {
 
 /** The story's viewport global (e.g. Header's narrow screens), resolved from its options. */
 function storyViewport(story: { parameters: Record<string, unknown>; globals?: Record<string, unknown> }) {
-  const value = (story.globals?.viewport as { value?: string } | undefined)?.value;
+  const global = story.globals?.viewport as { value?: string; isRotated?: boolean } | undefined;
+  const value = global?.value;
   if (!value) return DEFAULT_VIEWPORT;
   const options = (story.parameters.viewport as { options?: Record<string, { styles: { width: string; height: string } }> })
     ?.options;
   const styles = options?.[value]?.styles;
   if (!styles) throw new Error(`Unknown viewport "${value}"`);
-  return { width: Number.parseInt(styles.width, 10), height: Number.parseInt(styles.height, 10) };
+  const width = Number.parseInt(styles.width, 10);
+  const height = Number.parseInt(styles.height, 10);
+  return global.isRotated ? { width: height, height: width } : { width, height };
 }
 
 /** Mimics Storybook's `layout` parameter: fullscreen stories span the page, others get padding. */
@@ -75,9 +78,14 @@ for (const [path, module] of Object.entries(modules)) {
       const raw = module[name] as { globals?: Record<string, unknown> };
       const id = Story.id;
 
+      // Inside each test, so an unknown viewport fails that story rather than the whole file.
+      const applyViewport = async () => {
+        const { width, height } = storyViewport({ parameters: Story.parameters, globals: raw.globals });
+        await page.viewport(width, height);
+      };
+
       test(name, async () => {
-        const viewport = storyViewport({ parameters: Story.parameters, globals: raw.globals });
-        await page.viewport(viewport.width, viewport.height);
+        await applyViewport();
         const story = await renderStory(Story);
         // Playwright finishes finite animations and resets infinite ones before the screenshot.
         await expect.element(story).toMatchScreenshot(id, {
@@ -89,10 +97,11 @@ for (const [path, module] of Object.entries(modules)) {
 
       for (const reduce of [false, true]) {
         test(`${name}: animation frame${reduce ? ", reduced motion" : ""}`, async () => {
+          await applyViewport();
           await commands.setReducedMotion(reduce);
           const story = await renderStory(Story);
           freezeAnimations(MOTION_FRAME);
-          await expect.element(story).toMatchScreenshot(`${id}--${reduce ? "reduced-motion" : "motion"}`, {
+          await expect.element(story).toMatchScreenshot(`${reduce ? "reduced-motion" : "motion"}/${id}`, {
             screenshotOptions: { animations: "allow", caret: "hide" },
           });
         });

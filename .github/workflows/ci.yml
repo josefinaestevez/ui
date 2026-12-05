@@ -62,6 +62,8 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+      # Same npm as the ci job and scripts/visual-docker.sh; bump them together.
+      - run: npm install -g npm@11.21.3
       - run: npm ci
       - id: visual
         run: npm run test:visual
@@ -75,11 +77,13 @@ jobs:
           include-hidden-files: true
           retention-days: 14
       # From scratch, so screenshots of renamed or deleted stories don't linger.
-      - if: failure() && steps.visual.outcome == 'failure'
+      - id: regenerate
+        if: failure() && steps.visual.outcome == 'failure'
         run: |
           find src/test/visual/__screenshots__ -name '*-linux.png' -delete
           npx vitest run --project visual --update
-      - if: failure() && steps.visual.outcome == 'failure'
+      # Only a complete set: if regenerating failed too, there is nothing safe to commit.
+      - if: failure() && steps.regenerate.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: visual-baselines
