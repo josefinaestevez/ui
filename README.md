@@ -89,7 +89,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Button`, `Card`, `Disclosure` and `Spinner` have no client-side state and render in Server Components. `LanguageSwitcher` is marked `"use client"`.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure` and `Spinner` have no client-side state and render in Server Components. `Button` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher` needs an `onChange` function, so render it from a Client Component. `buttonVariants` and `cardVariants` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
@@ -123,11 +123,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
 Below the `sm` breakpoint (640px) the Header puts the brand and actions on one row and the nav on a full-width row under them, so the header is about 105px tall instead of 61px when it has nav items (57px without them). With `fixed`, offset the page content by that height on small screens (for example `pt-28 sm:pt-16`). Nav links, footer links, language buttons and disclosure summaries are at least 44px tall.
 
-The decorative animations (`animate-float-down`, `animate-pulse-glow`) loop forever. Add `motion-reduce:animate-none` where you use them, and smooth scrolling is already off for users who prefer reduced motion.
+Motion respects `prefers-reduced-motion` by default: the floating particles (`animate-float-down`) are hidden, `animate-pulse-glow` stops, `animate-card-enter` fades in without moving, `Spinner` pulses instead of rotating, and smooth scrolling is off. Apps don't need `motion-reduce:` overrides for these. To keep one running anyway, use an arbitrary value (`motion-reduce:animate-[pulse-glow_2s_ease-in-out_infinite]`); a plain `animate-*` class on `Spinner` replaces its spin, and a `motion-reduce:` one replaces its pulse.
 
-`Button` with `isLoading` stays focusable (`aria-disabled` and `aria-busy`) and ignores clicks and form submits, so keyboard users don't lose their place. Loading is client state: set `isLoading` (or pass `onClick`) from a Client Component. A plain `Button` renders in Server Components. `Spinner` is a labelled image, not a live region; to announce loading, update text in a persistent `role="status"` element in your app.
+Every interactive component uses one focus ring, the `focus-ring` utility from the theme. Use it on your own links and controls too: `<Link className="focus-ring rounded-sm">`.
 
-`LanguageSwitcher` is controlled, so it plugs into whatever i18n state the app has:
+`Button` with `isLoading` stays focusable (`aria-disabled` and `aria-busy`) and ignores clicks and form submits, so keyboard users don't lose their place. `aria-disabled` on its own does the same without the busy state (only the click and submit are cancelled; other handlers you pass, like `onKeyDown`, still run), for an unavailable action that should stay discoverable; `disabled` removes the button from the tab order. Loading is client state, so `isLoading` usually comes from a Client Component. `Spinner` is a labelled image, not a live region; to announce loading, update text in a persistent `role="status"` element in your app.
+
+`LanguageSwitcher` is controlled, so it plugs into whatever i18n state the app has. Each button shows `label` and is named by it followed by `name` in visually hidden text ("EN English"), so the accessible name contains the visible text:
 
 ```tsx
 "use client";
@@ -171,7 +173,7 @@ import { Card, Disclosure } from "@josefinaestevez/ui";
 </Card>
 ```
 
-To make a whole card a link, style the link with `cardVariants`: `<Link href="/journal" className={cardVariants({ className: "block hover:border-arcana-accent/30" })}>`.
+To make a whole card a link, style the link with `cardVariants`: `<Link href="/journal" className={cardVariants({ className: "focus-ring block hover:border-arcana-accent/30" })}>`.
 
 ### Overriding styles
 

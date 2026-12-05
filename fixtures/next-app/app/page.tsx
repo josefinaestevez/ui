@@ -34,6 +34,11 @@ export default function Page() {
           </Disclosure>
         </Card>
         <Button shape="pill">Primary</Button>
+        <form>
+          <Button type="submit" variant="ghost" aria-disabled>
+            Unavailable submit
+          </Button>
+        </form>
         <NavLink href="/journal" linkComponent={Link} prefetch={false}>
           Journal
         </NavLink>

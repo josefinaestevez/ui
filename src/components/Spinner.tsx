@@ -19,7 +19,9 @@ export function Spinner({ size = 24, label = "Loading", className, ...props }: S
       fill="none"
       role="img"
       aria-label={label}
-      className={cn("animate-spin", className)}
+      // Under reduced motion it pulses instead of rotating, so loading is still visible. A plain
+      // `animate-*` in className replaces the spin; add `motion-reduce:` to change the pulse.
+      className={cn("animate-spin motion-reduce:animate-pulse", className)}
       {...props}
     >
       <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" strokeOpacity="0.25" />

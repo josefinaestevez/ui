@@ -24,7 +24,7 @@ export interface FooterProps {
 }
 
 const linkClass =
-  "inline-flex min-h-11 items-center rounded-sm font-sans text-xs uppercase tracking-widest transition-colors hover:text-arcana-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60";
+  "inline-flex min-h-11 items-center rounded-sm font-sans text-xs uppercase tracking-widest transition-colors hover:text-arcana-mist focus-ring";
 
 export function Footer({
   children,

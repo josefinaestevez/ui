@@ -54,7 +54,7 @@ export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(functi
     >
       <summary
         className={cn(
-          "flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm font-medium text-arcana-parchment/80 transition-colors hover:text-arcana-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-arcana-ink [&::-webkit-details-marker]:hidden",
+          "flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm font-medium text-arcana-parchment/80 transition-colors hover:text-arcana-parchment focus-ring [&::-webkit-details-marker]:hidden",
           variant === "card" && "rounded-xl px-5 py-4 focus-visible:ring-offset-0",
         )}
       >
