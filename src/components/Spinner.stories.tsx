@@ -5,6 +5,8 @@ const meta = {
   title: "Components/Spinner",
   component: Spinner,
   args: { className: "text-arcana-accent" },
+  // The visual tests also capture a frame of the animation, with and without reduced motion.
+  tags: ["motion"],
 } satisfies Meta<typeof Spinner>;
 
 export default meta;

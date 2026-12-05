@@ -1,0 +1,5 @@
+{
+  // Same setup as src/test/browser/ (`vitest/browser` matcher types clash with the unit tests').
+  "extends": "../browser/tsconfig.json",
+  "include": ["."]
+}

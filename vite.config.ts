@@ -4,8 +4,16 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { configDefaults, defineConfig } from "vitest/config";
+import type { BrowserCommand } from "vitest/node";
 
 const browserTests = ["src/test/browser/**/*.test.{ts,tsx}"];
+const visualTests = ["src/test/visual/**/*.test.{ts,tsx}"];
+
+// `commands.setReducedMotion(true)` in a browser test: emulates `prefers-reduced-motion: reduce`.
+const setReducedMotion: BrowserCommand<[reduce: boolean]> = async (context, reduce) => {
+  if (context.provider.name !== "playwright") throw new Error("setReducedMotion needs the Playwright provider");
+  await context.page.emulateMedia({ reducedMotion: reduce ? "reduce" : "no-preference" });
+};
 
 // Headless Chromium through Playwright, shared by the projects that need a real browser
 // (real CSS, layout, focus and key presses). A function: Vitest mutates `instances`.
@@ -26,7 +34,7 @@ export default defineConfig({
         test: {
           name: "unit",
           include: ["src/**/*.test.{ts,tsx}"],
-          exclude: [...configDefaults.exclude, ...browserTests],
+          exclude: [...configDefaults.exclude, ...browserTests, ...visualTests],
           environment: "jsdom",
           globals: true,
           setupFiles: ["./src/test/setup.ts"],
@@ -49,6 +57,31 @@ export default defineConfig({
           globals: true,
           setupFiles: ["./src/test/setup.ts"],
           browser: browser(),
+        },
+      },
+      // Screenshots of every story compared with the baselines in src/test/visual/__screenshots__/
+      // (`npm run test:visual`). The baselines are Linux renders: CI and `npm run test:visual:docker`
+      // run in the same Playwright image, so local runs on macOS only compare against themselves.
+      {
+        extends: true,
+        test: {
+          name: "visual",
+          include: visualTests,
+          globals: true,
+          setupFiles: ["./src/test/setup.ts"],
+          browser: {
+            ...browser(),
+            viewport: { width: 800, height: 600 },
+            commands: { setReducedMotion },
+            // Baselines and CI render in the same image, so any changed pixel is a real change.
+            // pixelmatch's default threshold (0.1) lets a whole accent shade change slip through.
+            expect: {
+              toMatchScreenshot: {
+                comparatorName: "pixelmatch",
+                comparatorOptions: { threshold: 0, allowedMismatchedPixelRatio: 0 },
+              },
+            },
+          },
         },
       },
     ],

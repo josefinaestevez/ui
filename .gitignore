@@ -14,3 +14,9 @@ coverage/
 .claude/settings.local.json
 .next/
 next-env.d.ts
+
+# Visual tests: diff images of failed comparisons, and local (non-Linux) screenshots. Only the
+# Linux baselines are committed (README: "Visual regression tests").
+.vitest/
+src/test/visual/__screenshots__/**/*-darwin.png
+src/test/visual/__screenshots__/**/*-win32.png
