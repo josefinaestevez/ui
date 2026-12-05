@@ -3,9 +3,14 @@ name: Release
 on:
   push:
     branches: [main]
+  # Manual run, e.g. when the latest commit got no run ([skip ci]) or its run
+  # was cancelled. Only main releases (see the release job's `if`).
+  workflow_dispatch:
 
+# One group per branch, so a manual run from another branch can't cancel a
+# waiting main run.
 concurrency:
-  group: release
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -35,6 +40,8 @@ jobs:
 
   release:
     needs: check-package
+    # A manual run from another branch must not version or publish it.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write # commit the version bump and push tags
@@ -54,12 +61,70 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # Main's runs share one concurrency group: one runs, one waits, and a
+      # newer push cancels the waiting one. A run can therefore reach this
+      # point after main moved on. If its commit still has pending changesets,
+      # changesets/action would build the Version Packages PR from that stale
+      # tree and could reopen one for changesets a newer merge already
+      # released (#35), so it skips; the newer commit's run versions instead.
+      # A run without pending changesets is a publish run and always goes
+      # ahead. It also skips if the head can't be read (safer), or if
+      # package.json holds a version missing from npm while changesets are
+      # pending (the run of that Version Packages merge was cancelled), so
+      # nothing versions past an unpublished release. The head is read once,
+      # so a merge landing in the seconds before changesets/action pushes can
+      # still slip through.
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          pending=$(find .changeset -maxdepth 1 -name '*.md' ! -name README.md | wc -l | tr -d ' ')
+          if [ "$pending" -eq 0 ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          name=$(node -p 'require("./package.json").name')
+          version=$(node -p 'require("./package.json").version')
+          missing=false
+          if npm view "$name@$version" version --json >"$RUNNER_TEMP/npm-view.out" 2>"$RUNNER_TEMP/npm-view.err"; then
+            [ -s "$RUNNER_TEMP/npm-view.out" ] || missing=true
+          elif grep -q E404 "$RUNNER_TEMP/npm-view.out" "$RUNNER_TEMP/npm-view.err"; then
+            missing=true
+          fi
+          if [ "$missing" = true ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            msg="$name@$version is in package.json but not on npm while changesets are pending: the release run of the Version Packages merge that set $version was probably cancelled. Not versioning past it. Re-run that run to publish it (see README, Releasing); the next push then versions."
+            echo "::warning::$msg"
+            echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          head=""
+          for attempt in 1 2 3; do
+            if head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha); then break; fi
+            head=""
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 5)); fi
+          done
+          if [ "$head" = "$RUN_SHA" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            if [ -z "$head" ]; then
+              msg="Could not read the head of $GITHUB_REF_NAME, so not versioning (it might be a stale tree). Run the Release workflow by hand (Actions > Release > Run workflow)."
+            else
+              msg="$GITHUB_REF_NAME moved to $head after this run started ($RUN_SHA); not versioning from a stale tree. The run for $head updates the Version Packages PR: if it was cancelled or failed, re-run it; if $head got no run ([skip ci]), run the Release workflow by hand (Actions > Release > Run workflow)."
+            fi
+            echo "::warning::$msg"
+            echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+          fi
       # With pending changesets: opens or updates the "Version Packages" PR.
       # After that PR is merged: publishes the new version to npm and tags it.
       # v2 reads published packages from the CHANGESETS_OUTPUT file written by
       # Changesets CLI v3 (v1 parsed CLI output, which v3 changed), so it can
       # push the vX.Y.Z tag and create the GitHub release after publishing.
-      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+      - if: steps.gate.outputs.run == 'true'
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           # `changeset version` only edits package.json; the npm script also
