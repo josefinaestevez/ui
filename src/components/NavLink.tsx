@@ -25,8 +25,9 @@ export function NavLink<C extends LinkComponent = "a">({
         "rounded-sm font-sans text-xs uppercase tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60",
         !active && "text-arcana-mist/80 hover:text-arcana-mist",
         className as string | undefined,
-        // After className, so a caller's text colour can't hide which link is active. To restyle
-        // the active link, use `aria-[current=page]:` utilities in className.
+        // After className, so a plain text colour in className doesn't hide which link is active
+        // (variant colours like `hover:` still apply). To restyle the active link, use
+        // `aria-[current=page]:` utilities in className.
         active && "text-arcana-accent",
       )}
       {...props}

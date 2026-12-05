@@ -21,6 +21,8 @@ describe("cn", () => {
     expect(cn("bg-arcana-ink/80", "bg-arcana-accent/5")).toBe("bg-arcana-accent/5");
     expect(cn("border-arcana-accent/15", "border-arcana-accent/25")).toBe("border-arcana-accent/25");
     expect(cn("ring-arcana-accent", "ring-arcana-accent/60")).toBe("ring-arcana-accent/60");
+    expect(cn("text-arcana-mist", "text-arcana-muted")).toBe("text-arcana-muted");
+    expect(cn("border-arcana-accent/40", "border-arcana-danger/40")).toBe("border-arcana-danger/40");
   });
 
   it("keeps a text size and an arcana text colour together", () => {

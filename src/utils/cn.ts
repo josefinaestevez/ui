@@ -3,13 +3,16 @@ import { extendTailwindMerge } from "tailwind-merge";
 
 /**
  * Teaches tailwind-merge the custom theme in `src/styles/theme.css`, so classes that use it are
- * grouped correctly. Keep this in sync with the `@theme` blocks there.
+ * grouped correctly. Keep this in sync with the `@theme` blocks there, putting each token under
+ * its matching theme key. Non-colour tokens matter most: tailwind-merge treats any unknown
+ * `text-*` or `shadow-*` as a colour, so a `--text-*` size or `--shadow-*` token must be listed
+ * (under `text` / `shadow`) or it would replace the text or shadow colour.
  */
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       // `--color-arcana-*`: bg-, text-, border-, ring-… colours (with or without an opacity modifier).
-      color: ["arcana-accent", "arcana-ink", "arcana-parchment", "arcana-mist"],
+      color: ["arcana-accent", "arcana-ink", "arcana-parchment", "arcana-mist", "arcana-muted", "arcana-danger"],
       // `--animate-*`: without this, `animate-card-enter` would not replace `animate-spin`.
       animate: ["card-enter", "float-down", "pulse-glow"],
     },
