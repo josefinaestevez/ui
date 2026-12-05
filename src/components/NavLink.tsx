@@ -23,7 +23,7 @@ export function NavLink<C extends LinkComponent = "a">({
       aria-current={active ? "page" : undefined}
       className={clsx(
         "rounded-sm font-sans text-xs uppercase tracking-widest transition-colors focus-ring",
-        active ? "text-arcana-accent" : "text-arcana-mist/80 hover:text-arcana-mist",
+        active ? "text-arcana-accent" : "text-arcana-muted hover:text-arcana-mist",
         className as string | undefined,
       )}
       {...props}

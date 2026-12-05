@@ -40,7 +40,7 @@ export function LanguageSwitcher<T extends string>({
             onClick={() => onChange(code)}
             className={clsx(
               "rounded-sm font-sans text-xs tracking-widest transition-colors focus-ring",
-              code === value ? "text-arcana-accent" : "text-arcana-mist/80 hover:text-arcana-mist",
+              code === value ? "text-arcana-accent" : "text-arcana-muted hover:text-arcana-mist",
             )}
           >
             {/* The accessible name starts with the visible text (e.g. "EN English"). */}

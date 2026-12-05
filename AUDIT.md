@@ -10,6 +10,8 @@ Audited `veyra/src/app/globals.css`, `veyra/src/app/layout.tsx`, `veyra/src/comp
 | `--color-arcana-ink` | `#0D0D0F` | same | same |
 | `--color-arcana-parchment` | `#F5ECD7` | same | same |
 | `--color-arcana-mist` | `#A89F94` | same | same |
+| `--color-arcana-muted` | none: `text-arcana-mist/50`–`/60` | none: `text-arcana-mist/50` | **new**, `#8f877e` (mist darkened 15%). The faded mist fails AA (see [Contrast](#contrast)). |
+| `--color-arcana-danger` | none: `red-400` text, `red-500` border and hover in `Button` | none | **new**, `#f87171` (the same red as Veyra's `red-400` text), so `Button` no longer hard-codes Tailwind reds |
 | `--font-serif` / `--font-sans` | `var(--font-cormorant)` / `var(--font-inter)` | same | same, plus a named-family fallback so the fonts also work without `next/font` |
 | Radii, spacing | Tailwind defaults | Tailwind defaults | Tailwind defaults (no custom tokens exist yet) |
 | Keyframes `card-enter`, `float-down`, `pulse-glow` | defined, used by `ReadingLoader` and `CardReveal` | absent | kept, and exposed as `animate-*` utilities |
@@ -17,6 +19,24 @@ Audited `veyra/src/app/globals.css`, `veyra/src/app/layout.tsx`, `veyra/src/comp
 | Global `* { transition: … 150ms }` | no | yes | **dropped**: it animates every element on every state change, which costs performance and can fight component transitions. Components set their own `transition-colors`. |
 
 Both apps use `@theme inline` for everything. The package uses plain `@theme` for colours and animations and keeps `@theme inline` for the font stacks. Tailwind 4 only emits a theme variable (for example `--animate-float-down`) when a utility in the app uses it, so apps should use the utilities rather than reading those variables directly. If an app ever needs them all emitted, the package can switch to `@theme static`.
+
+## Contrast
+
+WCAG 2.x contrast ratios of the text tokens, computed from relative luminance (`src/test/theme-contrast.test.ts` checks that every text token stays at 4.5:1 or more). Surfaces: the ink page (also Card `default` and `muted`, Header and Footer, which are ink at reduced opacity over ink), `accent/5` (Card `accent`), `accent/10` (ghost Button hover) and `danger/10` (danger Button hover), each composited over ink.
+
+| Text | ink | accent/5 | accent/10 | danger/10 | AA (4.5:1) |
+| --- | --- | --- | --- | --- | --- |
+| `arcana-parchment` `#f5ecd7` | 16.51 | 15.66 | 14.56 | 14.70 | pass |
+| `arcana-accent` `#a78bfa` | 7.13 | 6.76 | 6.29 | 6.35 | pass |
+| `arcana-mist` `#a89f94` | 7.44 | 7.06 | 6.57 | 6.63 | pass |
+| `arcana-muted` `#8f877e` | 5.49 | 5.20 | 4.84 | 4.88 | pass |
+| `arcana-danger` `#f87171` | 7.02 | 6.65 | 6.19 | 6.25 | pass |
+| `arcana-mist/80` (before, components) | 5.12 | 4.94 | 4.66 | — | pass, replaced by `arcana-muted` |
+| `arcana-mist/60` (before, token story) | 3.37 | 3.31 | 3.22 | — | **fail** |
+| `arcana-mist/50` (apps) | 2.68 | 2.68 | 2.65 | — | **fail** |
+| `arcana-accent/70` (before, token story eyebrows) | 4.01 | 3.91 | 3.76 | — | **fail**, now full `arcana-accent` |
+
+Use `arcana-muted` for de-emphasised text instead of fading `mist` (or `accent`) with an opacity modifier: opacity makes the result depend on the surface and drops below AA quickly. Opacity is still fine for borders, backgrounds and decorative glyphs that are hidden from assistive tech.
 
 ## Fonts
 

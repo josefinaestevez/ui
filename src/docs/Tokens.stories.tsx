@@ -4,7 +4,9 @@ const colors = [
   { name: "arcana-accent", value: "#a78bfa", use: "Accent, primary actions, focus rings" },
   { name: "arcana-ink", value: "#0d0d0f", use: "Page background, text on accent" },
   { name: "arcana-parchment", value: "#f5ecd7", use: "Body text, headings" },
-  { name: "arcana-mist", value: "#a89f94", use: "Secondary text, navigation" },
+  { name: "arcana-mist", value: "#a89f94", use: "Secondary text, hover state of muted text" },
+  { name: "arcana-muted", value: "#8f877e", use: "Muted text: captions, labels, navigation. Use instead of fading mist with opacity" },
+  { name: "arcana-danger", value: "#f87171", use: "Destructive actions, error text" },
 ];
 
 const meta = {
@@ -25,7 +27,7 @@ export const Colors: Story = {
           <div className="font-sans text-sm">
             <p className="font-medium text-arcana-parchment">{color.name}</p>
             <p className="text-arcana-mist">{color.value}</p>
-            <p className="text-xs text-arcana-mist/60">{color.use}</p>
+            <p className="text-xs text-arcana-muted">{color.use}</p>
           </div>
         </div>
       ))}
@@ -37,16 +39,16 @@ export const Typography: Story = {
   render: () => (
     <div className="max-w-3xl space-y-8">
       <section>
-        <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent/70">font-serif · Cormorant Garamond</p>
+        <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent">font-serif · Cormorant Garamond</p>
         <p className="font-serif text-5xl font-light text-arcana-parchment">What&apos;s moving in your sky</p>
         <p className="font-serif text-2xl text-arcana-parchment">Tarot for self-reflection</p>
       </section>
       <section>
-        <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent/70">font-sans · Inter</p>
+        <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent">font-sans · Inter</p>
         <p className="font-sans text-lg text-arcana-mist">
           Understand the planetary transits active in your life right now, explained in plain language.
         </p>
-        <p className="font-sans text-xs uppercase tracking-widest text-arcana-mist/60">Navigation · Labels</p>
+        <p className="font-sans text-xs uppercase tracking-widest text-arcana-muted">Navigation · Labels</p>
       </section>
     </div>
   ),
