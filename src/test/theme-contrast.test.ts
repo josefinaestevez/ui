@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 // WCAG 2.x contrast checks for the text tokens in theme.css. Surfaces are the ones the
-// components draw text on: the ink page, and the accent tints used by Card (accent/5)
-// and the ghost Button hover (accent/10).
+// components draw text on: the ink page, the accent tints used by Card (accent/5) and the
+// ghost Button hover (accent/10), and the danger Button hover (danger/10).
 // Vitest runs from the package root.
 const css = readFileSync(resolve(process.cwd(), "src/styles/theme.css"), "utf8");
 
@@ -49,11 +49,15 @@ const surfaces = {
 };
 
 describe("theme contrast", () => {
-  it.each(["parchment", "mist", "muted", "danger"])("arcana-%s meets WCAG AA (4.5:1) on every surface", (name) => {
+  it.each(["parchment", "accent", "mist", "muted", "danger"])("arcana-%s meets WCAG AA (4.5:1) on every surface", (name) => {
     const color = token(name);
     for (const [surface, background] of Object.entries(surfaces)) {
       expect(contrast(color, background), `${name} on ${surface}`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("keeps ink readable on the accent (primary Button text)", () => {
+    expect(contrast(token("ink"), accent)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("keeps muted dimmer than mist, so it reads as a step down", () => {

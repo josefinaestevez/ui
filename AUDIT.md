@@ -27,6 +27,7 @@ WCAG 2.x contrast ratios of the text tokens, computed from relative luminance (`
 | Text | ink | accent/5 | accent/10 | danger/10 | AA (4.5:1) |
 | --- | --- | --- | --- | --- | --- |
 | `arcana-parchment` `#f5ecd7` | 16.51 | 15.66 | 14.56 | 14.70 | pass |
+| `arcana-accent` `#a78bfa` | 7.13 | 6.76 | 6.29 | 6.35 | pass |
 | `arcana-mist` `#a89f94` | 7.44 | 7.06 | 6.57 | 6.63 | pass |
 | `arcana-muted` `#8f877e` | 5.49 | 5.20 | 4.84 | 4.88 | pass |
 | `arcana-danger` `#f87171` | 7.02 | 6.65 | 6.19 | 6.25 | pass |
