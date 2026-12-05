@@ -42,6 +42,24 @@ grep -rl arcana-gold src app components lib 2>/dev/null | xargs sed -i '' 's/arc
 grep -rn arcana-gold . --include='*.ts*' --include='*.css' --exclude-dir=node_modules   # should print nothing
 ```
 
+## Colours
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `arcana-ink` | `#0d0d0f` | Page background, text on accent |
+| `arcana-parchment` | `#f5ecd7` | Body text, headings |
+| `arcana-accent` | `#a78bfa` | Accent, primary actions, focus rings |
+| `arcana-mist` | `#a89f94` | Secondary text, hover state of muted text |
+| `arcana-muted` | `#8f877e` | Muted text: captions, labels, navigation |
+| `arcana-danger` | `#f87171` | Destructive actions, error text |
+
+Every text colour meets WCAG AA (4.5:1) on ink and on the card surfaces; `AUDIT.md` lists the ratios. For de-emphasised text use `text-arcana-muted`; **don't fade `mist` with opacity** (`text-arcana-mist/50` is 2.68:1 on ink and fails AA). Opacity modifiers are fine for borders, backgrounds and decorative glyphs hidden from assistive tech.
+
+```diff
+- <p className="text-xs text-arcana-mist/50">Updated daily</p>
++ <p className="text-xs text-arcana-muted">Updated daily</p>
+```
+
 ## Fonts
 
 The theme reads `--font-cormorant` and `--font-inter`, falling back to the family names `"Cormorant Garamond"` and `"Inter Variable"`.

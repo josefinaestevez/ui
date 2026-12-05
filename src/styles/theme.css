@@ -5,6 +5,10 @@
   --color-arcana-ink: #0d0d0f;
   --color-arcana-parchment: #f5ecd7;
   --color-arcana-mist: #a89f94;
+  /* Muted text: mist darkened, at least 4.5:1 on ink and card surfaces (see AUDIT.md). Use it instead of fading mist with opacity. */
+  --color-arcana-muted: #8f877e;
+  /* Destructive actions and error text: 7.02:1 on ink. */
+  --color-arcana-danger: #f87171;
 
   --animate-card-enter: card-enter 0.5s ease-out both;
   --animate-float-down: float-down 4s ease-in-out infinite;
