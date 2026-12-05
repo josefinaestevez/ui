@@ -2,6 +2,10 @@
 
 The shared design system behind [Veyra](https://veyra-one.vercel.app) and [Phase](https://phase-sandy.vercel.app): theme tokens for Tailwind CSS 4 and a small set of accessible React 19 components. Both apps consume this package, so a change to a colour, a font or the header lands in both in one release.
 
+![Header, cards, a disclosure, buttons and the footer from the Storybook stories, on the ink background](docs/images/components.png)
+
+The components as rendered in Storybook (`npm run storybook`; there is no hosted Storybook because the repo is private). The image only shows on GitHub, not on npm.
+
 What's inside:
 
 - `theme.css`: the `arcana` colour palette, font stacks, animations and base styles as a Tailwind 4 `@theme`
@@ -33,9 +37,21 @@ Tailwind does not scan `node_modules`, so the theme registers the package's comp
 @source "../node_modules/@josefinaestevez/ui/dist";
 ```
 
-### Migrating an app that has its own `arcana` theme
+### Migrating an app
 
-Veyra and Phase define the palette themselves, with the accent called `arcana-gold`. In this package it is `arcana-accent` (the colour is purple). Tailwind silently skips utilities it doesn't know, so after removing the app's own `@theme` block, `bg-arcana-gold` and friends would render unstyled with no build error. Rename them first:
+Veyra and Phase both consume the package already: their `globals.css` imports `theme.css` instead of defining the palette, and their headers, footers, buttons, cards and disclosures come from here. As of December 2026 both are on `0.1.0`. When upgrading, read `CHANGELOG.md`; these are the changes that need work in the apps:
+
+- **Header on phones (0.2.0).** The Header lays itself out below `sm`, so remove the app's `max-sm:` overrides of its internals (Veyra's `max-sm:[&>div]:gap-3 max-sm:[&_ul]:gap-3` in `src/components/ui/Header.tsx`, Phase's `max-sm:flex-col … [&>div>nav_a]:whitespace-nowrap` in `components/SiteHeader.tsx`). With nav items it is about 105px tall below `sm`, so a `fixed` header needs a matching offset: Veyra's `HeaderLayout` goes from `pt-16` to `pt-28 sm:pt-16`.
+- **Footer height (0.2.0).** Links are 44px touch targets and the padding is `py-2`, so a one-row footer is about 60px tall. Check Veyra's sticky footer and its `max-sm:px-3 max-sm:py-3` override.
+- **Faded text (0.2.0).** Replace `text-arcana-mist/40`–`/70` with `text-arcana-muted` and faded accent text (`text-arcana-accent/40`–`/80`) with full `text-arcana-accent`; both apps still use these for captions and eyebrows, and they fail AA contrast (see [Colours](#colours)).
+- **Focus ring (0.2.0).** Use the `focus-ring` utility on the app's own links and controls (e.g. Veyra's Sign in button, which still uses `focus-visible:ring-arcana-accent/60`).
+- **Reduced motion (0.2.0).** `motion-reduce:animate-none` on the theme animations is no longer needed. On `Spinner` it now stops the reduced-motion pulse too (Phase's `LoadingSpinner` and `PlaceSearch`); remove it to keep the pulse.
+- **Class overrides (0.2.0).** A `className` now replaces the conflicting base classes, so workarounds such as Phase's `size={null}` on the search `Button` can become a plain `className`. Check the app visually: overrides that used to do nothing now apply.
+- **Accessible names (0.2.0).** `LanguageSwitcher` buttons are named "EN English"; tests that query them by the language name alone must update.
+- **Global transition.** Phase's `globals.css` still sets `transition` on `*`; `AUDIT.md` explains why the package dropped it. Remove it.
+- **Footer "More by Josefina" (0.3.0).** `MORE_BY_JOSEFINA`, `moreBy` and `moreByLabel` are removed. Neither app uses them.
+
+An app that still defines its own palette (with the accent called `arcana-gold`; in this package it is `arcana-accent` because the colour is purple) must rename those utilities before removing its `@theme` block. Tailwind silently skips utilities it doesn't know, so `bg-arcana-gold` and friends would render unstyled with no build error:
 
 ```sh
 grep -rl arcana-gold src app components lib 2>/dev/null | xargs sed -i '' 's/arcana-gold/arcana-accent/g'   # macOS sed
@@ -93,7 +109,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ```tsx
 import Link from "next/link";
-import { Button, Footer, Header, MORE_BY_JOSEFINA } from "@josefinaestevez/ui";
+import { Button, Footer, Header } from "@josefinaestevez/ui";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -112,7 +128,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <Footer
         linkComponent={Link}
         links={[{ href: "/feedback", label: "Feedback" }]}
-        moreBy={MORE_BY_JOSEFINA.filter((project) => project.label !== "Veyra")}
       />
     </>
   );
@@ -229,7 +244,7 @@ Storybook has a story per component plus an **Introduction/Tokens** page with th
 Releases are automated with [Changesets](https://changesets.dev) and `.github/workflows/release.yml`:
 
 1. In each PR that changes the package, run `npm run changeset`, pick patch, minor or major, and describe the change. Commit the generated file in `.changeset/`.
-2. When changesets reach `main`, the Release workflow opens (or updates) a **Version Packages** PR that bumps the version in `package.json` and writes `CHANGELOG.md`.
+2. When changesets reach `main`, the Release workflow opens (or updates) a **Version Packages** PR that bumps the version in `package.json` and `package-lock.json` and writes `CHANGELOG.md`.
 3. Merging that PR runs the workflow again: it publishes the new version to npm, tags it and creates a GitHub release.
 
 Publishing uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) from GitHub Actions, so no npm token is stored in the repo. The repo is private, so the published package has no provenance attestation (npm only generates those for public repos); the package itself is public on npm. The trusted publisher is configured on npmjs.com under the package's settings (repository `josefinaestevez/ui`, workflow `release.yml`, no environment, only the `npm publish` permission). Opening the Version Packages PR needs **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests** turned on.
