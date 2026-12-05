@@ -36,8 +36,15 @@ describe("Footer", () => {
   it("lets className replace the conflicting base classes", () => {
     render(<Footer className="px-4 bg-arcana-ink" />);
     const footer = screen.getByRole("contentinfo");
-    expect(footer).toHaveClass("px-4", "py-4", "bg-arcana-ink");
+    expect(footer).toHaveClass("px-4", "py-2", "bg-arcana-ink");
     expect(footer).not.toHaveClass("px-6");
     expect(footer).not.toHaveClass("bg-arcana-ink/80");
+  });
+
+  it("gives every link a 44px touch target", () => {
+    render(<Footer links={[{ href: "/feedback", label: "Feedback" }]} moreBy={MORE_BY_JOSEFINA} />);
+    for (const link of screen.getAllByRole("link")) {
+      expect(link).toHaveClass("min-h-11");
+    }
   });
 });

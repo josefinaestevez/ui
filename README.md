@@ -121,6 +121,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
 `NavLink` also accepts the link component's own props, so `<NavLink href="/journal" linkComponent={Link} prefetch={false}>` type-checks. Header items pass them through `linkProps`, typed from the `linkComponent` you give the Header.
 
+Below the `sm` breakpoint (640px) the Header puts the brand and actions on one row and the nav on a full-width row under them, so the header is about 105px tall instead of 61px when it has nav items. With `fixed`, offset the page content by that height on small screens (for example `pt-28 sm:pt-16`). Nav links, footer links, language buttons and disclosure summaries are at least 44px tall.
+
 The decorative animations (`animate-float-down`, `animate-pulse-glow`) loop forever. Add `motion-reduce:animate-none` where you use them, and smooth scrolling is already off for users who prefer reduced motion.
 
 `Button` with `isLoading` stays focusable (`aria-disabled` and `aria-busy`) and ignores clicks and form submits, so keyboard users don't lose their place. Loading is client state: set `isLoading` (or pass `onClick`) from a Client Component. A plain `Button` renders in Server Components. `Spinner` is a labelled image, not a live region; to announce loading, update text in a persistent `role="status"` element in your app.

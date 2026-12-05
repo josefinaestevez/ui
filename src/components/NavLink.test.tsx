@@ -59,4 +59,9 @@ describe("NavLink", () => {
     expect(link).toHaveClass("text-arcana-accent");
     expect(link).not.toHaveClass("text-arcana-parchment");
   });
+
+  it("has a 44px touch target and never wraps its label", () => {
+    render(<NavLink href="/chart">Birth chart</NavLink>);
+    expect(screen.getByRole("link", { name: "Birth chart" })).toHaveClass("inline-flex", "min-h-11", "whitespace-nowrap");
+  });
 });

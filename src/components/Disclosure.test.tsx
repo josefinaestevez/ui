@@ -124,4 +124,27 @@ describe("Disclosure", () => {
     expect(group).toHaveClass("text-base");
     expect(group).not.toHaveClass("text-sm");
   });
+
+  it("puts the card padding on the summary, so the whole row toggles it", async () => {
+    const { container } = render(
+      <Disclosure variant="card" summary="How to read this">
+        Body
+      </Disclosure>,
+    );
+    const element = details(container);
+    const summary = container.querySelector("summary")!;
+    expect(element).not.toHaveClass("px-5", "py-4");
+    expect(summary).toHaveClass("min-h-11", "px-5", "py-4");
+    expect(screen.getByText("Body")).toHaveClass("px-5", "pb-4");
+    // Clicking the summary itself (its padding), not the text span, opens it.
+    await userEvent.click(summary);
+    expect(element.open).toBe(true);
+  });
+
+  it("gives the inline summary a 44px touch target without card padding", () => {
+    const { container } = render(<Disclosure summary="Terms">Body</Disclosure>);
+    const summary = container.querySelector("summary")!;
+    expect(summary).toHaveClass("min-h-11");
+    expect(summary).not.toHaveClass("px-5");
+  });
 });
