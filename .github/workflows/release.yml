@@ -55,28 +55,33 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       # Runs queue in the `release` concurrency group, so by the time this one
-      # gets here main may have moved on (e.g. a Version Packages PR merged
-      # meanwhile). Acting on the old commit would reopen a stale Version
-      # Packages PR for changesets that are already released. Skip instead:
-      # the run for the newer commit is queued behind this one and handles it.
+      # gets here the branch may have moved on. A stale run that still sees
+      # pending changesets would open a Version Packages PR from an old tree
+      # (e.g. for changesets a newer merge already released), so it skips:
+      # the newer commit's run versions from the latest state. A stale run
+      # with no pending changesets is a publish run and always goes ahead, so
+      # a merged Version Packages PR is published even if more PRs land
+      # meanwhile (changeset publish only publishes versions missing on npm).
       - id: latest
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.sha }}
         run: |
-          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
-          if [ "$head" = "$RUN_SHA" ]; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          pending=$(find .changeset -maxdepth 1 -name '*.md' ! -name README.md | wc -l | tr -d ' ')
+          if [ "$head" != "$RUN_SHA" ] && [ "$pending" -gt 0 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::$GITHUB_REF_NAME moved to $head after this run started ($RUN_SHA) and this commit has $pending pending changeset(s); not versioning from a stale tree. The run for $head updates the Version Packages PR (re-run that one if it was skipped or failed)."
           else
-            echo "current=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::main moved to $head after this run started ($RUN_SHA); skipping release, the newer run handles it."
+            echo "run=true" >> "$GITHUB_OUTPUT"
           fi
       # With pending changesets: opens or updates the "Version Packages" PR.
       # After that PR is merged: publishes the new version to npm and tags it.
       # v2 reads published packages from the CHANGESETS_OUTPUT file written by
       # Changesets CLI v3 (v1 parsed CLI output, which v3 changed), so it can
       # push the vX.Y.Z tag and create the GitHub release after publishing.
-      - if: steps.latest.outputs.current == 'true'
+      - if: steps.latest.outputs.run == 'true'
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
