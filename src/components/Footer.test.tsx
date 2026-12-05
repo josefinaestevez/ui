@@ -21,7 +21,7 @@ describe("Footer", () => {
 
   it("renders only the children slot by default", () => {
     render(<Footer>slot</Footer>);
-    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
     expect(screen.getByText("slot")).toBeInTheDocument();
   });
 
