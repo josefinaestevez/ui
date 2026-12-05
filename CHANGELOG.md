@@ -1,5 +1,15 @@
 # @josefinaestevez/ui
 
+## 0.3.0
+
+### Minor Changes
+
+- c608d31: Add `TextField`: a labelled text input with an optional hint and error, both linked with `aria-describedby` (the error also sets `aria-invalid`), a required indicator, `hideLabel` for a visually hidden label, native input props and a ref to the input. Renders in Server Components. `inputVariants` styles inputs `TextField` doesn't render (a combobox, a `select`); its border meets 3:1 non-text contrast and turns red with `aria-invalid`.
+- e919f86: New `Dialog` component (#18): a modal dialog on native `<dialog>` with `showModal()`. Controlled with `open` and `onOpenChange`; labelled by its `title` (`aria-labelledby`) and optional `description` (`aria-describedby`); closes on Escape, its close button (`closeLabel`, `showCloseButton`), a backdrop click (`closeOnBackdropClick`) or a `<form method="dialog">`; returns focus to the trigger, also when it is unmounted while open. `theme.css` adds the `animate-dialog-enter` utility (a fade under reduced motion) and stops the page from scrolling while a `Dialog` is open.
+- c66c944: **Breaking:** remove the "More by Josefina" list from `Footer`: the `MORE_BY_JOSEFINA` export and the `moreBy` and `moreByLabel` props are gone. Neither Veyra nor Phase used them. (Released as a minor because the package is below 1.0.)
+  
+  **For app maintainers:** if an app imports `MORE_BY_JOSEFINA` or passes `moreBy` or `moreByLabel` to `Footer`, remove them; TypeScript reports both after upgrading. To keep such a list, render it in the `Footer`'s children as a labelled `<nav>` with plain `<a>` elements (`links` go through `linkComponent`, which may not handle external URLs).
+
 ## 0.2.0
 
 ### Minor Changes
