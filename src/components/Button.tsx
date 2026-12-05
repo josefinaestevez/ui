@@ -10,7 +10,7 @@ export const buttonVariants = cva(
       variant: {
         primary: "bg-arcana-accent text-arcana-ink hover:bg-arcana-accent/90",
         ghost: "border border-arcana-accent/40 text-arcana-parchment hover:bg-arcana-accent/10",
-        danger: "border border-red-500/40 text-red-400 hover:bg-red-500/10",
+        danger: "border border-arcana-danger/40 text-arcana-danger hover:bg-arcana-danger/10",
       },
       size: {
         sm: "px-4 py-2 text-xs",
