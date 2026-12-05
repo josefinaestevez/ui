@@ -27,3 +27,5 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run build-storybook
+      # publint + attw on the packed tarball, then a Next.js fixture app built against it.
+      - run: npm run check:package

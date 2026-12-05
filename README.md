@@ -193,6 +193,7 @@ npm run lint
 npm run typecheck
 npm run build            # dist/ with .d.ts, "use client" preserved
 npm run build-storybook
+npm run check:package    # pack, publint, attw, then build fixtures/next-app against the tarball
 ```
 
 Storybook has a story per component plus an **Introduction/Tokens** page with the palette, typography and motion.
@@ -207,7 +208,9 @@ Releases are automated with [Changesets](https://changesets.dev) and `.github/wo
 
 Publishing uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) from GitHub Actions, so no npm token is stored in the repo. The repo is private, so the published package has no provenance attestation (npm only generates those for public repos); the package itself is public on npm. The trusted publisher is configured on npmjs.com under the package's settings (repository `josefinaestevez/ui`, workflow `release.yml`).
 
-The Version Packages PR is opened with the workflow's own token, so GitHub doesn't run CI on it; the Release workflow runs lint, typecheck and tests before publishing instead.
+The Version Packages PR is opened with the workflow's own token, so GitHub doesn't run CI on it; the Release workflow runs lint, typecheck, tests and `npm run check:package` before publishing instead, so a broken package is never published.
+
+`npm run check:package` packs the package with `npm pack`, lints the tarball with [publint](https://publint.dev) and [Are the Types Wrong?](https://arethetypeswrong.github.io) (`--profile esm-only`, since the package is ESM-only and CommonJS `require` is not supported), then installs it into a temporary copy of `fixtures/next-app`, a minimal Next.js + Tailwind 4 app that imports the components, `theme.css` and `fonts.css`, and type-checks and builds it. It fails on a missing entry point, CSS file or type declaration, a lost `"use client"` directive, or if the `arcana-*` utilities are missing from the compiled CSS.
 
 ## Consistency
 
