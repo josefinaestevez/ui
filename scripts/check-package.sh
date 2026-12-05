@@ -24,12 +24,19 @@ echo "==> attw"
 # entry points have no types to check; publint and the fixture build cover them.
 npx --no-install attw "$tarball" --profile esm-only --exclude-entrypoints ./theme.css ./fonts.css
 
+echo "==> \"use client\" directive"
+# Next.js needs the directive at the top of each client module. LanguageSwitcher
+# uses state, so it has to keep it after the build.
+if ! tar -xzOf "$tarball" package/dist/components/LanguageSwitcher.js | head -n 1 | grep -qF '"use client"'; then
+  echo "error: dist/components/LanguageSwitcher.js lost its \"use client\" directive" >&2
+  exit 1
+fi
+
 echo "==> Fixture app (fixtures/next-app)"
 # Copied outside the repo so its install can't touch the root lockfile or
 # resolve anything from the root node_modules.
 app="$work/next-app"
-cp -R "$root/fixtures/next-app" "$app"
-rm -rf "$app/node_modules" "$app/.next" "$app/next-env.d.ts"
+rsync -a --exclude node_modules --exclude .next --exclude next-env.d.ts "$root/fixtures/next-app/" "$app/"
 cd "$app"
 npm install --no-package-lock --no-audit --no-fund "$tarball"
 npm run typecheck
