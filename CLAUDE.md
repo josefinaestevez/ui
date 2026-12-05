@@ -20,9 +20,12 @@ npm run lint
 npm run typecheck
 npm run build            # dist/
 npm run build-storybook
+npm run check:package    # pack, publint, attw, then build fixtures/next-app against the tarball
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, build and build-storybook on every PR.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, build, build-storybook and check:package on every PR. The Release workflow runs check:package before publishing.
+
+`check:package` (`scripts/check-package.sh`) checks the package as the apps install it: `npm pack`, `publint --strict`, `attw --profile esm-only` (the package is ESM-only, so the CommonJS resolutions are expected to fail), then installs the tarball into a temporary copy of `fixtures/next-app` (Next.js + Tailwind 4, pinned versions) and type-checks and builds it. The fixture is copied outside the repo, so its install never touches the root lockfile. It needs network access for the fixture's install.
 
 ## Structure
 
@@ -34,6 +37,8 @@ src/test/setup.ts Testing Library setup
 src/index.ts      Public exports
 src/types.ts      Shared types (e.g. link component props)
 src/utils/cn.ts   Class merging; its tailwind-merge config must list the custom `@theme` tokens
+scripts/          check-package.sh (npm run check:package)
+fixtures/next-app Next.js + Tailwind 4 app built against the packed package (not published)
 ```
 
 ## Conventions
