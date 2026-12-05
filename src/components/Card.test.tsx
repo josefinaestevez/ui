@@ -100,8 +100,12 @@ describe("Card", () => {
   });
 
   it("lets className replace the conflicting base classes", () => {
-    const { container } = render(<Card className="p-0 sm:p-0 bg-arcana-accent/5">Body</Card>);
-    const card = container.firstElementChild;
+    render(
+      <Card as="section" title="Journal" className="p-0 sm:p-0 bg-arcana-accent/5">
+        Body
+      </Card>,
+    );
+    const card = screen.getByRole("region", { name: "Journal" });
     expect(card).toHaveClass("p-0", "sm:p-0", "bg-arcana-accent/5", "border-arcana-accent/15");
     expect(card).not.toHaveClass("p-5");
     expect(card).not.toHaveClass("sm:p-6");

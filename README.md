@@ -155,7 +155,7 @@ To make a whole card a link, style the link with `cardVariants`: `<Link href="/j
 
 ### Overriding styles
 
-Every component merges its `className` with [tailwind-merge](https://github.com/dcastil/tailwind-merge), so a utility you pass replaces the conflicting base one: `<Card className="p-0">` drops the card's `p-5`, and `<Button className="px-4">` drops `px-6`. The same applies to a `className` passed to `buttonVariants` and `cardVariants`. Overrides are per breakpoint: `<Card className="p-0">` keeps `sm:p-6`, so pass `p-0 sm:p-0` to remove the padding at every size. No `!` (important) modifier is needed.
+Every component merges its `className` with [tailwind-merge](https://github.com/dcastil/tailwind-merge), so a utility you pass replaces the conflicting base one: `<Card className="p-0">` drops the card's `p-5`, and `<Button className="px-4">` drops `px-6`. The same applies to a `className` passed to `buttonVariants` and `cardVariants`. Overrides are per breakpoint: `<Card className="p-0">` keeps `sm:p-6`, so pass `p-0 sm:p-0` to remove the padding at every size. No `!` (important) modifier is needed. One exception: an active `NavLink` keeps its accent colour over a text colour in `className`; restyle it with `aria-[current=page]:` utilities.
 
 `cn()` is the helper the components use (`clsx` plus tailwind-merge, configured for the `arcana-*` colours and the theme animations). Use it in the apps to compose classes the same way:
 

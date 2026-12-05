@@ -48,4 +48,15 @@ describe("NavLink", () => {
     expect(link).not.toHaveClass("text-xs");
     expect(link).not.toHaveClass("text-arcana-mist/80");
   });
+
+  it("keeps the active colour when className sets a text colour", () => {
+    render(
+      <NavLink href="/journal" active className="text-arcana-parchment">
+        Journal
+      </NavLink>,
+    );
+    const link = screen.getByRole("link", { name: "Journal" });
+    expect(link).toHaveClass("text-arcana-accent");
+    expect(link).not.toHaveClass("text-arcana-parchment");
+  });
 });
