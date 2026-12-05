@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
-import { Button, buttonVariants } from "./Button.js";
+import { Button } from "./Button.js";
+import { buttonVariants } from "./buttonVariants.js";
 
 describe("Button", () => {
   it("renders a primary medium button by default", () => {

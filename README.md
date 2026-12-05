@@ -89,7 +89,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Button`, `Card`, `Disclosure` and `Spinner` have no client-side state and render in Server Components. `LanguageSwitcher` is marked `"use client"`.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure` and `Spinner` have no client-side state and render in Server Components. `Button` and `LanguageSwitcher` are marked `"use client"`; both can be rendered from Server Components (`<Button type="submit" aria-disabled>` included), as long as you don't pass functions such as `onClick` from there. `buttonVariants` and `cardVariants` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
@@ -127,7 +127,7 @@ Motion respects `prefers-reduced-motion` by default: the looping animations (`an
 
 Every interactive component uses one focus ring, the `focus-ring` utility from the theme. Use it on your own links and controls too: `<Link className="focus-ring rounded-sm">`.
 
-`Button` with `isLoading` stays focusable (`aria-disabled` and `aria-busy`) and ignores clicks and form submits, so keyboard users don't lose their place. `aria-disabled` on its own does the same without the busy state, for an unavailable action that should stay discoverable; `disabled` removes the button from the tab order. Loading is client state: set `isLoading` (or pass `onClick`) from a Client Component, and the same goes for `aria-disabled` on a `submit` or `reset` button, which needs a handler to cancel the submit. A plain `Button` renders in Server Components. `Spinner` is a labelled image, not a live region; to announce loading, update text in a persistent `role="status"` element in your app.
+`Button` with `isLoading` stays focusable (`aria-disabled` and `aria-busy`) and ignores clicks and form submits, so keyboard users don't lose their place. `aria-disabled` on its own does the same without the busy state, for an unavailable action that should stay discoverable; `disabled` removes the button from the tab order. Loading is client state, so `isLoading` usually comes from a Client Component. `Spinner` is a labelled image, not a live region; to announce loading, update text in a persistent `role="status"` element in your app.
 
 `LanguageSwitcher` is controlled, so it plugs into whatever i18n state the app has. Each button shows `label` and is named by it followed by `name` in visually hidden text ("EN English"), so the accessible name contains the visible text:
 
