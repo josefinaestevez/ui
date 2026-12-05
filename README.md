@@ -275,7 +275,7 @@ Fonts render differently on each OS, so the committed baselines are Linux render
     ```
   Commit the changed PNGs in the PR. **Reviewers approve a visual change by reviewing those images in the PR diff** (GitHub shows a side-by-side, swipe and onion-skin view); CI stays red until they are committed.
 
-A new story needs no extra code: its baseline is missing, so the `visual` job fails until you add it the same way. Tag a story (or a whole component's meta) with `tags: ["motion"]` to add the animation frames.
+A new story needs no extra code: its baseline is missing, so the `visual` job fails until you add it the same way. Tag a story (or a whole component's meta) with `tags: ["motion"]` to add the animation frames. A story's `play` function doesn't run here; to capture a state it would reach, set `parameters: { visual: { args: { … } } }` (rendered with those args) and, for content in the top layer like a modal, `page: true` (screenshot of the whole viewport). `Dialog` uses both to be captured open, backdrop included.
 
 ## Releasing
 

@@ -11,7 +11,8 @@ declare module "vitest/browser" {
 
 /*
  * A screenshot of every story, compared with the Linux baselines in __screenshots__/
- * (README: "Visual regression tests"). Stories render without their `play` function, at the
+ * (README: "Visual regression tests"). Stories render without their `play` function (a story
+ * can set `parameters.visual`, e.g. to open a dialog), at the
  * project's fixed 800×600 viewport (or the story's own viewport global), with every font face
  * loaded and animations stopped. Stories tagged `motion` also get a frame of their animations,
  * with and without `prefers-reduced-motion: reduce`.
@@ -21,9 +22,20 @@ type ComposedStory = ReturnType<typeof composeStory>;
 const modules = import.meta.glob<StoryModule>("../../**/*.stories.tsx", { eager: true });
 
 const DEFAULT_VIEWPORT = { width: 800, height: 600 };
-// Where the `motion` screenshots freeze every animation, in ms: mid-way through card-enter and
-// a spin, so a change to the keyframes, their timing or the reduced-motion overrides shows up.
+// Where the `motion` screenshots freeze each animation: half-way through, at most 300 ms in (a
+// third of a spin), so a change to the keyframes, their timing or the reduced-motion overrides shows up.
 const MOTION_FRAME = 300;
+
+/**
+ * Per-story options, set with `parameters: { visual: { … } }`:
+ * - `args`: rendered with these args instead (e.g. `{ open: true }` for Dialog).
+ * - `page`: screenshot the whole viewport rather than the story's box, for content in the top
+ *   layer such as a modal `<dialog>` and its backdrop.
+ */
+interface VisualParameters {
+  args?: Record<string, unknown>;
+  page?: boolean;
+}
 
 beforeAll(async () => {
   // Load every face up front (fontsource splits them by unicode range and loads them lazily),
@@ -53,21 +65,24 @@ function storyViewport(story: { parameters: Record<string, unknown>; globals?: R
 
 /** Mimics Storybook's `layout` parameter: fullscreen stories span the page, others get padding. */
 async function renderStory(Story: ComposedStory) {
+  const visual = (Story.parameters.visual ?? {}) as VisualParameters;
   const fullscreen = Story.parameters.layout === "fullscreen";
+  const className = visual.page ? "h-dvh w-full p-4" : fullscreen ? "w-full" : "w-fit p-4";
   const { container } = render(
-    <div data-testid="story" className={fullscreen ? "w-full" : "w-fit p-4"}>
-      <Story />
+    <div data-testid="story" className={className}>
+      <Story {...visual.args} />
     </div>,
   );
   await document.fonts.ready;
   return page.elementLocator(container.querySelector("[data-testid=story]")!);
 }
 
-/** Pauses every running animation at the same point, so the frame is deterministic. */
-function freezeAnimations(time: number) {
+/** Pauses every running animation half-way (at most `MOTION_FRAME` ms in), so the frame is deterministic. */
+function freezeAnimations() {
   for (const animation of document.getAnimations()) {
+    const duration = Number(animation.effect?.getComputedTiming().duration ?? 0);
     animation.pause();
-    animation.currentTime = time;
+    animation.currentTime = Math.min(MOTION_FRAME, duration / 2);
   }
 }
 
@@ -100,7 +115,7 @@ for (const [path, module] of Object.entries(modules)) {
           await applyViewport();
           await commands.setReducedMotion(reduce);
           const story = await renderStory(Story);
-          freezeAnimations(MOTION_FRAME);
+          freezeAnimations();
           await expect.element(story).toMatchScreenshot(`${reduce ? "reduced-motion" : "motion"}/${id}`, {
             screenshotOptions: { animations: "allow", caret: "hide" },
           });

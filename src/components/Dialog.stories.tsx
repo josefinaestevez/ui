@@ -39,6 +39,11 @@ const meta = {
     showCloseButton: true,
     closeOnBackdropClick: true,
   },
+  // Visual tests (src/test/visual/): screenshot each story open, over the whole viewport (the
+  // dialog and its backdrop are in the top layer), plus its entry animation with and without
+  // reduced motion.
+  parameters: { visual: { args: { open: true }, page: true } },
+  tags: ["motion"],
   argTypes: {
     open: { control: false },
     title: { control: "text" },
