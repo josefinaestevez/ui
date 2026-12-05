@@ -57,8 +57,8 @@ export function Header<C extends LinkComponent = "a">({
         // row changes below `sm`. Scrolls sideways only as a last resort (e.g. long translated
         // labels), so the page itself never overflows.
         <nav aria-label={navLabel} className="order-last w-full overflow-x-auto sm:order-none sm:w-auto">
-          {/* p-0.5 keeps the links' focus ring inside the scroll container's clip. */}
-          <ul className="flex items-center gap-5 p-0.5 sm:gap-6">
+          {/* p-1 keeps the links' focus ring (2px offset + 2px ring) inside the scroll container's clip. */}
+          <ul className="flex items-center gap-5 p-1 sm:gap-6">
             {items.map((item) => (
               <li key={item.href} className="shrink-0">
                 <NavLink {...(item.linkProps as Record<string, unknown> | undefined)} href={item.href} active={item.active} linkComponent={Link}>

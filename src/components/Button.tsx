@@ -34,7 +34,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       // While loading or aria-disabled the button stays focusable (not disabled) so keyboard
       // and screen-reader users keep their place; mouse hover/clicks are off via
-      // pointer-events, and keyboard clicks and form submits are cancelled.
+      // pointer-events, and keyboard clicks and form submits are cancelled
+      // (other handlers passed in props, like onKeyDown, still run).
       disabled={disabled}
       aria-disabled={blocked || undefined}
       aria-busy={isLoading || props["aria-busy"] || undefined}

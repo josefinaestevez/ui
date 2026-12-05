@@ -7,11 +7,10 @@ describe("Spinner", () => {
     expect(screen.getByRole("img", { name: "Loading" })).toBeInTheDocument();
   });
 
-  it("rotates only when motion is allowed and pulses under reduced motion", () => {
+  it("rotates, and pulses instead under reduced motion", () => {
     render(<Spinner />);
     const spinner = screen.getByRole("img", { name: "Loading" });
-    expect(spinner).toHaveClass("motion-safe:animate-spin", "motion-reduce:animate-pulse");
-    expect(spinner).not.toHaveClass("animate-spin");
+    expect(spinner).toHaveClass("animate-spin", "motion-reduce:animate-pulse");
   });
 
   it("accepts a custom label and size", () => {

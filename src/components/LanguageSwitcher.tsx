@@ -17,6 +17,11 @@ export interface LanguageSwitcherProps<T extends string = string> {
   className?: string;
 }
 
+function startsWithWord(text: string, prefix: string) {
+  const next = text.charAt(prefix.length);
+  return text.toLowerCase().startsWith(prefix.toLowerCase()) && !/[\p{L}\p{N}]/u.test(next);
+}
+
 export function LanguageSwitcher<T extends string>({
   languages,
   value,
@@ -26,34 +31,38 @@ export function LanguageSwitcher<T extends string>({
 }: LanguageSwitcherProps<T>) {
   return (
     <div role="group" aria-label={label} className={cn("flex items-center gap-2", className)}>
-      {languages.map(({ code, label: short, name }, i) => (
-        <Fragment key={code}>
-          {i > 0 && (
-            <span aria-hidden className="text-xs text-arcana-mist/20">
-              |
-            </span>
-          )}
-          <button
-            type="button"
-            lang={code}
-            aria-pressed={code === value}
-            onClick={() => onChange(code)}
-            className={cn(
-              "inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm font-sans text-xs tracking-widest transition-colors focus-ring",
-              code === value ? "text-arcana-accent" : "text-arcana-muted hover:text-arcana-mist",
+      {languages.map(({ code, label: short, name }, i) => {
+        // Hidden text completing the accessible name so it starts with the visible text:
+        // "EN" gives "EN English"; "English" gives "English (US)" rather than repeating it.
+        const hidden = startsWithWord(name, short) ? name.slice(short.length).trim() : name;
+        return (
+          <Fragment key={code}>
+            {i > 0 && (
+              <span aria-hidden className="text-xs text-arcana-mist/20">
+                |
+              </span>
             )}
-          >
-            {/* The accessible name starts with the visible text (e.g. "EN English"). */}
-            {short}
-            {name !== short && (
-              <>
-                {" "}
-                <span className="sr-only">{name}</span>
-              </>
-            )}
-          </button>
-        </Fragment>
-      ))}
+            <button
+              type="button"
+              lang={code}
+              aria-pressed={code === value}
+              onClick={() => onChange(code)}
+              className={cn(
+                "inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm font-sans text-xs tracking-widest transition-colors focus-ring",
+                code === value ? "text-arcana-accent" : "text-arcana-muted hover:text-arcana-mist",
+              )}
+            >
+              {short}
+              {hidden && (
+                <>
+                  {" "}
+                  <span className="sr-only">{hidden}</span>
+                </>
+              )}
+            </button>
+          </Fragment>
+        );
+      })}
     </div>
   );
 }

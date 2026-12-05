@@ -38,6 +38,21 @@ describe("LanguageSwitcher", () => {
     expect(screen.getByRole("button", { name: "English" })).toBeInTheDocument();
   });
 
+  it("does not repeat the visible text when the name starts with it", () => {
+    render(
+      <LanguageSwitcher
+        languages={[
+          { code: "en-US", label: "English", name: "English (US)" },
+          { code: "en-GB", label: "EN", name: "English (UK)" },
+        ]}
+        value="en-US"
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "English (US)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "EN English (UK)" })).toBeInTheDocument();
+  });
+
   it("calls onChange on click", async () => {
     const onChange = vi.fn();
     render(<LanguageSwitcher languages={languages} value="en" onChange={onChange} />);
