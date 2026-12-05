@@ -4,7 +4,7 @@ import { forwardRef, type ButtonHTMLAttributes, type MouseEvent } from "react";
 import { Spinner } from "./Spinner.js";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 font-sans font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent focus-visible:ring-offset-2 focus-visible:ring-offset-arcana-ink disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 font-sans font-medium transition-colors focus-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
   {
     variants: {
       variant: {
@@ -36,32 +36,34 @@ export interface ButtonProps
   isLoading?: boolean;
 }
 
-function blockWhileLoading(event: MouseEvent<HTMLButtonElement>) {
+function blockActivation(event: MouseEvent<HTMLButtonElement>) {
   // Cancels the click and, for submit buttons, the form submission (including Enter in an input).
   event.preventDefault();
 }
 
 /**
- * Renders in Server Components as long as `isLoading` is not set and no handler is passed:
- * a handler is only attached while loading. Loading is client state, so set `isLoading`
- * from a Client Component.
+ * Renders in Server Components as long as `isLoading` and `aria-disabled` are not set and no
+ * handler is passed: a handler is only attached while blocked. Loading is client state, so set
+ * `isLoading` from a Client Component.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant, size, shape, isLoading = false, disabled, className, children, type = "button", onClick, ...props },
   ref,
 ) {
+  const ariaDisabled = props["aria-disabled"];
+  const blocked = isLoading || ariaDisabled === true || ariaDisabled === "true";
   return (
     <button
       {...props}
       ref={ref}
       type={type}
-      // While loading the button stays focusable (aria-disabled, not disabled) so keyboard
+      // While loading or aria-disabled the button stays focusable (not disabled) so keyboard
       // and screen-reader users keep their place; mouse hover/clicks are off via
       // pointer-events, and keyboard clicks and form submits are cancelled.
       disabled={disabled}
-      aria-disabled={isLoading || props["aria-disabled"] || undefined}
+      aria-disabled={blocked || undefined}
       aria-busy={isLoading || props["aria-busy"] || undefined}
-      onClick={isLoading ? blockWhileLoading : onClick}
+      onClick={blocked ? blockActivation : onClick}
       className={clsx(buttonVariants({ variant, size, shape }), className)}
     >
       {isLoading && <Spinner size={16} aria-hidden />}

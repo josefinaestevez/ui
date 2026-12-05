@@ -28,9 +28,22 @@
   100% { transform: translateY(120px) scale(1);  opacity: 0; }
 }
 
+@keyframes card-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
 @keyframes pulse-glow {
   0%, 100% { opacity: 0.4; transform: scale(1); }
   50%      { opacity: 1;   transform: scale(1.15); }
+}
+
+/*
+ * The shared focus ring for every interactive element: components use it, and apps can
+ * too (`className="focus-ring"`). outline-hidden keeps an outline in forced-colors mode.
+ */
+@utility focus-ring {
+  @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-arcana-accent focus-visible:ring-offset-2 focus-visible:ring-offset-arcana-ink;
 }
 
 @layer base {
@@ -44,6 +57,18 @@
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
+    }
+  }
+
+  /*
+   * Reduced motion by default: the looping animations stop and cards fade in without
+   * moving. In the base layer so an app can still opt an element back in with a utility.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --animate-card-enter: card-fade 0.5s ease-out both;
+      --animate-float-down: none;
+      --animate-pulse-glow: none;
     }
   }
 }

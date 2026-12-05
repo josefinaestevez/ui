@@ -20,6 +20,13 @@ describe("Footer", () => {
     expect(screen.getByRole("link", { name: "Phase" })).toHaveAttribute("href", "https://phase-sandy.vercel.app");
   });
 
+  it("gives every link the shared focus ring", () => {
+    render(<Footer links={[{ href: "/feedback", label: "Feedback" }]} moreBy={MORE_BY_JOSEFINA} />);
+    for (const link of screen.getAllByRole("link")) {
+      expect(link).toHaveClass("focus-ring");
+    }
+  });
+
   it("omits the More by section by default", () => {
     render(<Footer>slot</Footer>);
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();

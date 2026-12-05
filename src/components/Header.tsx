@@ -46,7 +46,7 @@ export function Header<C extends LinkComponent = "a">({
       <Link
         href={brandHref}
         aria-label={brandLabel}
-        className="group flex items-center gap-2 font-serif text-xl tracking-wide text-arcana-parchment transition-colors hover:text-arcana-accent"
+        className="focus-ring group flex items-center gap-2 rounded-sm font-serif text-xl tracking-wide text-arcana-parchment transition-colors hover:text-arcana-accent"
       >
         {brand}
       </Link>

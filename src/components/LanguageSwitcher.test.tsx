@@ -11,14 +11,37 @@ describe("LanguageSwitcher", () => {
   it("exposes a labelled group with the current language pressed", () => {
     render(<LanguageSwitcher languages={languages} value="es" onChange={() => {}} label="Idioma" />);
     expect(screen.getByRole("group", { name: "Idioma" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Español" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "ES Español" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "EN English" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("starts each accessible name with the visible text", () => {
+    render(<LanguageSwitcher languages={languages} value="en" onChange={() => {}} />);
+    for (const button of screen.getAllByRole("button")) {
+      expect(button).not.toHaveAttribute("aria-label");
+    }
+    expect(screen.getByRole("button", { name: /^EN\b/ })).toHaveTextContent("EN");
+    expect(screen.getByRole("button", { name: /^ES\b/ })).toHaveTextContent("ES");
+  });
+
+  it("gives every button the shared focus ring", () => {
+    render(<LanguageSwitcher languages={languages} value="en" onChange={() => {}} />);
+    for (const button of screen.getAllByRole("button")) {
+      expect(button).toHaveClass("focus-ring");
+    }
+  });
+
+  it("does not repeat the name when it matches the visible text", () => {
+    render(
+      <LanguageSwitcher languages={[{ code: "en", label: "English", name: "English" }]} value="en" onChange={() => {}} />,
+    );
+    expect(screen.getByRole("button", { name: "English" })).toBeInTheDocument();
   });
 
   it("calls onChange on click", async () => {
     const onChange = vi.fn();
     render(<LanguageSwitcher languages={languages} value="en" onChange={onChange} />);
-    await userEvent.click(screen.getByRole("button", { name: "Español" }));
+    await userEvent.click(screen.getByRole("button", { name: "ES Español" }));
     expect(onChange).toHaveBeenCalledWith("es");
   });
 
@@ -26,9 +49,9 @@ describe("LanguageSwitcher", () => {
     const onChange = vi.fn();
     render(<LanguageSwitcher languages={languages} value="en" onChange={onChange} />);
     await userEvent.tab();
-    expect(screen.getByRole("button", { name: "English" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "EN English" })).toHaveFocus();
     await userEvent.tab();
-    expect(screen.getByRole("button", { name: "Español" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "ES Español" })).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     expect(onChange).toHaveBeenCalledWith("es");
   });

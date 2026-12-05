@@ -98,4 +98,65 @@ describe("Button", () => {
     );
     expect(screen.getByRole("button", { name: "Saving" })).toHaveAttribute("aria-disabled", "true");
   });
+
+  it("uses the shared focus ring", () => {
+    render(<Button>Focus</Button>);
+    expect(screen.getByRole("button", { name: "Focus" })).toHaveClass("focus-ring");
+  });
+
+  it("stays focusable with aria-disabled but ignores clicks and keyboard activation", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <Button aria-disabled onClick={onClick}>
+        Unavailable
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Unavailable" });
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).not.toHaveAttribute("aria-busy");
+    await user.tab();
+    expect(button).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("does not submit its form with aria-disabled, by click, keyboard or Enter in a field", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <label>
+          Email
+          <input type="email" />
+        </label>
+        <Button type="submit" aria-disabled="true">
+          Send
+        </Button>
+      </form>,
+    );
+    await user.type(screen.getByRole("textbox", { name: "Email" }), "a@b.co{Enter}");
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Send" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("fires onClick when aria-disabled is false", async () => {
+    const onClick = vi.fn();
+    render(
+      <Button aria-disabled="false" onClick={onClick}>
+        Go
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Go" });
+    expect(button).not.toHaveAttribute("aria-disabled");
+    await userEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
 });

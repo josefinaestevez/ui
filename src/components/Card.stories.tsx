@@ -51,7 +51,7 @@ export const LinkAsCard: Story = {
       href="#entry"
       className={cardVariants({
         className:
-          "block transition-colors hover:border-arcana-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60",
+          "block transition-colors hover:border-arcana-accent/30 focus-ring",
       })}
     >
       <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent">December 2, 2026</p>

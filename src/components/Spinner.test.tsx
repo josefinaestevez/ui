@@ -4,7 +4,14 @@ import { Spinner } from "./Spinner.js";
 describe("Spinner", () => {
   it("is labelled with a default name", () => {
     render(<Spinner />);
-    expect(screen.getByRole("img", { name: "Loading" })).toHaveClass("animate-spin");
+    expect(screen.getByRole("img", { name: "Loading" })).toBeInTheDocument();
+  });
+
+  it("rotates only when motion is allowed and pulses under reduced motion", () => {
+    render(<Spinner />);
+    const spinner = screen.getByRole("img", { name: "Loading" });
+    expect(spinner).toHaveClass("motion-safe:animate-spin", "motion-reduce:animate-pulse");
+    expect(spinner).not.toHaveClass("animate-spin");
   });
 
   it("accepts a custom label and size", () => {

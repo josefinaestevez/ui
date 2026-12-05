@@ -36,15 +36,21 @@ export function LanguageSwitcher<T extends string>({
           <button
             type="button"
             lang={code}
-            aria-label={name}
             aria-pressed={code === value}
             onClick={() => onChange(code)}
             className={clsx(
-              "rounded-sm font-sans text-xs tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60",
+              "rounded-sm font-sans text-xs tracking-widest transition-colors focus-ring",
               code === value ? "text-arcana-accent" : "text-arcana-mist/80 hover:text-arcana-mist",
             )}
           >
+            {/* The accessible name starts with the visible text (e.g. "EN English"). */}
             {short}
+            {name !== short && (
+              <>
+                {" "}
+                <span className="sr-only">{name}</span>
+              </>
+            )}
           </button>
         </Fragment>
       ))}

@@ -32,6 +32,14 @@ describe("Header", () => {
     expect(screen.getByRole("link", { name: "The Tarot" })).not.toHaveAttribute("aria-current");
   });
 
+  it("gives the brand link and every nav link the shared focus ring", () => {
+    render(<Header brand="Veyra" brandLabel="Veyra — home" items={items} />);
+    expect(screen.getByRole("link", { name: "Veyra — home" })).toHaveClass("focus-ring");
+    for (const link of screen.getAllByRole("link")) {
+      expect(link).toHaveClass("focus-ring");
+    }
+  });
+
   it("renders the actions slot", () => {
     render(<Header brand="Veyra" actions={<button type="button">Sign in</button>} />);
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();

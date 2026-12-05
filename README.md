@@ -103,11 +103,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
 `NavLink` also accepts the link component's own props, so `<NavLink href="/journal" linkComponent={Link} prefetch={false}>` type-checks. Header items pass them through `linkProps`, typed from the `linkComponent` you give the Header.
 
-The decorative animations (`animate-float-down`, `animate-pulse-glow`) loop forever. Add `motion-reduce:animate-none` where you use them, and smooth scrolling is already off for users who prefer reduced motion.
+Motion respects `prefers-reduced-motion` by default: the looping animations (`animate-float-down`, `animate-pulse-glow`) stop, `animate-card-enter` fades in without moving, `Spinner` pulses instead of rotating, and smooth scrolling is off. Apps don't need `motion-reduce:` overrides for these.
 
-`Button` with `isLoading` stays focusable (`aria-disabled` and `aria-busy`) and ignores clicks and form submits, so keyboard users don't lose their place. Loading is client state: set `isLoading` (or pass `onClick`) from a Client Component. A plain `Button` renders in Server Components. `Spinner` is a labelled image, not a live region; to announce loading, update text in a persistent `role="status"` element in your app.
+Every interactive component uses one focus ring, the `focus-ring` utility from the theme. Use it on your own links and controls too: `<Link className="focus-ring rounded-sm">`.
 
-`LanguageSwitcher` is controlled, so it plugs into whatever i18n state the app has:
+`Button` with `isLoading` stays focusable (`aria-disabled` and `aria-busy`) and ignores clicks and form submits, so keyboard users don't lose their place. `aria-disabled` on its own does the same without the busy state, for an unavailable action that should stay discoverable; `disabled` removes the button from the tab order. Both attach a click handler, so set `isLoading`, `aria-disabled` (or pass `onClick`) from a Client Component. A plain `Button` renders in Server Components. `Spinner` is a labelled image, not a live region; to announce loading, update text in a persistent `role="status"` element in your app.
+
+`LanguageSwitcher` is controlled, so it plugs into whatever i18n state the app has. Each button shows `label` and is named by it followed by `name` in visually hidden text ("EN English"), so the accessible name contains the visible text:
 
 ```tsx
 "use client";
@@ -151,7 +153,7 @@ import { Card, Disclosure } from "@josefinaestevez/ui";
 </Card>
 ```
 
-To make a whole card a link, style the link with `cardVariants`: `<Link href="/journal" className={cardVariants({ className: "block hover:border-arcana-accent/30" })}>`.
+To make a whole card a link, style the link with `cardVariants`: `<Link href="/journal" className={cardVariants({ className: "focus-ring block hover:border-arcana-accent/30" })}>`.
 
 ## Development
 

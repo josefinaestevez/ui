@@ -50,7 +50,7 @@ export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(functi
       suppressHydrationWarning
       className={clsx(disclosureVariants({ variant }), className)}
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-sm font-medium text-arcana-parchment/80 transition-colors hover:text-arcana-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-arcana-ink [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-sm font-medium text-arcana-parchment/80 transition-colors hover:text-arcana-parchment focus-ring [&::-webkit-details-marker]:hidden">
         <span>{summary}</span>
         <svg
           aria-hidden

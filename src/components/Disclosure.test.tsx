@@ -16,7 +16,7 @@ describe("Disclosure", () => {
     expect(screen.getByRole("group")).toBe(element);
     const summary = screen.getByText("How to read this").closest("summary");
     expect(summary?.parentElement).toBe(element);
-    expect(summary).toHaveClass("focus-visible:ring-2", "focus-visible:ring-arcana-accent/60");
+    expect(summary).toHaveClass("focus-ring");
   });
 
   it("opens and closes natively when the summary is clicked, without React handlers", async () => {

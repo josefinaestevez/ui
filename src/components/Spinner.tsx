@@ -19,7 +19,8 @@ export function Spinner({ size = 24, label = "Loading", className, ...props }: S
       fill="none"
       role="img"
       aria-label={label}
-      className={clsx("animate-spin", className)}
+      // Under reduced motion it pulses instead of rotating, so loading is still visible.
+      className={clsx("motion-safe:animate-spin motion-reduce:animate-pulse", className)}
       {...props}
     >
       <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" strokeOpacity="0.25" />
