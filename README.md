@@ -313,7 +313,10 @@ The workflow uses `changesets/action` v2, which needs Changesets CLI v3: it read
 
 The Version Packages PR is opened with the workflow's own token, so GitHub doesn't run CI on it; the Release workflow runs lint, typecheck, unit tests, story tests and `npm run check:package` before publishing instead, so a broken package is never published.
 
-Release runs queue one after another. If main has moved on by the time a run reaches its release step and that run still sees pending changesets, it skips versioning with a warning and leaves the Version Packages PR to the run for the newer commit, so it doesn't reopen a Version Packages PR for changesets that were already released. A run with no pending changesets (the merge of a Version Packages PR) always publishes, even if more PRs were merged meanwhile.
+Release runs share a concurrency group: one runs, one waits, and a newer push cancels the waiting one. So:
+
+- If main has moved on by the time a run reaches its release step and that run still sees pending changesets, it skips versioning with a warning and leaves the Version Packages PR to the run for the newer commit, so it doesn't reopen a Version Packages PR for changesets that were already released. If that newer run fails or is cancelled, re-run it.
+- A run with no pending changesets (the merge of a Version Packages PR) publishes, even if more PRs were merged meanwhile. If its run was cancelled while waiting, the next run fails with an error saying the version in `package.json` isn't on npm: re-run the Version Packages merge's run to publish it.
 
 `npm run check:package` packs the package with `npm pack`, lints the tarball with [publint](https://publint.dev) and [Are the Types Wrong?](https://arethetypeswrong.github.io) (`--profile esm-only`, since the package is ESM-only and CommonJS `require` is not supported), then installs it into a temporary copy of `fixtures/next-app`, a minimal Next.js + Tailwind 4 app that imports the components, `theme.css` and `fonts.css`, and type-checks and builds it. It fails on a missing entry point, CSS file or type declaration, a lost `"use client"` directive, or if the `arcana-*` utilities are missing from the compiled CSS.
 

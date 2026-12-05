@@ -54,25 +54,48 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      # Runs queue in the `release` concurrency group, so by the time this one
-      # gets here the branch may have moved on. A stale run that still sees
-      # pending changesets would open a Version Packages PR from an old tree
-      # (e.g. for changesets a newer merge already released), so it skips:
-      # the newer commit's run versions from the latest state. A stale run
-      # with no pending changesets is a publish run and always goes ahead, so
-      # a merged Version Packages PR is published even if more PRs land
-      # meanwhile (changeset publish only publishes versions missing on npm).
+      # The `release` concurrency group holds one running and one pending run,
+      # and a newer push cancels the pending one. Two consequences:
+      # 1. A run may reach this point after the branch moved on. If its own
+      #    commit still has pending changesets, versioning from that stale tree
+      #    could reopen a Version Packages PR for changesets a newer merge has
+      #    already released (#35), so it skips with a warning and leaves the PR
+      #    to the newer commit's run. A run with no pending changesets is a
+      #    publish run and always goes ahead (`changeset publish` only
+      #    publishes versions missing from npm).
+      # 2. The run of a merged Version Packages PR can be cancelled while
+      #    pending. The bumped version then sits in package.json unpublished,
+      #    and later runs see new changesets and only version. This step fails
+      #    the run in that case so it isn't missed: re-run the Version Packages
+      #    merge's run (it has no pending changesets, so it publishes).
+      # The head is read once, so a merge landing in the seconds before
+      # changesets/action pushes can still slip through.
       - id: latest
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
           pending=$(find .changeset -maxdepth 1 -name '*.md' ! -name README.md | wc -l | tr -d ' ')
-          if [ "$head" != "$RUN_SHA" ] && [ "$pending" -gt 0 ]; then
+          name=$(node -p 'require("./package.json").name')
+          version=$(node -p 'require("./package.json").version')
+          if [ "$pending" -gt 0 ] && [ -z "$(npm view "$name@$version" version 2>/dev/null || true)" ]; then
+            echo "::error::$name@$version is in package.json but not on npm, and $pending changeset(s) are pending, so this run would only version. Its publish run was probably cancelled: re-run the release run of the Version Packages merge that set $version."
+            exit 1
+          fi
+          head=""
+          for attempt in 1 2 3; do
+            if head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha); then break; fi
+            head=""
+            sleep $((attempt * 5))
+          done
+          if [ -z "$head" ]; then
+            echo "::warning::Could not read the head of $GITHUB_REF_NAME; releasing from this commit."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif [ "$head" != "$RUN_SHA" ] && [ "$pending" -gt 0 ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::$GITHUB_REF_NAME moved to $head after this run started ($RUN_SHA) and this commit has $pending pending changeset(s); not versioning from a stale tree. The run for $head updates the Version Packages PR (re-run that one if it was skipped or failed)."
+            echo "::warning::$GITHUB_REF_NAME moved to $head after this run started ($RUN_SHA) and this commit has $pending pending changeset(s); not versioning from a stale tree. The run for $head updates the Version Packages PR: re-run it if it was cancelled or failed."
+            echo "Skipped versioning: $GITHUB_REF_NAME moved to \`$head\`; the run for that commit updates the Version Packages PR." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
