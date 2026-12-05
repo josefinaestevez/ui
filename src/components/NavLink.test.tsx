@@ -24,7 +24,7 @@ describe("NavLink", () => {
     const active = screen.getByRole("link", { name: "Active" });
     expect(active).toHaveAttribute("aria-current", "page");
     expect(active).not.toHaveClass("hover:text-arcana-mist");
-    expect(screen.getByRole("link", { name: "Inactive" })).toHaveClass("hover:text-arcana-mist");
+    expect(screen.getByRole("link", { name: "Inactive" })).toHaveClass("text-arcana-muted", "hover:text-arcana-mist");
   });
 
   it("accepts the link component's own props, like next/link's prefetch", () => {

@@ -37,7 +37,7 @@ describe("Button", () => {
       </Button>,
     );
     const button = screen.getByRole("button", { name: "Delete" });
-    expect(button).toHaveClass("text-red-400", "px-4", "py-2");
+    expect(button).toHaveClass("text-arcana-danger", "px-4", "py-2");
     expect(button).not.toHaveClass("px-6");
   });
 
