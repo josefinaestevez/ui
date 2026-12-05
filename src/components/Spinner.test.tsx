@@ -53,4 +53,3 @@ describe("Spinner", () => {
     expect(spinner).toHaveClass("text-arcana-accent", "animate-spin");
   });
 });
-

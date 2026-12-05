@@ -9,25 +9,28 @@ function details(container: HTMLElement) {
 }
 
 // jsdom doesn't implement the keyboard activation browsers give a <summary> (a click on Enter
-// keydown, and on Space keyup unless that Space keydown was cancelled), so emulate it here. It
-// only clicks when the key reaches the summary uncancelled, so a component handler that swallowed
-// Enter or Space would still fail these tests.
+// keypress, which a cancelled keydown suppresses, and on Space keyup unless that Space keydown was
+// cancelled), so emulate it here. It only clicks when the key reaches the summary uncancelled, so
+// a component handler that swallowed Enter or Space would still fail these tests.
 function emulateSummaryKeyboard() {
   const isSummary = (target: EventTarget | null): target is HTMLElement =>
     target instanceof HTMLElement && target.localName === "summary";
   let spaceCancelled = false;
   const onKeyDown = (event: KeyboardEvent) => {
-    if (!isSummary(event.target)) return;
-    if (event.key === " ") spaceCancelled = event.defaultPrevented;
-    if (event.key === "Enter" && !event.defaultPrevented) event.target.click();
+    if (isSummary(event.target) && event.key === " ") spaceCancelled = event.defaultPrevented;
+  };
+  const onKeyPress = (event: KeyboardEvent) => {
+    if (isSummary(event.target) && event.key === "Enter" && !event.defaultPrevented) event.target.click();
   };
   const onKeyUp = (event: KeyboardEvent) => {
     if (isSummary(event.target) && event.key === " " && !event.defaultPrevented && !spaceCancelled) event.target.click();
   };
   document.addEventListener("keydown", onKeyDown);
+  document.addEventListener("keypress", onKeyPress);
   document.addEventListener("keyup", onKeyUp);
   return () => {
     document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("keypress", onKeyPress);
     document.removeEventListener("keyup", onKeyUp);
   };
 }
