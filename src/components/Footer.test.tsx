@@ -1,6 +1,7 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { LinkProps } from "../types.js";
-import { Footer, MORE_BY_JOSEFINA } from "./Footer.js";
+import { Footer } from "./Footer.js";
 
 function TestLink(props: LinkProps) {
   return <a data-router-link {...props} />;
@@ -12,24 +13,31 @@ describe("Footer", () => {
     expect(screen.getByRole("link", { name: "Feedback" })).toHaveAttribute("data-router-link");
   });
 
-  it("renders the configurable More by Josefina list", () => {
-    const others = MORE_BY_JOSEFINA.filter((project) => project.label !== "Veyra");
-    render(<Footer moreBy={others} />);
-    const nav = screen.getByRole("navigation", { name: "More by Josefina" });
-    expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Phase", "JOCHI"]);
-    expect(screen.getByRole("link", { name: "Phase" })).toHaveAttribute("href", "https://phase-sandy.vercel.app");
-  });
-
-  it("gives every link the shared focus ring", () => {
-    render(<Footer links={[{ href: "/feedback", label: "Feedback" }]} moreBy={MORE_BY_JOSEFINA} />);
-    for (const link of screen.getAllByRole("link")) {
+  it("tabs through the slot, then the footer links, each with the focus ring", async () => {
+    const user = userEvent.setup();
+    render(
+      <Footer
+        links={[
+          { href: "/feedback", label: "Feedback" },
+          { href: "/privacy", label: "Privacy" },
+        ]}
+      >
+        <button type="button">EN</button>
+      </Footer>,
+    );
+    await user.tab();
+    expect(screen.getByRole("button", { name: "EN" })).toHaveFocus();
+    for (const name of ["Feedback", "Privacy"]) {
+      await user.tab();
+      const link = screen.getByRole("link", { name });
+      expect(link).toHaveFocus();
       expect(link).toHaveClass("focus-ring");
     }
   });
 
-  it("omits the More by section by default", () => {
+  it("renders only the children slot by default", () => {
     render(<Footer>slot</Footer>);
-    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
     expect(screen.getByText("slot")).toBeInTheDocument();
   });
 
@@ -49,7 +57,7 @@ describe("Footer", () => {
   });
 
   it("gives every link a 44px touch target", () => {
-    render(<Footer links={[{ href: "/feedback", label: "Feedback" }]} moreBy={MORE_BY_JOSEFINA} />);
+    render(<Footer links={[{ href: "/feedback", label: "Feedback" }]} />);
     for (const link of screen.getAllByRole("link")) {
       expect(link).toHaveClass("min-h-11");
     }

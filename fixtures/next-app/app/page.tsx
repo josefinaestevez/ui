@@ -5,7 +5,6 @@ import {
   Disclosure,
   Footer,
   Header,
-  MORE_BY_JOSEFINA,
   NavLink,
   Spinner,
   buttonVariants,
@@ -49,7 +48,7 @@ export default function Page() {
           Link as card
         </Link>
       </main>
-      <Footer linkComponent={Link} links={[{ href: "/feedback", label: "Feedback" }]} moreBy={MORE_BY_JOSEFINA} />
+      <Footer linkComponent={Link} links={[{ href: "/feedback", label: "Feedback" }]} />
     </>
   );
 }
