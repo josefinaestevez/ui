@@ -29,4 +29,8 @@ describe("theme.css under prefers-reduced-motion: reduce", () => {
     expect(reducedMotionBlock()).toMatch(/--animate-card-enter:\s*card-fade\b/);
     expect(keyframes("card-fade")).not.toMatch(/transform/);
   });
+
+  it("turns dialog-enter into a fade", () => {
+    expect(reducedMotionBlock()).toMatch(/--animate-dialog-enter:\s*card-fade\b/);
+  });
 });
