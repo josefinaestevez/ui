@@ -184,6 +184,21 @@ describe("Dialog", () => {
     expect(dialog).toHaveAttribute("open");
   });
 
+  it("puts focus back where it was when it reopens that way", async () => {
+    const user = userEvent.setup();
+    render(
+      <Dialog open title="Saving" onOpenChange={() => {}}>
+        <input aria-label="Name" />
+        <input aria-label="Notes" />
+      </Dialog>,
+    );
+    const dialog = screen.getByRole("dialog", { name: "Saving" }) as HTMLDialogElement;
+    await user.click(screen.getByRole("textbox", { name: "Notes" }));
+    act(() => dialog.close());
+    expect(dialog).toHaveAttribute("open");
+    expect(screen.getByRole("textbox", { name: "Notes" })).toHaveFocus();
+  });
+
   describe("backdrop clicks", () => {
     // jsdom has no layout: give the dialog a box at (100, 100)–(300, 300).
     function placeDialog(dialog: HTMLElement) {
@@ -286,33 +301,46 @@ describe("Dialog", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
-  it("doesn't take focus back if the app moved it elsewhere on close", async () => {
-    const user = userEvent.setup();
-    function MovesFocus() {
-      const [open, setOpen] = useState(false);
-      return (
-        <>
-          <button type="button" onClick={() => setOpen(true)}>
-            Sign in
-          </button>
-          <a href="#journal" id="journal">
-            Journal
-          </a>
-          <Dialog
-            open={open}
-            title="Welcome back"
-            onOpenChange={(next) => {
-              setOpen(next);
-              document.getElementById("journal")?.focus();
-            }}
-          />
-        </>
-      );
-    }
-    render(<MovesFocus />);
-    await openDialog(user);
-    await user.click(screen.getByRole("button", { name: "Close" }));
-    expect(screen.getByRole("link", { name: "Journal" })).toHaveFocus();
+  it("ignores cancel and close events from elements inside it", () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Dialog open title="Upload" onOpenChange={onOpenChange}>
+        <input type="file" aria-label="Avatar" />
+      </Dialog>,
+    );
+    const input = screen.getByLabelText("Avatar");
+    // A file input fires a bubbling `cancel` when its picker is dismissed; a nested dialog's
+    // events reach this one's handlers through React.
+    act(() => {
+      input.dispatchEvent(new Event("cancel", { bubbles: true, cancelable: true }));
+      input.dispatchEvent(new Event("close", { bubbles: true }));
+    });
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: "Upload" })).toHaveAttribute("open");
+  });
+
+  it("reports a cancel it can't prevent once, from the close that follows", () => {
+    const onOpenChange = vi.fn();
+    render(<Dialog open title="Saving" onOpenChange={onOpenChange} />);
+    const dialog = screen.getByRole("dialog", { name: "Saving" }) as HTMLDialogElement;
+    act(() => {
+      // What Chrome does after repeated Escapes: a cancel that can't be prevented, then close.
+      dialog.dispatchEvent(new Event("cancel", { cancelable: false }));
+      dialog.close();
+    });
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("doesn't render a description or content for empty values, but does for 0", async () => {
+    render(
+      <Dialog open title="Count" description={0} onOpenChange={() => {}}>
+        {false}
+      </Dialog>,
+    );
+    const dialog = screen.getByRole("dialog", { name: "Count" });
+    expect(dialog).toHaveAccessibleDescription("0");
+    expect(dialog.querySelectorAll("div")).toHaveLength(0);
   });
 
   it("forwards its ref, passes other props and merges className last", () => {

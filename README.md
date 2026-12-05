@@ -203,9 +203,9 @@ export function SignIn() {
 - Focus starts on the first focusable element in the content (the close button is last in tab order, though it is shown top right). With no other control, it lands on the close button.
 - `closeLabel` names the close button (default `"Close"`; pass the translation, e.g. `"Cerrar"`). `showCloseButton={false}` removes it when the content has its own Cancel button.
 - `closeOnBackdropClick` (default `true`) closes on a click outside the panel; a press that starts inside (for example a text selection dragged out) doesn't count. Turn it off for forms where losing input would hurt.
-- While a `Dialog` is open, `theme.css` stops the page behind it from scrolling (`overflow: hidden` on `html`), so no scroll-lock code is needed.
+- While a `Dialog` is open, `theme.css` stops the page behind it from scrolling (`overflow: hidden` on `html`, with `scrollbar-gutter: stable` so the page doesn't shift sideways), so no scroll-lock code is needed.
 - It fades and rises in with `animate-dialog-enter`; with reduced motion it only fades.
-- `className` goes on the `<dialog>` (the panel), merged last, so `className="max-w-lg"` widens it. Don't pass display utilities such as `flex`: they would override the browser's `display: none` while it is closed. Wrap the content instead.
+- `className` goes on the `<dialog>` (the panel), merged last, so `className="max-w-lg"` widens it. The panel is a flex column only while open (`open:flex`); don't pass a plain display utility such as `flex` or `block`, which would override the browser's `display: none` while it is closed. When the content is taller than the screen, it scrolls under the title, and the close button stays in view.
 
 ### Overriding styles
 

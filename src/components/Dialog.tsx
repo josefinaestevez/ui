@@ -8,6 +8,7 @@ import {
   useReducer,
   useRef,
   type DialogHTMLAttributes,
+  type FocusEvent,
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
@@ -35,6 +36,10 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
   /** Close when the backdrop (outside the panel) is clicked. Default `true`. */
   closeOnBackdropClick?: boolean;
   children?: ReactNode;
+}
+
+function isRenderable(node: ReactNode): boolean {
+  return node !== undefined && node !== null && node !== false && node !== "";
 }
 
 /** True if the event's point is outside the dialog's box, i.e. on its `::backdrop`. */
@@ -69,6 +74,7 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
     onClose,
     onClick,
     onPointerDown,
+    onFocus,
     ...props
   },
   ref,
@@ -84,13 +90,23 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
   const pressedBackdropRef = useRef(false);
   // Re-runs the sync effect when the browser closed the dialog on its own (see handleClose).
   const [syncTick, resync] = useReducer((tick: number) => tick + 1, 0);
+  // The last focused element inside, to put focus back if that re-sync reopens the dialog.
+  const lastFocusRef = useRef<HTMLElement | null>(null);
+  const reopeningRef = useRef(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    const reopening = reopeningRef.current;
+    reopeningRef.current = false;
     if (open && !dialog.open) {
-      returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      if (!reopening) {
+        returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      }
+      // Read before showModal(), which focuses the first control.
+      const last = lastFocusRef.current;
       dialog.showModal();
+      if (reopening && last && dialog.contains(last)) last.focus();
     } else if (!open && dialog.open) {
       dialog.close();
       restoreFocus(dialog);
@@ -109,18 +125,26 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
     };
   }, []);
 
+  const hasDescription = isRenderable(description);
+  const hasChildren = isRenderable(children);
+
   function restoreFocus(dialog: HTMLDialogElement) {
     const target = returnFocusRef.current;
     returnFocusRef.current = null;
     const active = document.activeElement;
-    // Browsers already restore focus on close(); only step in when focus was left on the body
-    // or inside the (closed or removed) dialog, so focus an app moved elsewhere stays there.
+    // Browsers already restore focus on close(), so this matters when the dialog was unmounted
+    // while open (focus is left on the body) and in browsers that don't restore it. Only step in
+    // when focus is on the body or still inside the dialog, never taking it from elsewhere.
     const lost = !active || active === document.body || dialog.contains(active);
     if (target?.isConnected && lost) target.focus();
   }
 
   function handleCancel(event: SyntheticEvent<HTMLDialogElement>) {
     onCancel?.(event);
+    // Not this dialog's: a file input's dismissed picker, or a nested dialog.
+    if (event.target !== event.currentTarget) return;
+    // The browser closes it anyway (Chrome, after repeated Escapes); handleClose reports that.
+    if (!event.cancelable) return;
     // Escape: let the parent decide through `open`, so the state never drifts from the DOM.
     event.preventDefault();
     onOpenChange(false);
@@ -128,12 +152,18 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
 
   function handleClose(event: SyntheticEvent<HTMLDialogElement>) {
     onClose?.(event);
-    if (!open) return;
+    if (event.target !== event.currentTarget || !open) return;
     // Closed by the browser while `open` is still true: a `<form method="dialog">`, or Escape
     // when the browser doesn't let the cancel be prevented. Tell the parent, then re-sync, which
     // reopens the dialog if the parent keeps it open.
     onOpenChange(false);
+    reopeningRef.current = true;
     resync();
+  }
+
+  function handleFocus(event: FocusEvent<HTMLDialogElement>) {
+    onFocus?.(event);
+    if (event.target instanceof HTMLElement) lastFocusRef.current = event.target;
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDialogElement>) {
@@ -155,26 +185,31 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
       // theme.css locks the page's scroll while a dialog with this attribute is modal.
       data-ui-dialog=""
       aria-labelledby={titleId}
-      aria-describedby={description ? descriptionId : undefined}
+      aria-describedby={hasDescription ? descriptionId : undefined}
       onCancel={handleCancel}
       onClose={handleClose}
+      onFocus={handleFocus}
       onPointerDown={handlePointerDown}
       onClick={handleClick}
-      // No display utilities here: they would override the browser's `display: none` while closed.
+      // `open:flex`, not `flex`: a display utility would override the browser's `display: none`
+      // while closed. The content scrolls, not the dialog, so the close button stays in view.
       className={cn(
-        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-arcana-accent/20 bg-arcana-ink p-6 text-left font-sans text-arcana-parchment shadow-2xl animate-dialog-enter backdrop:bg-arcana-ink/80 backdrop:backdrop-blur-sm sm:p-8",
+        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-arcana-accent/20 bg-arcana-ink p-6 text-left font-sans text-arcana-parchment shadow-2xl animate-dialog-enter backdrop:bg-arcana-ink/80 backdrop:backdrop-blur-sm open:flex sm:p-8",
         className,
       )}
     >
-      <h2 id={titleId} className={cn("font-serif text-2xl font-light text-arcana-parchment", showCloseButton && "pr-10")}>
+      <h2 id={titleId} className={cn("shrink-0 font-serif text-2xl font-light text-arcana-parchment", showCloseButton && "pr-10")}>
         {title}
       </h2>
-      {description && (
-        <p id={descriptionId} className="mt-2 text-sm leading-relaxed text-arcana-mist">
+      {hasDescription && (
+        <p id={descriptionId} className="mt-2 shrink-0 text-sm leading-relaxed text-arcana-mist">
           {description}
         </p>
       )}
-      {children && <div className="mt-6">{children}</div>}
+      {hasChildren && (
+        // -m-1 p-1 leaves room for focus rings, which overflow-y-auto would otherwise clip.
+        <div className="-m-1 mt-5 min-h-0 overflow-y-auto p-1">{children}</div>
+      )}
       {/* Last in the DOM so focus starts on the content's first control; shown top right. */}
       {showCloseButton && (
         <button
