@@ -53,8 +53,9 @@ export function Header<C extends LinkComponent = "a">({
         {brand}
       </Link>
       {items.length > 0 && (
-        // Scrolls sideways only as a last resort (e.g. long translated labels), so the page
-        // itself never overflows.
+        // The DOM (and tab) order stays brand, nav, actions at every width; only the visual
+        // row changes below `sm`. Scrolls sideways only as a last resort (e.g. long translated
+        // labels), so the page itself never overflows.
         <nav aria-label={navLabel} className="order-last w-full overflow-x-auto sm:order-none sm:w-auto">
           {/* p-0.5 keeps the links' focus ring inside the scroll container's clip. */}
           <ul className="flex items-center gap-5 p-0.5 sm:gap-6">
@@ -68,7 +69,7 @@ export function Header<C extends LinkComponent = "a">({
           </ul>
         </nav>
       )}
-      {actions ? <div className="flex shrink-0 items-center gap-3 sm:gap-6">{actions}</div> : null}
+      {actions != null && typeof actions !== "boolean" ? <div className="flex shrink-0 items-center gap-3 sm:gap-6">{actions}</div> : null}
     </header>
   );
 }

@@ -133,7 +133,8 @@ describe("Disclosure", () => {
     );
     const element = details(container);
     const summary = container.querySelector("summary")!;
-    expect(element).not.toHaveClass("px-5", "py-4");
+    expect(element).not.toHaveClass("px-5");
+    expect(element).not.toHaveClass("py-4");
     expect(summary).toHaveClass("min-h-11", "px-5", "py-4");
     expect(screen.getByText("Body")).toHaveClass("px-5", "pb-4");
     // Clicking the summary itself (its padding), not the text span, opens it.
