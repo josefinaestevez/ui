@@ -60,6 +60,12 @@ describe("theme contrast", () => {
     expect(contrast(token("ink"), accent)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("keeps the TextField border at 3:1 on ink (WCAG 1.4.11 non-text contrast)", () => {
+    // `border-arcana-accent/60` at rest and `border-arcana-danger` when invalid.
+    expect(contrast(mix(accent, ink, 0.6), ink)).toBeGreaterThanOrEqual(3);
+    expect(contrast(danger, ink)).toBeGreaterThanOrEqual(3);
+  });
+
   it("keeps muted dimmer than mist, so it reads as a step down", () => {
     expect(luminance(token("muted"))).toBeLessThan(luminance(token("mist")));
   });

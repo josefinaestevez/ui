@@ -7,5 +7,6 @@ export { Header, type HeaderNavItem, type HeaderProps } from "./components/Heade
 export { LanguageSwitcher, type Language, type LanguageSwitcherProps } from "./components/LanguageSwitcher.js";
 export { NavLink, type NavLinkProps } from "./components/NavLink.js";
 export { Spinner, type SpinnerProps } from "./components/Spinner.js";
+export { TextField, inputVariants, type TextFieldProps } from "./components/TextField.js";
 export type { LinkComponent, LinkProps } from "./types.js";
 export { cn } from "./utils/cn.js";

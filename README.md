@@ -6,7 +6,7 @@ What's inside:
 
 - `theme.css`: the `arcana` colour palette, font stacks, animations and base styles as a Tailwind 4 `@theme`
 - `fonts.css`: self-hosted Cormorant Garamond and Inter (optional)
-- Components: `Button`, `Card`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`
+- Components: `Button`, `Card`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`
 
 The components carry no routing, auth or data logic. Links are rendered through an injectable `linkComponent`, so the package works with Next.js without depending on it. `AUDIT.md` explains how the two apps were reconciled.
 
@@ -89,7 +89,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Card`, `Disclosure` and `Spinner` have no client-side state and render in Server Components. `Button` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher` needs an `onChange` function, so render it from a Client Component. `buttonVariants` and `cardVariants` are plain functions, callable in Server Components.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner` and `TextField` have no client-side state and render in Server Components. `Button` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher` needs an `onChange` function, so render it from a Client Component. `buttonVariants`, `cardVariants` and `inputVariants` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
@@ -175,9 +175,31 @@ import { Card, Disclosure } from "@josefinaestevez/ui";
 
 To make a whole card a link, style the link with `cardVariants`: `<Link href="/journal" className={cardVariants({ className: "focus-ring block hover:border-arcana-accent/30" })}>`.
 
+### TextField
+
+`TextField` is a labelled text input. The `label` is always visible and linked to the input. A `hint` and an `error` appear under the input and are linked with `aria-describedby` (error first, so it is read before the hint); an `error` also sets `aria-invalid` and turns the border red. `required` adds a decorative asterisk and the native `required` attribute, which is what assistive tech announces. For fields marked optional instead, put the marker in the label.
+
+Every other prop (`type`, `name`, `autoComplete`, `value`/`defaultValue`, `onChange`, `disabled`, `id`, your own `aria-describedby`…) and the `ref` go to the `input`. `className` styles the wrapper (layout, margins); `inputClassName` styles the input and is merged last, so it wins. It is meant for text-like types (`text`, `email`, `password`, `search`, `tel`, `url`, `number`, `date`, `time`), not checkboxes or radios. It has no client state, so it renders in Server Components; event handlers like `onChange` need a Client Component.
+
+```tsx
+<form className="space-y-4">
+  <TextField label="Email" type="email" name="email" autoComplete="email" required error={errors.email} />
+  <TextField
+    label={<>Birth time <span className="text-arcana-muted">(optional)</span></>}
+    type="time"
+    name="birthTime"
+    hint="Leave it empty if you don't know it."
+  />
+</form>
+```
+
+The error is not a live region: when a submit fails, move focus to the first invalid field, and its error is read with it. To style an input `TextField` doesn't render (a combobox, a `select`), use `inputVariants`; set `aria-invalid` on it for the error border: `<input aria-invalid={invalid} className={inputVariants({ className: "pr-10" })} />`.
+
+The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall, with the shared focus ring and a `border-arcana-accent/60` edge (3.24:1 on ink, for WCAG 1.4.11 non-text contrast; the apps' `accent/20` was 1.34:1). Placeholders use `arcana-muted`; don't use a placeholder in place of the label.
+
 ### Overriding styles
 
-Every component merges its `className` with [tailwind-merge](https://github.com/dcastil/tailwind-merge), so a utility you pass replaces the conflicting base one: `<Card className="p-0">` drops the card's `p-5`, and `<Button className="px-4">` drops `px-6`. The same applies to a `className` passed to `buttonVariants` and `cardVariants`. Overrides are per breakpoint and state: `<Card className="p-0">` keeps `sm:p-6`, so pass `p-0 sm:p-0` to remove the padding at every size, and a text colour doesn't replace a `hover:` colour (pass `hover:` too). No `!` (important) modifier is needed. One exception: an active `NavLink` keeps its accent colour over a text colour in `className`; restyle it with `aria-[current=page]:` utilities.
+Every component merges its `className` with [tailwind-merge](https://github.com/dcastil/tailwind-merge), so a utility you pass replaces the conflicting base one: `<Card className="p-0">` drops the card's `p-5`, and `<Button className="px-4">` drops `px-6`. The same applies to a `className` passed to `buttonVariants`, `cardVariants` and `inputVariants`, and to `TextField`'s `inputClassName`. Overrides are per breakpoint and state: `<Card className="p-0">` keeps `sm:p-6`, so pass `p-0 sm:p-0` to remove the padding at every size, and a text colour doesn't replace a `hover:` colour (pass `hover:` too). No `!` (important) modifier is needed. One exception: an active `NavLink` keeps its accent colour over a text colour in `className`; restyle it with `aria-[current=page]:` utilities.
 
 `cn()` is the helper the components use (`clsx` plus tailwind-merge, configured for the `arcana-*` colours and the theme animations). Use it in the apps to compose classes the same way. It only knows the library's theme: if an app defines its own non-colour tokens such as `--text-hero` or `--shadow-glow`, `cn` takes `text-hero` for a text colour (so it would drop the component's colour, not its size). For those, build an app helper with tailwind-merge's `extendTailwindMerge` and list the tokens under `text` / `shadow`.
 
