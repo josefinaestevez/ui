@@ -3,11 +3,14 @@ name: Release
 on:
   push:
     branches: [main]
-  # Manual run, e.g. when the run for the latest commit was skipped or cancelled.
+  # Manual run, e.g. when the latest commit got no run ([skip ci]) or its run
+  # was cancelled. Only main releases (see the release job's `if`).
   workflow_dispatch:
 
+# One group per branch, so a manual run from another branch can't cancel a
+# waiting main run.
 concurrency:
-  group: release
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -58,17 +61,19 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      # Runs share the `release` concurrency group: one runs, one waits, and a
+      # Main's runs share one concurrency group: one runs, one waits, and a
       # newer push cancels the waiting one. A run can therefore reach this
       # point after main moved on. If its commit still has pending changesets,
       # changesets/action would build the Version Packages PR from that stale
       # tree and could reopen one for changesets a newer merge already
       # released (#35), so it skips; the newer commit's run versions instead.
       # A run without pending changesets is a publish run and always goes
-      # ahead. If the head can't be read, it skips too (safer); run the
-      # workflow by hand. This step also warns (without failing) when
+      # ahead. It also skips if the head can't be read (safer), or if
       # package.json holds a version missing from npm while changesets are
-      # pending: the publish run of that Version Packages merge was cancelled.
+      # pending (the run of that Version Packages merge was cancelled), so
+      # nothing versions past an unpublished release. The head is read once,
+      # so a merge landing in the seconds before changesets/action pushes can
+      # still slip through.
       - id: gate
         env:
           GH_TOKEN: ${{ github.token }}
@@ -82,12 +87,18 @@ jobs:
           fi
           name=$(node -p 'require("./package.json").name')
           version=$(node -p 'require("./package.json").version')
-          if npm view "$name@$version" version --json >"$RUNNER_TEMP/npm-view.json" 2>&1; then
-            if [ ! -s "$RUNNER_TEMP/npm-view.json" ]; then
-              echo "::warning::$name@$version is in package.json but not on npm, and changesets are pending, so this run won't publish it. The release run of the Version Packages merge that set $version was probably cancelled: re-run it (see README, Releasing)."
-            fi
-          elif grep -q E404 "$RUNNER_TEMP/npm-view.json"; then
-            echo "::warning::$name@$version is in package.json but not on npm, and changesets are pending, so this run won't publish it. The release run of the Version Packages merge that set $version was probably cancelled: re-run it (see README, Releasing)."
+          missing=false
+          if npm view "$name@$version" version --json >"$RUNNER_TEMP/npm-view.out" 2>"$RUNNER_TEMP/npm-view.err"; then
+            [ -s "$RUNNER_TEMP/npm-view.out" ] || missing=true
+          elif grep -q E404 "$RUNNER_TEMP/npm-view.out" "$RUNNER_TEMP/npm-view.err"; then
+            missing=true
+          fi
+          if [ "$missing" = true ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            msg="$name@$version is in package.json but not on npm while changesets are pending: the release run of the Version Packages merge that set $version was probably cancelled. Not versioning past it. Re-run that run to publish it (see README, Releasing); the next push then versions."
+            echo "::warning::$msg"
+            echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
           head=""
           for attempt in 1 2 3; do
@@ -102,7 +113,7 @@ jobs:
             if [ -z "$head" ]; then
               msg="Could not read the head of $GITHUB_REF_NAME, so not versioning (it might be a stale tree). Run the Release workflow by hand (Actions > Release > Run workflow)."
             else
-              msg="$GITHUB_REF_NAME moved to $head after this run started ($RUN_SHA); not versioning from a stale tree. The run for $head updates the Version Packages PR; if it was skipped, cancelled or failed, re-run it or run the Release workflow by hand."
+              msg="$GITHUB_REF_NAME moved to $head after this run started ($RUN_SHA); not versioning from a stale tree. The run for $head updates the Version Packages PR: if it was cancelled or failed, re-run it; if $head got no run ([skip ci]), run the Release workflow by hand (Actions > Release > Run workflow)."
             fi
             echo "::warning::$msg"
             echo "$msg" >> "$GITHUB_STEP_SUMMARY"
