@@ -10,7 +10,7 @@ What's inside:
 
 - `theme.css`: the `arcana` colour palette, font stacks, animations and base styles as a Tailwind 4 `@theme`
 - `fonts.css`: self-hosted Cormorant Garamond and Inter (optional)
-- Components: `Button`, `Card`, `Dialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`
+- Components: `Button`, `Card`, `Dialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`
 
 The components carry no routing, auth or data logic. Links are rendered through an injectable `linkComponent`, so the package works with Next.js without depending on it. `AUDIT.md` explains how the two apps were reconciled.
 
@@ -105,7 +105,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Card`, `Disclosure` and `Spinner` have no client-side state and render in Server Components. `Button`, `Dialog` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher` and `Dialog` need a function (`onChange`, `onOpenChange`), so render them from a Client Component. `buttonVariants` and `cardVariants` are plain functions, callable in Server Components.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner` and `TextField` have no client-side state and render in Server Components. `Button`, `Dialog` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher` and `Dialog` need a function (`onChange`, `onOpenChange`), so render them from a Client Component. `buttonVariants`, `cardVariants` and `inputVariants` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
@@ -224,9 +224,31 @@ export function SignIn() {
 - Your own `aria-describedby` is added after the description's id; `aria-labelledby` replaces the title as the name. `onClick` can call `preventDefault()` to stop a backdrop click from closing it.
 - `className` goes on the `<dialog>` (the panel), merged last, so `className="max-w-lg"` widens it. The panel is a flex column only while open (`open:flex`); don't pass a plain display utility such as `flex` or `block`, which would override the browser's `display: none` while it is closed. When the content is taller than the screen, it scrolls under the title, and the close button stays in view.
 
+### TextField
+
+`TextField` is a labelled text input. The `label` is linked to the input and visible by default. `hideLabel` hides it visually (`sr-only`) while it still names the input; prefer a visible label, and use `hideLabel` only when the design already gives the context, such as a compact sign-in form under a "Sign in" heading. A placeholder alone is not a label: it disappears as soon as the user types. The required asterisk is hidden with the label, so show that the fields are required some other way (or that all are). An `error` and a `hint` appear under the input, in that order, and are linked with `aria-describedby` in the same order, so the error is read first; both can contain block elements; an `error` also sets `aria-invalid` and turns the border red. `required` adds a decorative asterisk and the native `required` attribute, which is what assistive tech announces. For fields marked optional instead, put the marker in the label.
+
+Every other prop (`type`, `name`, `autoComplete`, `value`/`defaultValue`, `onChange`, `disabled`, `id`, your own `aria-describedby`…) and the `ref` go to the `input`. `className` styles the wrapper (layout, margins); `inputClassName` styles the input and is merged last, so it wins. It is meant for text-like types (`text`, `email`, `password`, `search`, `tel`, `url`, `number`, `date`, `time`), not checkboxes or radios. It has no client state, so it renders in Server Components; event handlers like `onChange` need a Client Component.
+
+```tsx
+<form className="space-y-4">
+  <TextField label="Email" type="email" name="email" autoComplete="email" required error={errors.email} />
+  <TextField
+    label={<>Birth time <span className="text-arcana-muted">(optional)</span></>}
+    type="time"
+    name="birthTime"
+    hint="Leave it empty if you don't know it."
+  />
+</form>
+```
+
+Pass the error message itself, and `undefined` (or `""`) when there is none: `error={true}`, or a component that can render nothing (like a form library's `<ErrorMessage>`), still marks the field invalid. Join several messages into one string. The error is not a live region: when a submit fails, move focus to the first invalid field, and its error is read with it. To style an input `TextField` doesn't render (a combobox, a `select`), use `inputVariants`; set `aria-invalid` on it for the error border: `<input aria-invalid={invalid} className={inputVariants({ className: "pr-10" })} />`.
+
+The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall, with the shared focus ring and a `border-arcana-accent/60` edge (3.24:1 on ink, for WCAG 1.4.11 non-text contrast; the apps' `accent/20` was 1.34:1). Placeholders use `arcana-muted`; don't use a placeholder in place of the label. To make the field shorter, pass `min-h-0` along with the smaller padding (`inputClassName="min-h-0 py-2"`): `py-*` doesn't replace `min-h-11`, and below 44px it is no longer a comfortable touch target.
+
 ### Overriding styles
 
-Every component merges its `className` with [tailwind-merge](https://github.com/dcastil/tailwind-merge), so a utility you pass replaces the conflicting base one: `<Card className="p-0">` drops the card's `p-5`, and `<Button className="px-4">` drops `px-6`. The same applies to a `className` passed to `buttonVariants` and `cardVariants`. Overrides are per breakpoint and state: `<Card className="p-0">` keeps `sm:p-6`, so pass `p-0 sm:p-0` to remove the padding at every size, and a text colour doesn't replace a `hover:` colour (pass `hover:` too). No `!` (important) modifier is needed. One exception: an active `NavLink` keeps its accent colour over a text colour in `className`; restyle it with `aria-[current=page]:` utilities.
+Every component merges its `className` with [tailwind-merge](https://github.com/dcastil/tailwind-merge), so a utility you pass replaces the conflicting base one: `<Card className="p-0">` drops the card's `p-5`, and `<Button className="px-4">` drops `px-6`. The same applies to a `className` passed to `buttonVariants`, `cardVariants` and `inputVariants`, and to `TextField`'s `inputClassName`. Overrides are per breakpoint and state: `<Card className="p-0">` keeps `sm:p-6`, so pass `p-0 sm:p-0` to remove the padding at every size, and a text colour doesn't replace a `hover:` colour (pass `hover:` too). No `!` (important) modifier is needed. One exception: an active `NavLink` keeps its accent colour over a text colour in `className`; restyle it with `aria-[current=page]:` utilities.
 
 `cn()` is the helper the components use (`clsx` plus tailwind-merge, configured for the `arcana-*` colours and the theme animations). Use it in the apps to compose classes the same way. It only knows the library's theme: if an app defines its own non-colour tokens such as `--text-hero` or `--shadow-glow`, `cn` takes `text-hero` for a text colour (so it would drop the component's colour, not its size). For those, build an app helper with tailwind-merge's `extendTailwindMerge` and list the tokens under `text` / `shadow`.
 

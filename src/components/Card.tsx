@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { forwardRef, useId, type ElementType, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../utils/cn.js";
+import { isPresent } from "../utils/isPresent.js";
 
 const cardStyles = cva("rounded-xl border p-5 sm:p-6", {
   variants: {
@@ -21,10 +22,6 @@ const cardStyles = cva("rounded-xl border p-5 sm:p-6", {
  */
 export function cardVariants(props?: Parameters<typeof cardStyles>[0]) {
   return cn(cardStyles(props));
-}
-
-function isPresent(node: ReactNode) {
-  return node !== undefined && node !== null && node !== false && node !== "";
 }
 
 const headingTags = { 2: "h2", 3: "h3", 4: "h4", 5: "h5", 6: "h6" } as const;
