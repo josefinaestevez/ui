@@ -193,9 +193,9 @@ Every other prop (`type`, `name`, `autoComplete`, `value`/`defaultValue`, `onCha
 </form>
 ```
 
-The error is not a live region: when a submit fails, move focus to the first invalid field, and its error is read with it. To style an input `TextField` doesn't render (a combobox, a `select`), use `inputVariants`; set `aria-invalid` on it for the error border: `<input aria-invalid={invalid} className={inputVariants({ className: "pr-10" })} />`.
+Pass the error message itself, and `undefined` (or `""`) when there is none: `error={true}`, or a component that can render nothing (like a form library's `<ErrorMessage>`), still marks the field invalid. Join several messages into one string. The error is not a live region: when a submit fails, move focus to the first invalid field, and its error is read with it. To style an input `TextField` doesn't render (a combobox, a `select`), use `inputVariants`; set `aria-invalid` on it for the error border: `<input aria-invalid={invalid} className={inputVariants({ className: "pr-10" })} />`.
 
-The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall, with the shared focus ring and a `border-arcana-accent/60` edge (3.24:1 on ink, for WCAG 1.4.11 non-text contrast; the apps' `accent/20` was 1.34:1). Placeholders use `arcana-muted`; don't use a placeholder in place of the label.
+The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall, with the shared focus ring and a `border-arcana-accent/60` edge (3.24:1 on ink, for WCAG 1.4.11 non-text contrast; the apps' `accent/20` was 1.34:1). Placeholders use `arcana-muted`; don't use a placeholder in place of the label. To make the field shorter, pass `min-h-0` along with the smaller padding (`inputClassName="min-h-0 py-2"`): `py-*` doesn't replace `min-h-11`, and below 44px it is no longer a comfortable touch target.
 
 ### Overriding styles
 

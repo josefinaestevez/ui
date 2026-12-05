@@ -25,7 +25,12 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   label: ReactNode;
   /** Help text under the input, linked with `aria-describedby`. */
   hint?: ReactNode;
-  /** Error message under the input. Linked with `aria-describedby` and sets `aria-invalid`. */
+  /**
+   * Error message under the input. Linked with `aria-describedby` and sets `aria-invalid`.
+   * Pass the message itself (text, or an element that renders text) and `undefined`, `null`,
+   * `false` or `""` when there is none: `true` or a component that may render nothing still
+   * counts as an error. Join several messages into one string.
+   */
   error?: ReactNode;
   /** Classes for the wrapper `div` (layout, margins). */
   className?: string;

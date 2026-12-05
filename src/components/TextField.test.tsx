@@ -31,8 +31,8 @@ describe("TextField", () => {
     expect(screen.getByText("Enter a valid email.")).toHaveClass("text-arcana-danger");
   });
 
-  it.each([["an empty string", ""], ["an empty array", []]])("ignores an error that is %s", (_, error) => {
-    render(<TextField label="Email" error={error} />);
+  it("ignores an empty error", () => {
+    render(<TextField label="Email" error="" />);
     const input = screen.getByRole("textbox", { name: "Email" });
     expect(input).not.toHaveAttribute("aria-invalid");
     expect(input).not.toHaveAttribute("aria-describedby");
