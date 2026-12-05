@@ -194,6 +194,7 @@ npm install
 npm run storybook        # http://localhost:6006
 npm test                 # unit tests: Vitest + Testing Library in jsdom
 npm run test:stories     # every story in Chromium with axe, plus real-keyboard tests
+npm run test:visual:docker  # screenshot of every story compared with the baselines (needs Docker)
 npm run lint
 npm run typecheck
 npm run build            # dist/ with .d.ts, "use client" preserved
@@ -204,6 +205,25 @@ npm run check:package    # pack, publint, attw, then build fixtures/next-app aga
 Storybook has a story per component plus an **Introduction/Tokens** page with the palette, typography and motion.
 
 `npm run test:stories` runs every story as a test in headless Chromium (Storybook's Vitest addon, Vitest browser mode with Playwright) with the real theme and fonts. A story fails if it throws, if its `play` function fails, or if axe (the a11y addon) reports any violation, colour contrast included. The Storybook **Accessibility** panel shows the same results. The tests in `src/test/browser/` run in the same browser and press real keys (the keyboard flows of `Header`, `Disclosure` and `LanguageSwitcher`). The first run needs the browser: `npx playwright install chromium`. If a story has to break a rule, disable only that rule for that story (`parameters: { a11y: { config: { rules: [{ id: "…", enabled: false }] } } }`) with a comment linking the follow-up issue.
+
+### Visual regression tests
+
+`src/test/visual/stories.test.tsx` takes a screenshot of every story (the **Introduction/Tokens** pages included) with Vitest browser mode's `toMatchScreenshot` and compares it with a baseline in `src/test/visual/__screenshots__/`. No external service is involved: the baselines are PNGs in the repo. Stories render without their `play` function at a fixed 800×600 viewport (or the story's own viewport global, like Header's narrow screens), with every font face loaded and animations stopped (finite ones finished, infinite ones reset). Stories tagged `motion` (`Spinner`, **Tokens/Motion**) also get a frame of their animations frozen at 300 ms, once normally and once with `prefers-reduced-motion: reduce`.
+
+Fonts render differently on each OS, so the committed baselines are Linux renders made in the official Playwright Docker image, and CI's `visual` job runs in that same image. Any difference fails the PR.
+
+- **Run them like CI** (any OS, needs Docker): `npm run test:visual:docker`. The image tag follows the `playwright` version in `package-lock.json`; when upgrading Playwright, update the `visual` job's image in `.github/workflows/ci.yml` too.
+- **Run them natively**: `npm run test:visual`. On macOS this compares against `*-darwin.png` screenshots made on your first run (git-ignored), which is useful to check your own change before and after, not against the baselines.
+- **Update the baselines after an intended change**, either way:
+  - locally: `npm run test:visual:docker -- --update`, or
+  - from CI: when the `visual` job fails, it uploads `visual-diffs` (reference, actual and diff image of each failed screenshot) and `visual-baselines` (every baseline regenerated). Check the diffs, then:
+    ```sh
+    find src/test/visual/__screenshots__ -name '*-linux.png' -delete
+    gh run download <run-id> -n visual-baselines -D src/test/visual/__screenshots__
+    ```
+  Commit the changed PNGs in the PR. **Reviewers approve a visual change by reviewing those images in the PR diff** (GitHub shows a side-by-side, swipe and onion-skin view); CI stays red until they are committed.
+
+A new story needs no extra code: its baseline is missing, so the `visual` job fails until you add it the same way. Tag a story (or a whole component's meta) with `tags: ["motion"]` to add the animation frames.
 
 ## Releasing
 

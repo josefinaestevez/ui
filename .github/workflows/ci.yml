@@ -45,3 +45,40 @@ jobs:
       - run: npm run build-storybook
       # publint + attw on the packed tarball, then a Next.js fixture app built against it.
       - run: npm run check:package
+
+  # Screenshot of every story compared with the committed Linux baselines. Runs in the official
+  # Playwright image, the same one `npm run test:visual:docker` uses, so baselines generated
+  # either way match. Keep the tag equal to the playwright version in package-lock.json: with a
+  # different version the browser at /ms-playwright is not the one Playwright looks for.
+  visual:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - id: visual
+        run: npm run test:visual
+      # On a visual change: the reference, actual and diff images, then a full set of
+      # regenerated baselines to commit once the change is intended (README: "Visual regression tests").
+      - if: failure() && steps.visual.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-diffs
+          path: .vitest/attachments/
+          include-hidden-files: true
+          retention-days: 14
+      # From scratch, so screenshots of renamed or deleted stories don't linger.
+      - if: failure() && steps.visual.outcome == 'failure'
+        run: |
+          find src/test/visual/__screenshots__ -name '*-linux.png' -delete
+          npx vitest run --project visual --update
+      - if: failure() && steps.visual.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-baselines
+          path: src/test/visual/__screenshots__/
+          retention-days: 14

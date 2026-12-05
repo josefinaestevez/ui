@@ -54,7 +54,9 @@ export const Typography: Story = {
   ),
 };
 
+/** Tagged `motion`: the visual tests also capture a frame of it with and without reduced motion. */
 export const Motion: Story = {
+  tags: ["motion"],
   render: () => (
     <div className="flex items-center gap-12 font-sans text-xs text-arcana-mist">
       <div className="flex flex-col items-center gap-3">
@@ -64,6 +66,14 @@ export const Motion: Story = {
       <div className="flex flex-col items-center gap-3">
         <div className="animate-card-enter h-20 w-14 rounded-md border border-arcana-accent/40 bg-arcana-accent/10" />
         animate-card-enter
+      </div>
+      <div className="flex flex-col items-center gap-3">
+        <div className="relative h-20 w-14 overflow-hidden">
+          <span aria-hidden className="animate-float-down absolute left-1/2 top-0 -translate-x-1/2 text-arcana-accent">
+            ✦
+          </span>
+        </div>
+        animate-float-down
       </div>
     </div>
   ),
