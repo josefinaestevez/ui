@@ -156,11 +156,11 @@ describe("Button", () => {
     const button = screen.getByRole("button", { name: "Save" });
     // The spinner is decorative here: the button's name stays its text and aria-busy carries the state.
     expect(within(button).queryByRole("img")).not.toBeInTheDocument();
-    expect(button.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(within(button).getByRole("img", { hidden: true })).toHaveAttribute("aria-hidden", "true");
     rerender(<Button onClick={onClick}>Save</Button>);
     expect(button).not.toHaveAttribute("aria-busy");
     expect(button).not.toHaveAttribute("aria-disabled");
-    expect(button.querySelector("svg")).not.toBeInTheDocument();
+    expect(within(button).queryByRole("img", { hidden: true })).not.toBeInTheDocument();
     await user.click(button);
     button.focus();
     await user.keyboard("{Enter}");

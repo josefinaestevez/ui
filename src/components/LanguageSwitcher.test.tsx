@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { LanguageSwitcher } from "./LanguageSwitcher.js";
@@ -80,8 +80,8 @@ describe("LanguageSwitcher", () => {
     const group = screen.getByRole("group", { name: "Language" });
     expect(screen.getByRole("button", { name: "EN English" })).toHaveAttribute("lang", "en");
     expect(screen.getByRole("button", { name: "ES Español" })).toHaveAttribute("lang", "es");
-    // Only the buttons are exposed: the separators between them are hidden.
-    expect(group).toHaveTextContent(/^EN English\|ES Español$/);
+    expect(within(group).getAllByRole("button").map((button) => button.textContent)).toEqual(["EN English", "ES Español"]);
+    // The visual separator between the buttons is hidden from assistive tech.
     const separators = group.querySelectorAll(":scope > span");
     expect(separators).toHaveLength(1);
     expect(separators[0]).toHaveAttribute("aria-hidden", "true");

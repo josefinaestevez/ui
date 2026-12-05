@@ -9,16 +9,21 @@ function details(container: HTMLElement) {
 }
 
 // jsdom doesn't implement the keyboard activation browsers give a <summary> (a click on Enter
-// keydown and on Space keyup), so emulate it here. It only fires when the key event reaches the
-// summary uncancelled, so a component handler that swallowed Enter or Space would still fail.
+// keydown, and on Space keyup unless that Space keydown was cancelled), so emulate it here. It
+// only clicks when the key reaches the summary uncancelled, so a component handler that swallowed
+// Enter or Space would still fail these tests.
 function emulateSummaryKeyboard() {
-  const activate = (key: string) => (event: KeyboardEvent) => {
-    if (event.key === key && !event.defaultPrevented && event.target instanceof HTMLElement && event.target.localName === "summary") {
-      event.target.click();
-    }
+  const isSummary = (target: EventTarget | null): target is HTMLElement =>
+    target instanceof HTMLElement && target.localName === "summary";
+  let spaceCancelled = false;
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!isSummary(event.target)) return;
+    if (event.key === " ") spaceCancelled = event.defaultPrevented;
+    if (event.key === "Enter" && !event.defaultPrevented) event.target.click();
   };
-  const onKeyDown = activate("Enter");
-  const onKeyUp = activate(" ");
+  const onKeyUp = (event: KeyboardEvent) => {
+    if (isSummary(event.target) && event.key === " " && !event.defaultPrevented && !spaceCancelled) event.target.click();
+  };
   document.addEventListener("keydown", onKeyDown);
   document.addEventListener("keyup", onKeyUp);
   return () => {
@@ -89,13 +94,14 @@ describe("Disclosure", () => {
 
     it("keeps focus on the summary after toggling, so Tab moves into the content", async () => {
       const user = userEvent.setup();
-      render(
+      const { container } = render(
         <Disclosure summary="Terms">
           <a href="/glossary">Glossary</a>
         </Disclosure>,
       );
       await user.tab();
       await user.keyboard("{Enter}");
+      expect(details(container).open).toBe(true);
       expect(screen.getByText("Terms").closest("summary")).toHaveFocus();
       await user.tab();
       expect(screen.getByRole("link", { name: "Glossary" })).toHaveFocus();

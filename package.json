@@ -32,13 +32,13 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "check:package": "bash scripts/check-package.sh",
     "changeset": "changeset",
     "release": "changeset publish",
-    "prepack": "npm run build",
-    "test:coverage": "vitest run --coverage"
+    "prepack": "npm run build"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",
