@@ -36,6 +36,7 @@
     "build-storybook": "storybook build",
     "check:package": "bash scripts/check-package.sh",
     "changeset": "changeset",
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
     "release": "changeset publish",
     "prepack": "npm run build"
   },

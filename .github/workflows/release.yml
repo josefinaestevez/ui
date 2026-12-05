@@ -59,7 +59,11 @@ jobs:
       - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          version-script: npx changeset version
+          # `changeset version` only edits package.json; the npm script also
+          # syncs package-lock.json (with the npm pinned above). The action runs
+          # this without a shell, so `&&` must live in the npm script. It
+          # commits every changed file to the Version Packages PR.
+          version-script: npm run version-packages
           # `npm run` passes CHANGESETS_OUTPUT down to `changeset publish`.
           publish-script: npm run release
           pr-title: "Version Packages"
