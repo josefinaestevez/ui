@@ -50,14 +50,18 @@ jobs:
       - run: npm test
       # With pending changesets: opens or updates the "Version Packages" PR.
       # After that PR is merged: publishes the new version to npm and tags it.
-      - uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
+      # v2 reads published packages from the CHANGESETS_OUTPUT file written by
+      # Changesets CLI v3 (v1 parsed CLI output, which v3 changed), so it can
+      # push the vX.Y.Z tag and create the GitHub release after publishing.
+      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          version: npx changeset version
-          publish: npm run release
-          title: "Version Packages"
-          commit: "Version Packages"
-          createGithubReleases: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          version-script: npx changeset version
+          # `npm run` passes CHANGESETS_OUTPUT down to `changeset publish`.
+          publish-script: npm run release
+          pr-title: "Version Packages"
+          commit-message: "Version Packages"
+          create-github-releases: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # npm only generates provenance for packages built from public repos; this repo is private.
           NPM_CONFIG_PROVENANCE: "false"
