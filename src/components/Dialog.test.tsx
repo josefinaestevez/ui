@@ -352,8 +352,8 @@ describe("Dialog", () => {
         </Activity>
       );
     }
-    const { rerender, container } = render(<Page mode="visible" />);
-    const dialog = container.querySelector("dialog")!;
+    const { rerender } = render(<Page mode="visible" />);
+    const dialog = screen.getByRole("dialog", { name: "Welcome back" });
     expect(dialog).toHaveAttribute("open");
     rerender(<Page mode="hidden" />);
     expect(dialog).not.toHaveAttribute("open");
@@ -380,6 +380,27 @@ describe("Dialog", () => {
     onChange.mockClear();
     act(() => fireClose());
     expect(onChange).not.toHaveBeenCalled();
+    expect(dialog).toHaveAttribute("open");
+  });
+
+  it("keeps a caller's aria-describedby, after the description", () => {
+    render(
+      <>
+        <p id="warn">This can't be undone</p>
+        <Dialog open title="Delete?" description="Your journal entry" aria-describedby="warn" onOpenChange={() => {}} />
+      </>,
+    );
+    expect(screen.getByRole("dialog", { name: "Delete?" })).toHaveAccessibleDescription(
+      "Your journal entry This can't be undone",
+    );
+  });
+
+  it("lets onClick veto a backdrop close with preventDefault", async () => {
+    const user = userEvent.setup();
+    render(<Harness onClick={(event) => event.preventDefault()} />);
+    const dialog = await openDialog(user);
+    dialog.getBoundingClientRect = () => DOMRect.fromRect({ x: 100, y: 100, width: 200, height: 200 });
+    await user.pointer({ keys: "[MouseLeft]", target: dialog, coords: { clientX: 20, clientY: 20 } });
     expect(dialog).toHaveAttribute("open");
   });
 

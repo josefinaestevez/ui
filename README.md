@@ -194,7 +194,7 @@ To make a whole card a link, style the link with `cardVariants`: `<Link href="/j
 
 `Dialog` is a modal dialog on the native `<dialog>` element, opened with `showModal()`. The browser makes the rest of the page inert, shows it above everything (no `z-index` needed) and moves focus into it; Tab can't reach the page behind it. The `title` is rendered as an `h2` and names the dialog (`aria-labelledby`); the optional `description` describes it (`aria-describedby`).
 
-It is controlled: `open` says whether it is shown and `onOpenChange(false)` is called when the user asks to close it (Escape, the close button, a backdrop click, or a `<form method="dialog">` inside it). The dialog closes when you set `open` to `false`, so app state and the screen never disagree, and you can refuse, for example while saving, by leaving it `true`. Keep it mounted, or render it only while open (`{isOpen && <Dialog open … />}`); either way focus returns to the element that had it before opening, usually the trigger.
+It is controlled: `open` says whether it is shown and `onOpenChange(false)` is called when the user asks to close it (Escape, the close button, a backdrop click, or a `<form method="dialog">` inside it). The dialog closes when you set `open` to `false`, so app state and the screen never disagree, and you can refuse, for example while saving, by leaving it `true`. Keep it mounted, or render it only while open (`{isOpen && <Dialog open … />}`); either way focus returns to the element that had it before opening, usually the trigger. (Safari and Firefox on macOS don't focus a button when it is clicked, so after a mouse-opened dialog focus goes back to the page instead.)
 
 ```tsx
 "use client";
@@ -221,6 +221,7 @@ export function SignIn() {
 - While a `Dialog` is open, `theme.css` stops the page behind it from scrolling (`overflow: hidden` on `html`, with `scrollbar-gutter: stable` so a scrolling page doesn't shift sideways), so no scroll-lock code is needed. It assumes the page scrolls on `html`, the default; an app that scrolls a `body` or wrapper with its own `overflow` isn't locked. A page too short to scroll gains a scrollbar gutter while the dialog is open; to avoid that, set `scrollbar-gutter: stable` on `html` in the app.
 - If React hides an open `Dialog` without unmounting it (`<Activity mode="hidden">`, which Next.js uses for the previous route), it closes so the page doesn't stay inert, and reopens when shown again, without calling `onOpenChange`.
 - It fades and rises in with `animate-dialog-enter`; with reduced motion it only fades.
+- Your own `aria-describedby` is added after the description's id; `aria-labelledby` replaces the title as the name. `onClick` can call `preventDefault()` to stop a backdrop click from closing it.
 - `className` goes on the `<dialog>` (the panel), merged last, so `className="max-w-lg"` widens it. The panel is a flex column only while open (`open:flex`); don't pass a plain display utility such as `flex` or `block`, which would override the browser's `display: none` while it is closed. When the content is taller than the screen, it scrolls under the title, and the close button stays in view.
 
 ### Overriding styles

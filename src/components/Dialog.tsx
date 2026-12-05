@@ -82,7 +82,7 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
   ref,
 ) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  useImperativeHandle(ref, () => dialogRef.current as HTMLDialogElement);
+  useImperativeHandle(ref, () => dialogRef.current as HTMLDialogElement, []);
   const titleId = useId();
   const descriptionId = useId();
   // Where focus goes back to on close.
@@ -197,6 +197,10 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
 
   function handleClick(event: MouseEvent<HTMLDialogElement>) {
     onClick?.(event);
+    if (event.defaultPrevented) {
+      pressedBackdropRef.current = false;
+      return;
+    }
     const pressedBackdrop = pressedBackdropRef.current;
     pressedBackdropRef.current = false;
     if (closeOnBackdropClick && pressedBackdrop && isOnBackdrop(event)) onOpenChange(false);
@@ -208,8 +212,10 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
       ref={dialogRef}
       // theme.css locks the page's scroll while a dialog with this attribute is modal.
       data-ui-dialog=""
-      aria-labelledby={titleId}
-      aria-describedby={hasDescription ? descriptionId : undefined}
+      // The title names it unless the caller points elsewhere; a caller's description ids are
+      // added after the description's.
+      aria-labelledby={props["aria-labelledby"] ?? titleId}
+      aria-describedby={[hasDescription && descriptionId, props["aria-describedby"]].filter(Boolean).join(" ") || undefined}
       onCancel={handleCancel}
       onClose={handleClose}
       onFocus={handleFocus}
