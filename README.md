@@ -193,12 +193,15 @@ import { cn } from "@josefinaestevez/ui";
 npm install
 npm run storybook        # http://localhost:6006
 npm test                 # Vitest + Testing Library
+npm run test:coverage    # Vitest with v8 coverage; fails below the thresholds
 npm run lint
 npm run typecheck
 npm run build            # dist/ with .d.ts, "use client" preserved
 npm run build-storybook
 npm run check:package    # pack, publint, attw, then build fixtures/next-app against the tarball
 ```
+
+Tests query by role and drive components with `user-event`, including the keyboard (Tab order, Enter and Space). `npm run test:coverage` writes a text summary and an HTML report to `coverage/`; the thresholds live in `vite.config.ts` (95% of lines, statements and functions, 90% of branches; stories, tests, `src/docs` and `src/test` are excluded). CI runs it, so a PR that drops coverage below them fails.
 
 Storybook has a story per component plus an **Introduction/Tokens** page with the palette, typography and motion.
 

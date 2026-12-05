@@ -16,6 +16,7 @@
 npm install
 npm run storybook        # http://localhost:6006
 npm test                 # Vitest
+npm run test:coverage    # Vitest with v8 coverage; fails below the thresholds
 npm run lint
 npm run typecheck
 npm run build            # dist/
@@ -23,7 +24,7 @@ npm run build-storybook
 npm run check:package    # pack, publint, attw, then build fixtures/next-app against the tarball
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, build, build-storybook and check:package on every PR. The Release workflow runs check:package before publishing.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, test:coverage, build, build-storybook and check:package on every PR. The Release workflow runs check:package before publishing.
 
 `check:package` (`scripts/check-package.sh`) checks the package as the apps install it: `npm pack`, `publint --strict`, `attw --profile esm-only` (the package is ESM-only, so the CommonJS resolutions are expected to fail), a check that every `"use client"` module keeps its directive, then installs the tarball into a temporary copy of `fixtures/next-app` (Next.js + Tailwind 4) and type-checks and builds it. The fixture is copied outside the repo, so its install never touches the root lockfile. It has its own `package-lock.json`; after changing its `package.json`, run `npm install --package-lock-only --ignore-scripts` in `fixtures/next-app`. In the Release workflow it runs in a separate read-only job that the publishing job needs. It needs network access for the fixture's install.
 
@@ -47,7 +48,8 @@ fixtures/next-app Next.js + Tailwind 4 app built against the packed package (not
 - Styling: Tailwind utilities with `arcana-*` tokens only; no hard-coded colours. Merge a caller's `className` with `cn()` (last), never `clsx`, so overrides win; the one exception is `NavLink`'s active colour, merged after it so the active state stays visible. When adding a theme token to `theme.css`, add it under its matching key in the config in `src/utils/cn.ts` (an unlisted `--text-*` or `--shadow-*` token is mistaken for a colour). Change the shared look here, not in the apps.
 - No routing, auth or data logic in components. Links go through an injectable `linkComponent`.
 - Relative imports use `.js` extensions (ESM); double quotes and semicolons.
-- Accessibility is a requirement. Tests query by role with Testing Library and use `user-event` for interactions.
+- Accessibility is a requirement. Tests query by role with Testing Library and use `user-event` for interactions; every interactive component has keyboard tests (Tab order, Enter/Space) and state tests. Assert classes only for the public variant API, the `className` override contract or styling jsdom can't observe (touch targets, focus ring, motion); otherwise assert behaviour.
+- Coverage (`npm run test:coverage`, `@vitest/coverage-v8`) must stay above the thresholds in `vite.config.ts`; CI fails below them. jsdom doesn't implement `<summary>` keyboard activation, so `Disclosure.test.tsx` emulates it.
 - Every PR that changes the package needs a changeset (`npm run changeset`).
 
 ## Workflow

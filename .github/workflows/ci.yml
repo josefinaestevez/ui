@@ -24,7 +24,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      # Runs the tests with coverage; fails below the thresholds in vite.config.ts.
+      - run: npm run test:coverage
       - run: npm run build
       - run: npm run build-storybook
       # publint + attw on the packed tarball, then a Next.js fixture app built against it.

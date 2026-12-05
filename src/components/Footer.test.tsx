@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { LinkProps } from "../types.js";
 import { Footer, MORE_BY_JOSEFINA } from "./Footer.js";
 
@@ -20,9 +21,19 @@ describe("Footer", () => {
     expect(screen.getByRole("link", { name: "Phase" })).toHaveAttribute("href", "https://phase-sandy.vercel.app");
   });
 
-  it("gives every link the shared focus ring", () => {
-    render(<Footer links={[{ href: "/feedback", label: "Feedback" }]} moreBy={MORE_BY_JOSEFINA} />);
-    for (const link of screen.getAllByRole("link")) {
+  it("tabs through the slot, the More by links, then the footer links, each with the focus ring", async () => {
+    const user = userEvent.setup();
+    render(
+      <Footer links={[{ href: "/feedback", label: "Feedback" }]} moreBy={MORE_BY_JOSEFINA}>
+        <button type="button">EN</button>
+      </Footer>,
+    );
+    await user.tab();
+    expect(screen.getByRole("button", { name: "EN" })).toHaveFocus();
+    for (const name of ["Veyra", "Phase", "JOCHI", "Feedback"]) {
+      await user.tab();
+      const link = screen.getByRole("link", { name });
+      expect(link).toHaveFocus();
       expect(link).toHaveClass("focus-ring");
     }
   });
