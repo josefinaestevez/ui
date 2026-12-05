@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { Footer, MORE_BY_JOSEFINA } from "./Footer.js";
+import { Footer } from "./Footer.js";
 import { LanguageSwitcher } from "./LanguageSwitcher.js";
 
 const meta = {
@@ -15,15 +15,11 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const WithMoreByJosefina: Story = {
-  args: { moreBy: MORE_BY_JOSEFINA.filter((project) => project.label !== "Veyra") },
-};
-
 export const WithLanguageSwitcher: Story = {
   render: function Render(args) {
     const [language, setLanguage] = useState("en");
     return (
-      <Footer {...args} moreBy={MORE_BY_JOSEFINA}>
+      <Footer {...args}>
         <LanguageSwitcher
           languages={[
             { code: "en", label: "EN", name: "English" },
