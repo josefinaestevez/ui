@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   # Runs in its own job with read-only permissions: it installs and builds the
-  # third-party fixture app, which must not see the release job's tokens.
+  # third-party fixture app and a browser, which must not see the release job's tokens.
   check-package:
     runs-on: ubuntu-latest
     steps:
@@ -29,6 +29,9 @@ jobs:
       - run: npm ci
       # Blocks publishing if the packed package is broken (exports, CSS files, types).
       - run: npm run check:package
+      # Blocks publishing on a story that fails to render, its play function or axe.
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:stories
 
   release:
     needs: check-package

@@ -28,6 +28,22 @@ jobs:
       - run: npm run typecheck
       # Runs the tests with coverage; fails below the thresholds in vite.config.ts.
       - run: npm run test:coverage
+      # Story tests run in headless Chromium; the browser is cached per Playwright version.
+      - id: playwright
+        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps --only-shell chromium
+      # The cache holds only the browser; its system libraries still need installing.
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      # Every story rendered with the real theme, checked by axe and its play function,
+      # plus the real-keyboard tests in src/test/browser/.
+      - run: npm run test:stories
       - run: npm run build
       - run: npm run build-storybook
       # publint + attw on the packed tarball, then a Next.js fixture app built against it.
