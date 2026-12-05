@@ -25,7 +25,7 @@ export function LanguageSwitcher<T extends string>({
   className,
 }: LanguageSwitcherProps<T>) {
   return (
-    <div role="group" aria-label={label} className={clsx("flex items-center gap-1", className)}>
+    <div role="group" aria-label={label} className={clsx("flex items-center gap-2", className)}>
       {languages.map(({ code, label: short, name }, i) => (
         <Fragment key={code}>
           {i > 0 && (

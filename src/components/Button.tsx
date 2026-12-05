@@ -42,9 +42,9 @@ function blockActivation(event: MouseEvent<HTMLButtonElement>) {
 }
 
 /**
- * Renders in Server Components as long as `isLoading` and `aria-disabled` are not set and no
- * handler is passed: a handler is only attached while blocked. Loading is client state, so set
- * `isLoading` from a Client Component.
+ * Renders in Server Components as long as `isLoading` is not set, no handler is passed and it
+ * is not an `aria-disabled` submit or reset button: a handler is only attached to cancel those.
+ * Loading is client state, so set `isLoading` from a Client Component.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant, size, shape, isLoading = false, disabled, className, children, type = "button", onClick, ...props },
@@ -52,6 +52,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 ) {
   const ariaDisabled = props["aria-disabled"];
   const blocked = isLoading || ariaDisabled === true || ariaDisabled === "true";
+  // A plain aria-disabled button with no onClick has nothing to cancel, so it gets no handler
+  // and still renders in Server Components; submit and reset buttons need the handler.
+  const cancelClick = isLoading || (blocked && (onClick !== undefined || type !== "button"));
   return (
     <button
       {...props}
@@ -63,7 +66,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled}
       aria-disabled={blocked || undefined}
       aria-busy={isLoading || props["aria-busy"] || undefined}
-      onClick={blocked ? blockActivation : onClick}
+      onClick={cancelClick ? blockActivation : onClick}
       className={clsx(buttonVariants({ variant, size, shape }), className)}
     >
       {isLoading && <Spinner size={16} aria-hidden />}
