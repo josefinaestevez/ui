@@ -98,4 +98,19 @@ describe("Card", () => {
     );
     expect(screen.getByRole("region", { name: "Override" })).not.toHaveAttribute("aria-labelledby");
   });
+
+  it("lets className replace the conflicting base classes", () => {
+    const { container } = render(<Card className="p-0 sm:p-0 bg-arcana-accent/5">Body</Card>);
+    const card = container.firstElementChild;
+    expect(card).toHaveClass("p-0", "sm:p-0", "bg-arcana-accent/5", "border-arcana-accent/15");
+    expect(card).not.toHaveClass("p-5");
+    expect(card).not.toHaveClass("sm:p-6");
+    expect(card).not.toHaveClass("bg-arcana-ink/80");
+  });
+
+  it("merges a className passed to cardVariants", () => {
+    const classes = cardVariants({ className: "p-3" }).split(" ");
+    expect(classes).toContain("p-3");
+    expect(classes).not.toContain("p-5");
+  });
 });

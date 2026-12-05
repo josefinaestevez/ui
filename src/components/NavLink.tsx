@@ -1,6 +1,6 @@
-import { clsx } from "clsx";
 import type { ComponentPropsWithoutRef, ElementType } from "react";
 import type { LinkComponent } from "../types.js";
+import { cn } from "../utils/cn.js";
 
 type NavLinkOwnProps<C extends LinkComponent> = {
   active?: boolean;
@@ -21,7 +21,7 @@ export function NavLink<C extends LinkComponent = "a">({
   return (
     <Link
       aria-current={active ? "page" : undefined}
-      className={clsx(
+      className={cn(
         "rounded-sm font-sans text-xs uppercase tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60",
         active ? "text-arcana-accent" : "text-arcana-mist/80 hover:text-arcana-mist",
         className as string | undefined,

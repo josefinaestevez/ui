@@ -1,8 +1,8 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { clsx } from "clsx";
 import { forwardRef, useId, type ElementType, type HTMLAttributes, type ReactNode } from "react";
+import { cn } from "../utils/cn.js";
 
-export const cardVariants = cva("rounded-xl border p-5 sm:p-6", {
+const cardStyles = cva("rounded-xl border p-5 sm:p-6", {
   variants: {
     variant: {
       default: "border-arcana-accent/15 bg-arcana-ink/80",
@@ -14,6 +14,14 @@ export const cardVariants = cva("rounded-xl border p-5 sm:p-6", {
     variant: "default",
   },
 });
+
+/**
+ * Card surface classes, e.g. for a link card. A `className` passed here is merged with
+ * tailwind-merge, so it replaces conflicting base classes: `cardVariants({ className: "p-0" })`.
+ */
+export function cardVariants(props?: Parameters<typeof cardStyles>[0]) {
+  return cn(cardStyles(props));
+}
 
 function isPresent(node: ReactNode) {
   return node !== undefined && node !== null && node !== false && node !== "";
@@ -53,7 +61,7 @@ export const Card = forwardRef<HTMLElement, CardProps>(function Card(
       aria-labelledby={labelled ? titleId : undefined}
       {...props}
       ref={ref}
-      className={clsx(cardVariants({ variant }), className)}
+      className={cardVariants({ variant, className })}
     >
       {isPresent(eyebrow) && (
         <p className="mb-2 font-sans text-xs font-medium uppercase tracking-widest text-arcana-accent">{eyebrow}</p>

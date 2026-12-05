@@ -1,9 +1,9 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { clsx } from "clsx";
 import { forwardRef, type ButtonHTMLAttributes, type MouseEvent } from "react";
+import { cn } from "../utils/cn.js";
 import { Spinner } from "./Spinner.js";
 
-export const buttonVariants = cva(
+const buttonStyles = cva(
   "inline-flex items-center justify-center gap-2 font-sans font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent focus-visible:ring-offset-2 focus-visible:ring-offset-arcana-ink disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
   {
     variants: {
@@ -29,6 +29,14 @@ export const buttonVariants = cva(
     },
   },
 );
+
+/**
+ * Button classes, e.g. for a link styled as a button. A `className` passed here is merged with
+ * tailwind-merge, so it replaces conflicting base classes: `buttonVariants({ className: "px-4" })`.
+ */
+export function buttonVariants(props?: Parameters<typeof buttonStyles>[0]) {
+  return cn(buttonStyles(props));
+}
 
 export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>,
@@ -62,7 +70,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-disabled={isLoading || props["aria-disabled"] || undefined}
       aria-busy={isLoading || props["aria-busy"] || undefined}
       onClick={isLoading ? blockWhileLoading : onClick}
-      className={clsx(buttonVariants({ variant, size, shape }), className)}
+      className={buttonVariants({ variant, size, shape, className })}
     >
       {isLoading && <Spinner size={16} aria-hidden />}
       {children}

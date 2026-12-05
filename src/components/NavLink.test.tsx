@@ -36,4 +36,16 @@ describe("NavLink", () => {
     );
     expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("data-prefetch", "false");
   });
+
+  it("lets className replace the conflicting base classes", () => {
+    render(
+      <NavLink href="/journal" className="text-sm text-arcana-parchment">
+        Journal
+      </NavLink>,
+    );
+    const link = screen.getByRole("link", { name: "Journal" });
+    expect(link).toHaveClass("text-sm", "text-arcana-parchment", "uppercase");
+    expect(link).not.toHaveClass("text-xs");
+    expect(link).not.toHaveClass("text-arcana-mist/80");
+  });
 });

@@ -1,6 +1,6 @@
-import { clsx } from "clsx";
 import { useId, type ReactNode } from "react";
 import type { LinkComponent } from "../types.js";
+import { cn } from "../utils/cn.js";
 
 export interface FooterLink {
   href: string;
@@ -38,7 +38,7 @@ export function Footer({
   const moreById = useId();
   return (
     <footer
-      className={clsx(
+      className={cn(
         "z-50 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-arcana-accent/10 bg-arcana-ink/80 px-6 py-4 text-arcana-mist/80 backdrop-blur-sm",
         fixed && "fixed inset-x-0 bottom-0",
         className,

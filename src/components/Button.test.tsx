@@ -98,4 +98,19 @@ describe("Button", () => {
     );
     expect(screen.getByRole("button", { name: "Saving" })).toHaveAttribute("aria-disabled", "true");
   });
+
+  it("lets className replace the conflicting base classes", () => {
+    render(<Button className="px-4 rounded-full">Begin</Button>);
+    const button = screen.getByRole("button", { name: "Begin" });
+    expect(button).toHaveClass("px-4", "py-3", "rounded-full");
+    expect(button).not.toHaveClass("px-6");
+    expect(button).not.toHaveClass("rounded-md");
+  });
+
+  it("merges a className passed to buttonVariants", () => {
+    const classes = buttonVariants({ size: "sm", className: "px-6 text-arcana-parchment" }).split(" ");
+    expect(classes).toEqual(expect.arrayContaining(["px-6", "py-2", "text-xs", "text-arcana-parchment"]));
+    expect(classes).not.toContain("px-4");
+    expect(classes).not.toContain("text-arcana-ink");
+  });
 });
