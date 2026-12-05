@@ -7,3 +7,4 @@ export { LanguageSwitcher, type Language, type LanguageSwitcherProps } from "./c
 export { NavLink, type NavLinkProps } from "./components/NavLink.js";
 export { Spinner, type SpinnerProps } from "./components/Spinner.js";
 export type { LinkComponent, LinkProps } from "./types.js";
+export { cn } from "./utils/cn.js";

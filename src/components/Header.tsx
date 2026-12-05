@@ -1,7 +1,7 @@
-import { clsx } from "clsx";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import type { LinkComponent } from "../types.js";
 import { NavLink } from "./NavLink.js";
+import { cn } from "../utils/cn.js";
 
 export interface HeaderNavItem<C extends LinkComponent = "a"> {
   href: string;
@@ -37,7 +37,7 @@ export function Header<C extends LinkComponent = "a">({
   const Link: LinkComponent = linkComponent ?? "a";
   return (
     <header
-      className={clsx(
+      className={cn(
         "z-50 flex items-center justify-between gap-6 border-b border-arcana-accent/10 bg-arcana-ink/80 px-6 py-4 backdrop-blur-sm",
         fixed && "fixed inset-x-0 top-0",
         className,

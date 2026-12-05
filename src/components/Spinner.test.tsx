@@ -12,4 +12,11 @@ describe("Spinner", () => {
     const spinner = screen.getByRole("img", { name: "Shuffling" });
     expect(spinner).toHaveAttribute("width", "40");
   });
+
+  it("lets className replace the base animation", () => {
+    render(<Spinner className="animate-pulse-glow" />);
+    const spinner = screen.getByRole("img", { name: "Loading" });
+    expect(spinner).toHaveClass("animate-pulse-glow");
+    expect(spinner).not.toHaveClass("animate-spin");
+  });
 });

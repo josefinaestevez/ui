@@ -113,4 +113,15 @@ describe("Disclosure", () => {
     const outerChevron = outer!.querySelector(":scope > summary > svg")!;
     expect(outerChevron.matches("details[open] > summary > svg")).toBe(true);
   });
+
+  it("lets className replace the conflicting base classes", () => {
+    render(
+      <Disclosure summary="How to read" variant="card" className="text-base">
+        Body
+      </Disclosure>,
+    );
+    const group = screen.getByRole("group");
+    expect(group).toHaveClass("text-base");
+    expect(group).not.toHaveClass("text-sm");
+  });
 });

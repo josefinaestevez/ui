@@ -32,4 +32,11 @@ describe("LanguageSwitcher", () => {
     await userEvent.keyboard("{Enter}");
     expect(onChange).toHaveBeenCalledWith("es");
   });
+
+  it("lets className replace the conflicting base classes", () => {
+    render(<LanguageSwitcher languages={languages} value="en" onChange={() => {}} className="gap-3" />);
+    const group = screen.getByRole("group", { name: "Language" });
+    expect(group).toHaveClass("flex", "gap-3");
+    expect(group).not.toHaveClass("gap-1");
+  });
 });

@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { clsx } from "clsx";
 import { forwardRef, type DetailsHTMLAttributes, type ReactNode } from "react";
+import { cn } from "../utils/cn.js";
 
 const disclosureVariants = cva("font-sans text-sm", {
   variants: {
@@ -48,7 +48,7 @@ export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(functi
       // The user may toggle it before hydration (or the parser may close one of several
       // with the same `name`); that's expected, not a mismatch worth warning about.
       suppressHydrationWarning
-      className={clsx(disclosureVariants({ variant }), className)}
+      className={cn(disclosureVariants({ variant }), className)}
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-sm font-medium text-arcana-parchment/80 transition-colors hover:text-arcana-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-arcana-ink [&::-webkit-details-marker]:hidden">
         <span>{summary}</span>
