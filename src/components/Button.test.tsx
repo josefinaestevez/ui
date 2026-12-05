@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { Button } from "./Button.js";
@@ -48,17 +48,44 @@ describe("Button", () => {
     expect(ref.current).toBeInstanceOf(HTMLButtonElement);
   });
 
-  it("does not fire onClick when disabled", async () => {
+  it("is skipped by Tab and ignores clicks when disabled", async () => {
+    const user = userEvent.setup();
     const onClick = vi.fn();
     render(
-      <Button disabled onClick={onClick}>
-        Disabled
-      </Button>,
+      <>
+        <Button>Before</Button>
+        <Button disabled onClick={onClick}>
+          Disabled
+        </Button>
+        <Button>After</Button>
+      </>,
     );
     const button = screen.getByRole("button", { name: "Disabled" });
     expect(button).toBeDisabled();
-    await userEvent.click(button);
+    await user.tab();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "After" })).toHaveFocus();
+    await user.click(button);
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("does not submit its form when disabled, by click or Enter in a field", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <label>
+          Email
+          <input type="email" />
+        </label>
+        <Button type="submit" disabled>
+          Send
+        </Button>
+      </form>,
+    );
+    await user.type(screen.getByRole("textbox", { name: "Email" }), "a@b.co{Enter}");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("stays focusable and busy while loading, but blocks clicks", async () => {
@@ -78,17 +105,81 @@ describe("Button", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it("does not submit its form while loading", async () => {
+  it("ignores Enter and Space while loading, but still runs the caller's key handlers", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const onKeyDown = vi.fn();
+    render(
+      <Button isLoading onClick={onClick} onKeyDown={onKeyDown}>
+        Saving
+      </Button>,
+    );
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Saving" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onKeyDown).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not submit its form while loading, by click, keyboard or Enter in a field", async () => {
+    const user = userEvent.setup();
     const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     render(
       <form onSubmit={onSubmit}>
+        <label>
+          Email
+          <input type="email" />
+        </label>
         <Button type="submit" isLoading>
           Send
         </Button>
       </form>,
     );
-    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    await user.type(screen.getByRole("textbox", { name: "Email" }), "a@b.co{Enter}");
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Send" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    await user.click(screen.getByRole("button", { name: "Send" }));
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("shows a hidden spinner while loading and works again once loading ends", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const { rerender } = render(
+      <Button isLoading onClick={onClick}>
+        Save
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Save" });
+    // The spinner is decorative here: the button's name stays its text and aria-busy carries the state.
+    expect(within(button).queryByRole("img")).not.toBeInTheDocument();
+    expect(within(button).getByRole("img", { hidden: true })).toHaveAttribute("aria-hidden", "true");
+    rerender(<Button onClick={onClick}>Save</Button>);
+    expect(button).not.toHaveAttribute("aria-busy");
+    expect(button).not.toHaveAttribute("aria-disabled");
+    expect(within(button).queryByRole("img", { hidden: true })).not.toBeInTheDocument();
+    await user.click(button);
+    button.focus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    expect(onClick).toHaveBeenCalledTimes(3);
+  });
+
+  it("submits its form by keyboard when enabled", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <Button type="submit">Send</Button>
+      </form>,
+    );
+    await user.tab();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    expect(onSubmit).toHaveBeenCalledTimes(2);
   });
 
   it("keeps the loading state when the caller passes aria-disabled={false}", () => {
@@ -100,9 +191,12 @@ describe("Button", () => {
     expect(screen.getByRole("button", { name: "Saving" })).toHaveAttribute("aria-disabled", "true");
   });
 
-  it("uses the shared focus ring", () => {
+  it("is reached with Tab and shows the shared focus ring", async () => {
     render(<Button>Focus</Button>);
-    expect(screen.getByRole("button", { name: "Focus" })).toHaveClass("focus-ring");
+    await userEvent.tab();
+    const button = screen.getByRole("button", { name: "Focus" });
+    expect(button).toHaveFocus();
+    expect(button).toHaveClass("focus-ring");
   });
 
   it("stays focusable with aria-disabled but ignores clicks and keyboard activation", async () => {

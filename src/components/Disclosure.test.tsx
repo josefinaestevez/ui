@@ -8,6 +8,33 @@ function details(container: HTMLElement) {
   return container.querySelector("details") as HTMLDetailsElement;
 }
 
+// jsdom doesn't implement the keyboard activation browsers give a <summary> (a click on Enter
+// keypress, which a cancelled keydown suppresses, and on Space keyup unless that Space keydown was
+// cancelled), so emulate it here. It only clicks when the key reaches the summary uncancelled, so
+// a component handler that swallowed Enter or Space would still fail these tests.
+function emulateSummaryKeyboard() {
+  const isSummary = (target: EventTarget | null): target is HTMLElement =>
+    target instanceof HTMLElement && target.localName === "summary";
+  let spaceCancelled = false;
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (isSummary(event.target) && event.key === " ") spaceCancelled = event.defaultPrevented;
+  };
+  const onKeyPress = (event: KeyboardEvent) => {
+    if (isSummary(event.target) && event.key === "Enter" && !event.defaultPrevented) event.target.click();
+  };
+  const onKeyUp = (event: KeyboardEvent) => {
+    if (isSummary(event.target) && event.key === " " && !event.defaultPrevented && !spaceCancelled) event.target.click();
+  };
+  document.addEventListener("keydown", onKeyDown);
+  document.addEventListener("keypress", onKeyPress);
+  document.addEventListener("keyup", onKeyUp);
+  return () => {
+    document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("keypress", onKeyPress);
+    document.removeEventListener("keyup", onKeyUp);
+  };
+}
+
 describe("Disclosure", () => {
   it("renders a closed details element with the summary as its toggle", () => {
     const { container } = render(<Disclosure summary="How to read this">Aspects are angles.</Disclosure>);
@@ -26,6 +53,62 @@ describe("Disclosure", () => {
     expect(element.open).toBe(true);
     await userEvent.click(screen.getByText("Terms"));
     expect(element.open).toBe(false);
+  });
+
+  describe("with the keyboard", () => {
+    let restore: () => void;
+    beforeEach(() => {
+      restore = emulateSummaryKeyboard();
+    });
+    afterEach(() => restore());
+
+    it("is reached with Tab and toggles with Enter", async () => {
+      const user = userEvent.setup();
+      const { container } = render(
+        <>
+          <button type="button">Before</button>
+          <Disclosure summary="Terms">Orb: distance from exact.</Disclosure>
+        </>,
+      );
+      const element = details(container);
+      await user.tab();
+      await user.tab();
+      expect(screen.getByText("Terms").closest("summary")).toHaveFocus();
+      await user.keyboard("{Enter}");
+      expect(element.open).toBe(true);
+      await user.keyboard("{Enter}");
+      expect(element.open).toBe(false);
+    });
+
+    it("toggles with Space", async () => {
+      const user = userEvent.setup();
+      const { container } = render(
+        <Disclosure variant="card" summary="How to read this" defaultOpen>
+          Body
+        </Disclosure>,
+      );
+      const element = details(container);
+      await user.tab();
+      await user.keyboard(" ");
+      expect(element.open).toBe(false);
+      await user.keyboard(" ");
+      expect(element.open).toBe(true);
+    });
+
+    it("keeps focus on the summary after toggling, so Tab moves into the content", async () => {
+      const user = userEvent.setup();
+      const { container } = render(
+        <Disclosure summary="Terms">
+          <a href="/glossary">Glossary</a>
+        </Disclosure>,
+      );
+      await user.tab();
+      await user.keyboard("{Enter}");
+      expect(details(container).open).toBe(true);
+      expect(screen.getByText("Terms").closest("summary")).toHaveFocus();
+      await user.tab();
+      expect(screen.getByRole("link", { name: "Glossary" })).toHaveFocus();
+    });
   });
 
   it("maps defaultOpen to the open attribute", () => {
