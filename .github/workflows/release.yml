@@ -24,6 +24,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # Same exact npm in every job (see the release job below).
+      - run: npm install -g npm@11.21.3
       - run: npm ci
       # Blocks publishing if the packed package is broken (exports, CSS files, types).
       - run: npm run check:package
@@ -43,7 +45,8 @@ jobs:
           cache: npm
           registry-url: https://registry.npmjs.org
       # Trusted publishing needs npm 11.5.1 or newer; Node 22 ships npm 10.
-      - run: npm install -g npm@11
+      # Pinned to an exact version (also in ci.yml); bump them together.
+      - run: npm install -g npm@11.21.3
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
