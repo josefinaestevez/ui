@@ -44,7 +44,8 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   ref,
 ) {
   const generatedId = useId();
-  const inputId = id ?? generatedId;
+  // `||`, not `??`: an empty id would break the label link and the hint and error ids.
+  const inputId = id || generatedId;
   const hintId = `${inputId}-hint`;
   const errorId = `${inputId}-error`;
   const hasHint = isPresent(hint);

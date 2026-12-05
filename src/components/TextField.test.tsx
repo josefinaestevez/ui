@@ -31,8 +31,8 @@ describe("TextField", () => {
     expect(screen.getByText("Enter a valid email.")).toHaveClass("text-arcana-danger");
   });
 
-  it("ignores an empty error", () => {
-    render(<TextField label="Email" error="" />);
+  it.each([["an empty string", ""], ["an empty array", []]])("ignores an error that is %s", (_, error) => {
+    render(<TextField label="Email" error={error} />);
     const input = screen.getByRole("textbox", { name: "Email" });
     expect(input).not.toHaveAttribute("aria-invalid");
     expect(input).not.toHaveAttribute("aria-describedby");
@@ -56,6 +56,13 @@ describe("TextField", () => {
     const input = screen.getByRole("textbox", { name: "Name" });
     expect(input).toBeRequired();
     expect(screen.getByText("*")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("falls back to a generated id when id is empty", () => {
+    render(<TextField id="" label="Name" hint="Hint" />);
+    const input = screen.getByRole("textbox", { name: "Name" });
+    expect(input.id).not.toBe("");
+    expect(input).toHaveAccessibleDescription("Hint");
   });
 
   it("uses the caller's id", () => {
@@ -86,8 +93,17 @@ describe("TextField", () => {
     const { rerender } = render(<TextField label="Name" />);
     await user.tab();
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
-    rerender(<TextField label="Name" disabled />);
-    expect(screen.getByRole("textbox", { name: "Name" })).toBeDisabled();
+    rerender(
+      <>
+        <TextField label="Name" disabled />
+        <button type="button">After</button>
+      </>,
+    );
+    const input = screen.getByRole("textbox", { name: "Name" });
+    expect(input).toBeDisabled();
+    (document.activeElement as HTMLElement).blur();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "After" })).toHaveFocus();
   });
 
   it("forwards the ref to the input and splits wrapper and input classes", () => {
