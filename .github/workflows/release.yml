@@ -58,30 +58,18 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      # Publish and version are separate steps so that a publish never depends
-      # on a later run. The `release` concurrency group holds one running and
-      # one pending run, and a newer push cancels the pending one, so the run
-      # of a merged Version Packages PR can be cancelled; the next run then
-      # publishes that version here instead. `changeset publish` only publishes
-      # versions missing from npm, so on most runs this step does nothing.
-      # changesets/action v2 reads published packages from the CHANGESETS_OUTPUT
-      # file written by Changesets CLI v3 to push the vX.Y.Z tag and create the
-      # GitHub release; `npm run` passes CHANGESETS_OUTPUT down to it.
-      - uses: changesets/action/publish@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: npm run release
-          create-github-releases: true
-        env:
-          # npm only generates provenance for packages built from public repos; this repo is private.
-          NPM_CONFIG_PROVENANCE: "false"
-      # Version only from the branch head. A run that reaches this point after
-      # the branch moved on would build the Version Packages PR from a stale
-      # tree (e.g. reopen one for changesets a newer merge already released,
-      # #35), so it leaves versioning to the newer commit's run. If that run
-      # never happens (`[skip ci]`, a failure), run this workflow by hand
-      # (workflow_dispatch), which versions from the current head.
-      - id: version-gate
+      # Runs share the `release` concurrency group: one runs, one waits, and a
+      # newer push cancels the waiting one. A run can therefore reach this
+      # point after main moved on. If its commit still has pending changesets,
+      # changesets/action would build the Version Packages PR from that stale
+      # tree and could reopen one for changesets a newer merge already
+      # released (#35), so it skips; the newer commit's run versions instead.
+      # A run without pending changesets is a publish run and always goes
+      # ahead. If the head can't be read, it skips too (safer); run the
+      # workflow by hand. This step also warns (without failing) when
+      # package.json holds a version missing from npm while changesets are
+      # pending: the publish run of that Version Packages merge was cancelled.
+      - id: gate
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.sha }}
@@ -89,8 +77,17 @@ jobs:
           set -euo pipefail
           pending=$(find .changeset -maxdepth 1 -name '*.md' ! -name README.md | wc -l | tr -d ' ')
           if [ "$pending" -eq 0 ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "run=true" >> "$GITHUB_OUTPUT"
             exit 0
+          fi
+          name=$(node -p 'require("./package.json").name')
+          version=$(node -p 'require("./package.json").version')
+          if npm view "$name@$version" version --json >"$RUNNER_TEMP/npm-view.json" 2>&1; then
+            if [ ! -s "$RUNNER_TEMP/npm-view.json" ]; then
+              echo "::warning::$name@$version is in package.json but not on npm, and changesets are pending, so this run won't publish it. The release run of the Version Packages merge that set $version was probably cancelled: re-run it (see README, Releasing)."
+            fi
+          elif grep -q E404 "$RUNNER_TEMP/npm-view.json"; then
+            echo "::warning::$name@$version is in package.json but not on npm, and changesets are pending, so this run won't publish it. The release run of the Version Packages merge that set $version was probably cancelled: re-run it (see README, Releasing)."
           fi
           head=""
           for attempt in 1 2 3; do
@@ -98,26 +95,37 @@ jobs:
             head=""
             if [ "$attempt" -lt 3 ]; then sleep $((attempt * 5)); fi
           done
-          if [ -z "$head" ]; then
-            echo "::warning::Could not read the head of $GITHUB_REF_NAME; versioning from this commit."
+          if [ "$head" = "$RUN_SHA" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
-          elif [ "$head" != "$RUN_SHA" ]; then
+          else
             echo "run=false" >> "$GITHUB_OUTPUT"
-            msg="$GITHUB_REF_NAME moved to $head after this run started ($RUN_SHA); not versioning from a stale tree. The run for $head updates the Version Packages PR; if it was skipped, cancelled or failed, re-run it or run the Release workflow by hand."
+            if [ -z "$head" ]; then
+              msg="Could not read the head of $GITHUB_REF_NAME, so not versioning (it might be a stale tree). Run the Release workflow by hand (Actions > Release > Run workflow)."
+            else
+              msg="$GITHUB_REF_NAME moved to $head after this run started ($RUN_SHA); not versioning from a stale tree. The run for $head updates the Version Packages PR; if it was skipped, cancelled or failed, re-run it or run the Release workflow by hand."
+            fi
             echo "::warning::$msg"
             echo "$msg" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "run=true" >> "$GITHUB_OUTPUT"
           fi
       # With pending changesets: opens or updates the "Version Packages" PR.
-      - if: steps.version-gate.outputs.run == 'true'
-        uses: changesets/action/version@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+      # After that PR is merged: publishes the new version to npm and tags it.
+      # v2 reads published packages from the CHANGESETS_OUTPUT file written by
+      # Changesets CLI v3 (v1 parsed CLI output, which v3 changed), so it can
+      # push the vX.Y.Z tag and create the GitHub release after publishing.
+      - if: steps.gate.outputs.run == 'true'
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           # `changeset version` only edits package.json; the npm script also
           # syncs package-lock.json (with the npm pinned above). The action runs
           # this without a shell, so `&&` must live in the npm script. It
           # commits every changed file to the Version Packages PR.
-          script: npm run version-packages
+          version-script: npm run version-packages
+          # `npm run` passes CHANGESETS_OUTPUT down to `changeset publish`.
+          publish-script: npm run release
           pr-title: "Version Packages"
           commit-message: "Version Packages"
+          create-github-releases: true
+        env:
+          # npm only generates provenance for packages built from public repos; this repo is private.
+          NPM_CONFIG_PROVENANCE: "false"
