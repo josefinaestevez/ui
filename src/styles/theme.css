@@ -13,6 +13,7 @@
   --animate-card-enter: card-enter 0.5s ease-out both;
   --animate-float-down: float-down 4s ease-in-out infinite;
   --animate-pulse-glow: pulse-glow 2s ease-in-out infinite;
+  --animate-dialog-enter: dialog-enter 0.2s ease-out both;
 }
 
 @theme inline {
@@ -35,6 +36,11 @@
 @keyframes card-fade {
   from { opacity: 0; }
   to   { opacity: 1; }
+}
+
+@keyframes dialog-enter {
+  from { transform: translateY(8px) scale(0.98); opacity: 0; }
+  to   { transform: none;                     opacity: 1; }
 }
 
 /* Holds an element hidden; used for the floating particles under reduced motion. */
@@ -71,7 +77,7 @@
 
   /*
    * Reduced motion by default: the floating particles are hidden (the animation holds
-   * `visibility: hidden`), pulse-glow stops and cards fade in without moving. This overrides
+   * `visibility: hidden`), pulse-glow stops and cards and dialogs fade in without moving. This overrides
    * the variables, so `animate-pulse-glow` itself resolves to none; to keep an animation
    * anyway, use an arbitrary value such as
    * `motion-reduce:animate-[pulse-glow_2s_ease-in-out_infinite]`.
@@ -82,6 +88,19 @@
       --animate-card-enter: card-fade 0.5s ease-out both;
       --animate-float-down: float-down-hidden 1ms both;
       --animate-pulse-glow: none;
+      --animate-dialog-enter: card-fade 0.2s ease-out both;
     }
   }
+}
+
+/*
+ * While a Dialog is open as a modal, the page behind it doesn't scroll (the backdrop already
+ * blocks clicks; this stops wheel and touch scrolling from reaching the page). Outside any
+ * layer so an `overflow-*` utility on <html> doesn't undo it. The gutter keeps the space of a
+ * classic scrollbar, so a scrolling page doesn't shift sideways; a page without a scrollbar
+ * gains the gutter while the dialog is open (set `scrollbar-gutter: stable` on html to avoid both).
+ */
+html:has(dialog[data-ui-dialog]:modal) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }

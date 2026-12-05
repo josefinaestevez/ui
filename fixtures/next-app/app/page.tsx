@@ -12,6 +12,7 @@ import {
   cardVariants,
   inputVariants,
 } from "@josefinaestevez/ui";
+import { SignInDialog } from "./dialog";
 import { Languages } from "./languages";
 
 export default function Page() {
@@ -35,6 +36,7 @@ export default function Page() {
           </Disclosure>
         </Card>
         <Button shape="pill">Primary</Button>
+        <SignInDialog />
         <form>
           <Button type="submit" variant="ghost" aria-disabled>
             Unavailable submit

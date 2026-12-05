@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { LinkProps } from "../types.js";
 import { Header } from "./Header.js";
 
@@ -32,12 +33,40 @@ describe("Header", () => {
     expect(screen.getByRole("link", { name: "The Tarot" })).not.toHaveAttribute("aria-current");
   });
 
-  it("gives the brand link and every nav link the shared focus ring", () => {
-    render(<Header brand="Veyra" brandLabel="Veyra — home" items={items} />);
-    expect(screen.getByRole("link", { name: "Veyra — home" })).toHaveClass("focus-ring");
-    for (const link of screen.getAllByRole("link")) {
-      expect(link).toHaveClass("focus-ring");
+  it("tabs through the brand, the nav items in order, then the actions, each with the focus ring", async () => {
+    const user = userEvent.setup();
+    render(
+      <Header
+        brand="Phase"
+        brandLabel="Phase — home"
+        items={[
+          { href: "/transits", label: "Transits" },
+          { href: "/chart", label: "Birth chart", active: true },
+          { href: "/journal", label: "Journal" },
+        ]}
+        actions={<button type="button">Sign in</button>}
+      />,
+    );
+    const expected = [
+      screen.getByRole("link", { name: "Phase — home" }),
+      screen.getByRole("link", { name: "Transits" }),
+      screen.getByRole("link", { name: "Birth chart" }),
+      screen.getByRole("link", { name: "Journal" }),
+      screen.getByRole("button", { name: "Sign in" }),
+    ];
+    for (const element of expected) {
+      await user.tab();
+      expect(element).toHaveFocus();
+      if (element.localName === "a") expect(element).toHaveClass("focus-ring");
     }
+    await user.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(screen.getByRole("link", { name: "Journal" })).toHaveFocus();
+  });
+
+  it("uses a custom brand href and nav label", () => {
+    render(<Header brand="Veyra" brandHref="/home" navLabel="Primary" items={items} />);
+    expect(screen.getByRole("link", { name: "Veyra" })).toHaveAttribute("href", "/home");
+    expect(screen.getByRole("navigation", { name: "Primary" })).toBeInTheDocument();
   });
 
   it("renders the actions slot", () => {
@@ -88,18 +117,14 @@ describe("Header", () => {
       { href: "/journal", label: "Journal" },
     ];
 
-    it("moves the nav to its own full-width row below sm, keeping the DOM order", () => {
+    it("moves the nav to its own full-width row below sm, keeping the actions from shrinking", () => {
       render(<Header brand="Phase" items={threeItems} actions={<button type="button">Sign in</button>} />);
       const header = screen.getByRole("banner");
       expect(header).toHaveClass("flex-wrap", "px-4", "gap-x-3", "sm:flex-nowrap", "sm:px-6", "sm:gap-x-6");
       const nav = screen.getByRole("navigation", { name: "Main" });
       expect(nav).toHaveClass("order-last", "w-full", "overflow-x-auto", "sm:order-none", "sm:w-auto");
-      // Brand, nav, then actions in the DOM (and so in tab order).
-      const [brand, ...links] = screen.getAllByRole("link");
+      // Only the nav's visual row changes; the DOM and tab order is covered by the Tab test above.
       const signIn = screen.getByRole("button", { name: "Sign in" });
-      expect(brand!.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(nav.compareDocumentPosition(signIn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(links).toHaveLength(3);
       expect(signIn.parentElement).toHaveClass("shrink-0");
     });
 

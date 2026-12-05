@@ -14,7 +14,7 @@ const twMerge = extendTailwindMerge({
       // `--color-arcana-*`: bg-, text-, border-, ring-… colours (with or without an opacity modifier).
       color: ["arcana-accent", "arcana-ink", "arcana-parchment", "arcana-mist", "arcana-muted", "arcana-danger"],
       // `--animate-*`: without this, `animate-card-enter` would not replace `animate-spin`.
-      animate: ["card-enter", "float-down", "pulse-glow"],
+      animate: ["card-enter", "float-down", "pulse-glow", "dialog-enter"],
     },
   },
 });
