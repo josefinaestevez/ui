@@ -40,7 +40,7 @@ export function LanguageSwitcher<T extends string>({
             aria-pressed={code === value}
             onClick={() => onChange(code)}
             className={cn(
-              "rounded-sm font-sans text-xs tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60",
+              "inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm font-sans text-xs tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60",
               code === value ? "text-arcana-accent" : "text-arcana-muted hover:text-arcana-mist",
             )}
           >

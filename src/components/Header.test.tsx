@@ -66,9 +66,54 @@ describe("Header", () => {
   });
 
   it("lets className replace the conflicting base classes", () => {
-    render(<Header brand="Veyra" className="px-4 sm:px-6" />);
+    render(<Header brand="Veyra" className="px-2 sm:px-8" />);
     const header = screen.getByRole("banner");
-    expect(header).toHaveClass("px-4", "sm:px-6", "py-4");
-    expect(header).not.toHaveClass("px-6");
+    expect(header).toHaveClass("px-2", "sm:px-8", "py-1.5");
+    expect(header).not.toHaveClass("px-4");
+    expect(header).not.toHaveClass("sm:px-6");
+  });
+
+  describe("on narrow screens", () => {
+    const threeItems = [
+      { href: "/transits", label: "Transits" },
+      { href: "/chart", label: "Birth chart", active: true },
+      { href: "/journal", label: "Journal" },
+    ];
+
+    it("moves the nav to its own full-width row below sm, keeping the DOM order", () => {
+      render(<Header brand="Phase" items={threeItems} actions={<button type="button">Sign in</button>} />);
+      const header = screen.getByRole("banner");
+      expect(header).toHaveClass("flex-wrap", "px-4", "gap-x-3", "sm:flex-nowrap", "sm:px-6", "sm:gap-x-6");
+      const nav = screen.getByRole("navigation", { name: "Main" });
+      expect(nav).toHaveClass("order-last", "w-full", "overflow-x-auto", "sm:order-none", "sm:w-auto");
+      // Brand, nav, then actions in the DOM (and so in tab order).
+      const [brand, ...links] = screen.getAllByRole("link");
+      const signIn = screen.getByRole("button", { name: "Sign in" });
+      expect(brand!.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(nav.compareDocumentPosition(signIn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(links).toHaveLength(3);
+      expect(signIn.parentElement).toHaveClass("shrink-0");
+    });
+
+    it("keeps nav labels on one line with 44px touch targets", () => {
+      render(<Header brand="Phase" items={threeItems} />);
+      const nav = screen.getByRole("navigation", { name: "Main" });
+      for (const link of within(nav).getAllByRole("link")) {
+        expect(link).toHaveClass("whitespace-nowrap", "min-h-11");
+        expect(link.closest("li")).toHaveClass("shrink-0");
+      }
+      expect(screen.getByRole("link", { name: "Phase" })).toHaveClass("min-h-11", "shrink-0");
+    });
+
+    it("renders no actions wrapper when there are no actions", () => {
+      render(<Header brand="Phase" items={threeItems} actions={false} />);
+      // Only the brand link and the nav: no empty wrapper adding a flex gap.
+      expect(screen.getByRole("banner").children).toHaveLength(2);
+    });
+
+    it("still renders a 0 action, like React would", () => {
+      render(<Header brand="Phase" actions={0} />);
+      expect(screen.getByRole("banner")).toHaveTextContent(/^Phase0$/);
+    });
   });
 });

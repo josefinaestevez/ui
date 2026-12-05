@@ -24,7 +24,7 @@ export interface FooterProps {
 }
 
 const linkClass =
-  "rounded-sm font-sans text-xs uppercase tracking-widest transition-colors hover:text-arcana-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60";
+  "inline-flex min-h-11 items-center rounded-sm font-sans text-xs uppercase tracking-widest transition-colors hover:text-arcana-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60";
 
 export function Footer({
   children,
@@ -39,13 +39,13 @@ export function Footer({
   return (
     <footer
       className={cn(
-        "z-50 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-arcana-accent/10 bg-arcana-ink/80 px-6 py-4 text-arcana-muted backdrop-blur-sm",
+        "z-50 flex flex-wrap items-center justify-between gap-x-6 border-t border-arcana-accent/10 bg-arcana-ink/80 px-6 py-2 text-arcana-muted backdrop-blur-sm",
         fixed && "fixed inset-x-0 bottom-0",
         className,
       )}
     >
-      <div className="flex items-center gap-6">{children}</div>
-      <div className="flex flex-wrap items-center gap-6">
+      <div className="flex min-h-11 items-center gap-6">{children}</div>
+      <div className="flex flex-wrap items-center gap-x-6">
         {moreBy.length > 0 && (
           <nav aria-labelledby={moreById} className="flex items-center gap-3">
             <span id={moreById} className="font-sans text-xs text-arcana-muted">{moreByLabel}</span>

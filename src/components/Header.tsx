@@ -38,7 +38,9 @@ export function Header<C extends LinkComponent = "a">({
   return (
     <header
       className={cn(
-        "z-50 flex items-center justify-between gap-6 border-b border-arcana-accent/10 bg-arcana-ink/80 px-6 py-4 backdrop-blur-sm",
+        // Below `sm` the nav moves to its own full-width row under the brand and actions, so
+        // three items and an action fit at 320px without squeezing or wrapping a label.
+        "z-50 flex flex-wrap items-center gap-x-3 border-b border-arcana-accent/10 bg-arcana-ink/80 px-4 py-1.5 backdrop-blur-sm sm:flex-nowrap sm:gap-x-6 sm:px-6",
         fixed && "fixed inset-x-0 top-0",
         className,
       )}
@@ -46,26 +48,28 @@ export function Header<C extends LinkComponent = "a">({
       <Link
         href={brandHref}
         aria-label={brandLabel}
-        className="group flex items-center gap-2 font-serif text-xl tracking-wide text-arcana-parchment transition-colors hover:text-arcana-accent"
+        className="group mr-auto flex min-h-11 shrink-0 items-center gap-2 font-serif text-xl tracking-wide text-arcana-parchment transition-colors hover:text-arcana-accent"
       >
         {brand}
       </Link>
-      <div className="flex items-center gap-6">
-        {items.length > 0 && (
-          <nav aria-label={navLabel}>
-            <ul className="flex items-center gap-6">
-              {items.map((item) => (
-                <li key={item.href}>
-                  <NavLink {...(item.linkProps as Record<string, unknown> | undefined)} href={item.href} active={item.active} linkComponent={Link}>
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-        {actions}
-      </div>
+      {items.length > 0 && (
+        // The DOM (and tab) order stays brand, nav, actions at every width; only the visual
+        // row changes below `sm`. Scrolls sideways only as a last resort (e.g. long translated
+        // labels), so the page itself never overflows.
+        <nav aria-label={navLabel} className="order-last w-full overflow-x-auto sm:order-none sm:w-auto">
+          {/* p-0.5 keeps the links' focus ring inside the scroll container's clip. */}
+          <ul className="flex items-center gap-5 p-0.5 sm:gap-6">
+            {items.map((item) => (
+              <li key={item.href} className="shrink-0">
+                <NavLink {...(item.linkProps as Record<string, unknown> | undefined)} href={item.href} active={item.active} linkComponent={Link}>
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      {actions != null && typeof actions !== "boolean" ? <div className="flex shrink-0 items-center gap-3 sm:gap-6">{actions}</div> : null}
     </header>
   );
 }
