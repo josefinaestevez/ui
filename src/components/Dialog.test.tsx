@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { StrictMode, useState } from "react";
+import { Activity, StrictMode, useState } from "react";
 import { Dialog, type DialogProps } from "./Dialog.js";
 
 /*
@@ -335,12 +335,52 @@ describe("Dialog", () => {
   it("doesn't render a description or content for empty values, but does for 0", async () => {
     render(
       <Dialog open title="Count" description={0} onOpenChange={() => {}}>
-        {false}
+        {[false, null]}
       </Dialog>,
     );
     const dialog = screen.getByRole("dialog", { name: "Count" });
     expect(dialog).toHaveAccessibleDescription("0");
     expect(dialog.querySelectorAll("div")).toHaveLength(0);
+  });
+
+  it("closes without telling the parent while hidden by <Activity>, and reopens when shown", () => {
+    const onOpenChange = vi.fn();
+    function Page({ mode }: { mode: "visible" | "hidden" }) {
+      return (
+        <Activity mode={mode}>
+          <Dialog open title="Welcome back" onOpenChange={onOpenChange} />
+        </Activity>
+      );
+    }
+    const { rerender, container } = render(<Page mode="visible" />);
+    const dialog = container.querySelector("dialog")!;
+    expect(dialog).toHaveAttribute("open");
+    rerender(<Page mode="hidden" />);
+    expect(dialog).not.toHaveAttribute("open");
+    rerender(<Page mode="visible" />);
+    expect(dialog).toHaveAttribute("open");
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("ignores the late close event of its own close() when reopened before it arrives", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<Harness onChange={onChange} />);
+    const dialog = (await openDialog(user)) as HTMLDialogElement;
+    // Browsers fire `close` in a later task; hold it back to reopen first.
+    let fireClose = () => {};
+    dialog.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute("open");
+      fireClose = () => void this.dispatchEvent(new Event("close"));
+    };
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    expect(dialog).not.toHaveAttribute("open");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(dialog).toHaveAttribute("open");
+    onChange.mockClear();
+    act(() => fireClose());
+    expect(onChange).not.toHaveBeenCalled();
+    expect(dialog).toHaveAttribute("open");
   });
 
   it("forwards its ref, passes other props and merges className last", () => {

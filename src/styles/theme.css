@@ -91,14 +91,16 @@
       --animate-dialog-enter: card-fade 0.2s ease-out both;
     }
   }
+}
 
-  /*
-   * While a Dialog is open as a modal, the page behind it doesn't scroll (the backdrop already
-   * blocks clicks; this stops wheel and touch scrolling from reaching the page). The gutter
-   * keeps the space of a classic scrollbar, so the page doesn't shift sideways.
-   */
-  html:has(dialog[data-ui-dialog]:modal) {
-    overflow: hidden;
-    scrollbar-gutter: stable;
-  }
+/*
+ * While a Dialog is open as a modal, the page behind it doesn't scroll (the backdrop already
+ * blocks clicks; this stops wheel and touch scrolling from reaching the page). Outside any
+ * layer so an `overflow-*` utility on <html> doesn't undo it. The gutter keeps the space of a
+ * classic scrollbar, so a scrolling page doesn't shift sideways; a page without a scrollbar
+ * gains the gutter while the dialog is open (set `scrollbar-gutter: stable` on html to avoid both).
+ */
+html:has(dialog[data-ui-dialog]:modal) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }

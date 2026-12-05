@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Children,
   forwardRef,
   useEffect,
   useId,
@@ -38,8 +39,9 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
   children?: ReactNode;
 }
 
+/** False for content that renders nothing: null, undefined, booleans, "" and arrays of those. */
 function isRenderable(node: ReactNode): boolean {
-  return node !== undefined && node !== null && node !== false && node !== "";
+  return Children.toArray(node).some((child) => child !== "");
 }
 
 /** True if the event's point is outside the dialog's box, i.e. on its `::backdrop`. */
@@ -93,6 +95,14 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
   // The last focused element inside, to put focus back if that re-sync reopens the dialog.
   const lastFocusRef = useRef<HTMLElement | null>(null);
   const reopeningRef = useRef(false);
+  // close() calls of our own whose (asynchronous) `close` event hasn't arrived yet. Those aren't
+  // the user closing the dialog, even if `open` is true again by the time they arrive.
+  const pendingClosesRef = useRef(0);
+
+  function closeQuietly(dialog: HTMLDialogElement) {
+    pendingClosesRef.current += 1;
+    dialog.close();
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -108,19 +118,28 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
       dialog.showModal();
       if (reopening && last && dialog.contains(last)) last.focus();
     } else if (!open && dialog.open) {
-      dialog.close();
+      closeQuietly(dialog);
       restoreFocus(dialog);
+    } else if (!open) {
+      // Already closed by the browser, which restored focus itself.
+      returnFocusRef.current = null;
     }
   }, [open, syncTick]);
 
-  // Rendered only while open and then unmounted: the dialog leaves the DOM without close(),
-  // so the browser doesn't restore focus.
   useEffect(() => {
     const dialog = dialogRef.current;
     return () => {
-      // Still in the DOM: not a real unmount (Strict Mode runs effects twice in development).
-      // Closing here would fire `close` and make the parent close the dialog.
-      if (!dialog || dialog.isConnected) return;
+      if (!dialog?.open) return;
+      if (dialog.isConnected) {
+        // Effects cleaned up but the dialog stays in the page: hidden by <Activity> (Next.js
+        // keeps the previous route that way) or Strict Mode's re-run in development. A modal
+        // left open would keep the whole page inert, so close it without telling the parent;
+        // the sync effect reopens it when effects run again.
+        closeQuietly(dialog);
+        reopeningRef.current = true;
+        return;
+      }
+      // Unmounted while open: it left the DOM without close(), so the browser doesn't restore focus.
       restoreFocus(dialog);
     };
   }, []);
@@ -152,7 +171,12 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
 
   function handleClose(event: SyntheticEvent<HTMLDialogElement>) {
     onClose?.(event);
-    if (event.target !== event.currentTarget || !open) return;
+    if (event.target !== event.currentTarget) return;
+    if (pendingClosesRef.current > 0) {
+      pendingClosesRef.current -= 1;
+      return;
+    }
+    if (!open) return;
     // Closed by the browser while `open` is still true: a `<form method="dialog">`, or Escape
     // when the browser doesn't let the cancel be prevented. Tell the parent, then re-sync, which
     // reopens the dialog if the parent keeps it open.
