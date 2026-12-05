@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { LinkProps } from "../types.js";
 import { Footer } from "./Footer.js";
 
@@ -12,9 +13,24 @@ describe("Footer", () => {
     expect(screen.getByRole("link", { name: "Feedback" })).toHaveAttribute("data-router-link");
   });
 
-  it("gives every link the shared focus ring", () => {
-    render(<Footer links={[{ href: "/feedback", label: "Feedback" }]} />);
-    for (const link of screen.getAllByRole("link")) {
+  it("tabs through the slot, then the footer links, each with the focus ring", async () => {
+    const user = userEvent.setup();
+    render(
+      <Footer
+        links={[
+          { href: "/feedback", label: "Feedback" },
+          { href: "/privacy", label: "Privacy" },
+        ]}
+      >
+        <button type="button">EN</button>
+      </Footer>,
+    );
+    await user.tab();
+    expect(screen.getByRole("button", { name: "EN" })).toHaveFocus();
+    for (const name of ["Feedback", "Privacy"]) {
+      await user.tab();
+      const link = screen.getByRole("link", { name });
+      expect(link).toHaveFocus();
       expect(link).toHaveClass("focus-ring");
     }
   });

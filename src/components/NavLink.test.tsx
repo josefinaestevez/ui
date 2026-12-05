@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { LinkProps } from "../types.js";
 import { NavLink } from "./NavLink.js";
 
@@ -63,5 +64,57 @@ describe("NavLink", () => {
   it("has a 44px touch target and never wraps its label", () => {
     render(<NavLink href="/chart">Birth chart</NavLink>);
     expect(screen.getByRole("link", { name: "Birth chart" })).toHaveClass("inline-flex", "min-h-11", "whitespace-nowrap");
+  });
+
+  it("does not mark an inactive link as current", () => {
+    render(<NavLink href="/journal">Journal</NavLink>);
+    expect(screen.getByRole("link", { name: "Journal" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("is reached with Tab and followed with Enter", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      <>
+        <NavLink href="/transits">Transits</NavLink>
+        <NavLink href="/journal" active onClick={onClick}>
+          Journal
+        </NavLink>
+      </>,
+    );
+    await user.tab();
+    expect(screen.getByRole("link", { name: "Transits" })).toHaveFocus();
+    await user.tab();
+    const journal = screen.getByRole("link", { name: "Journal" });
+    expect(journal).toHaveFocus();
+    expect(journal).toHaveClass("focus-ring");
+    await user.keyboard("{Enter}");
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("passes anchor attributes and handlers through the link component", async () => {
+    const onClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      <NavLink href="https://example.com" linkComponent={PrefetchLink} target="_blank" rel="noreferrer" onClick={onClick}>
+        External
+      </NavLink>,
+    );
+    const link = screen.getByRole("link", { name: "External" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noreferrer");
+    await userEvent.click(link);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("restyles the active link with aria-[current=page] utilities in className", () => {
+    render(
+      <NavLink href="/journal" active className="aria-[current=page]:underline">
+        Journal
+      </NavLink>,
+    );
+    expect(screen.getByRole("link", { name: "Journal", current: "page" })).toHaveClass(
+      "aria-[current=page]:underline",
+      "text-arcana-accent",
+    );
   });
 });
