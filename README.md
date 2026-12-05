@@ -4,7 +4,7 @@ The shared design system behind [Veyra](https://veyra-one.vercel.app) and [Phase
 
 ![Header, cards, a disclosure, buttons and the footer from the Storybook stories, on the ink background](docs/images/components.png)
 
-The components as rendered in Storybook (`npm run storybook`; there is no hosted Storybook because the repo is private).
+The components as rendered in Storybook (`npm run storybook`; there is no hosted Storybook because the repo is private). The image only shows on GitHub, not on npm.
 
 What's inside:
 
@@ -49,7 +49,7 @@ Veyra and Phase both consume the package already: their `globals.css` imports `t
 - **Class overrides (0.2.0).** A `className` now replaces the conflicting base classes, so workarounds such as Phase's `size={null}` on the search `Button` can become a plain `className`. Check the app visually: overrides that used to do nothing now apply.
 - **Accessible names (0.2.0).** `LanguageSwitcher` buttons are named "EN English"; tests that query them by the language name alone must update.
 - **Global transition.** Phase's `globals.css` still sets `transition` on `*`; `AUDIT.md` explains why the package dropped it. Remove it.
-- **Footer "More by Josefina" (next release).** `MORE_BY_JOSEFINA`, `moreBy` and `moreByLabel` are removed. Neither app uses them.
+- **Footer "More by Josefina" (0.3.0).** `MORE_BY_JOSEFINA`, `moreBy` and `moreByLabel` are removed. Neither app uses them.
 
 An app that still defines its own palette (with the accent called `arcana-gold`; in this package it is `arcana-accent` because the colour is purple) must rename those utilities before removing its `@theme` block. Tailwind silently skips utilities it doesn't know, so `bg-arcana-gold` and friends would render unstyled with no build error:
 
