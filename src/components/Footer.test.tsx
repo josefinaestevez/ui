@@ -47,4 +47,9 @@ describe("Footer", () => {
       expect(link).toHaveClass("min-h-11");
     }
   });
+
+  it("keeps a footer with only children at least one touch target tall", () => {
+    render(<Footer>© 2026</Footer>);
+    expect(screen.getByText("© 2026")).toHaveClass("min-h-11");
+  });
 });

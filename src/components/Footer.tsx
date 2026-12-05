@@ -44,7 +44,7 @@ export function Footer({
         className,
       )}
     >
-      <div className="flex items-center gap-6">{children}</div>
+      <div className="flex min-h-11 items-center gap-6">{children}</div>
       <div className="flex flex-wrap items-center gap-x-6">
         {moreBy.length > 0 && (
           <nav aria-labelledby={moreById} className="flex items-center gap-3">

@@ -107,13 +107,13 @@ describe("Header", () => {
 
     it("renders no actions wrapper when there are no actions", () => {
       render(<Header brand="Phase" items={threeItems} actions={false} />);
-      const header = screen.getByRole("banner");
-      expect(header.children).toHaveLength(2);
+      // Only the brand link and the nav: no empty wrapper adding a flex gap.
+      expect(screen.getByRole("banner").children).toHaveLength(2);
     });
 
     it("still renders a 0 action, like React would", () => {
       render(<Header brand="Phase" actions={0} />);
-      expect(screen.getByRole("banner").lastElementChild).toHaveTextContent("0");
+      expect(screen.getByRole("banner")).toHaveTextContent(/^Phase0$/);
     });
   });
 });

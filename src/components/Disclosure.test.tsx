@@ -132,19 +132,19 @@ describe("Disclosure", () => {
       </Disclosure>,
     );
     const element = details(container);
-    const summary = container.querySelector("summary")!;
+    const summary = screen.getByText("How to read this").closest("summary")!;
     expect(element).not.toHaveClass("px-5");
     expect(element).not.toHaveClass("py-4");
     expect(summary).toHaveClass("min-h-11", "px-5", "py-4");
     expect(screen.getByText("Body")).toHaveClass("px-5", "pb-4");
-    // Clicking the summary itself (its padding), not the text span, opens it.
+    // jsdom has no layout: the clickable area itself was checked with Playwright in Storybook.
     await userEvent.click(summary);
     expect(element.open).toBe(true);
   });
 
   it("gives the inline summary a 44px touch target without card padding", () => {
-    const { container } = render(<Disclosure summary="Terms">Body</Disclosure>);
-    const summary = container.querySelector("summary")!;
+    render(<Disclosure summary="Terms">Body</Disclosure>);
+    const summary = screen.getByText("Terms").closest("summary");
     expect(summary).toHaveClass("min-h-11");
     expect(summary).not.toHaveClass("px-5");
   });
