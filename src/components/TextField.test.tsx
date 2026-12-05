@@ -65,6 +65,15 @@ describe("TextField", () => {
     expect(input).toHaveAccessibleDescription("Hint");
   });
 
+  it("hides the label visually but keeps it as the input's name with hideLabel", () => {
+    render(<TextField label="Email" hideLabel placeholder="Email" hint="Hint" />);
+    const input = screen.getByRole("textbox", { name: "Email" });
+    const label = screen.getByText("Email", { selector: "label" });
+    expect(label).toHaveClass("sr-only");
+    expect(label).toHaveAttribute("for", input.id);
+    expect(input).toHaveAccessibleDescription("Hint");
+  });
+
   it("uses the caller's id", () => {
     render(<TextField id="birth-place" label="Birth place" hint="City" />);
     const input = screen.getByRole("textbox", { name: "Birth place" });

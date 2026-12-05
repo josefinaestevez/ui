@@ -23,6 +23,12 @@ export function inputVariants(props?: Parameters<typeof inputStyles>[0]) {
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "className"> {
   /** Visible label, linked to the input. Put "(optional)" text here if the app marks optional fields. */
   label: ReactNode;
+  /**
+   * Hide the label visually (`sr-only`); it stays in the DOM and still names the input. Prefer a
+   * visible label: use this only when the design already gives the context (e.g. a compact
+   * sign-in form under a "Sign in" heading). A placeholder alone is not a label.
+   */
+  hideLabel?: boolean;
   /** Help text under the input, linked with `aria-describedby`. */
   hint?: ReactNode;
   /**
@@ -45,7 +51,7 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
  * such as `onChange` from a Client Component).
  */
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, hint, error, className, inputClassName, id, required, ...props },
+  { label, hideLabel = false, hint, error, className, inputClassName, id, required, ...props },
   ref,
 ) {
   const generatedId = useId();
@@ -60,7 +66,10 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     [hasError && errorId, hasHint && hintId, props["aria-describedby"]].filter(Boolean).join(" ") || undefined;
   return (
     <div className={className}>
-      <label htmlFor={inputId} className="mb-1.5 block font-sans text-sm text-arcana-mist">
+      <label
+        htmlFor={inputId}
+        className={hideLabel ? "sr-only" : "mb-1.5 block font-sans text-sm text-arcana-mist"}
+      >
         {label}
         {required && (
           // Decorative: the native `required` already tells assistive tech.

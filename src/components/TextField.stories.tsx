@@ -63,6 +63,30 @@ export const SignInForm: Story = {
   ),
 };
 
+/**
+ * `hideLabel` for a compact form whose context is already clear (here, under a "Sign in" heading).
+ * The labels are visually hidden but still name the inputs; prefer visible labels.
+ */
+export const HiddenLabels: Story = {
+  render: () => (
+    <form className="space-y-3" aria-labelledby="sign-in" onSubmit={(event) => event.preventDefault()}>
+      <h2 id="sign-in" className="font-serif text-2xl text-arcana-parchment">
+        Sign in
+      </h2>
+      <TextField label="Email" hideLabel placeholder="Email" type="email" name="email" autoComplete="email" required />
+      <TextField
+        label="Password"
+        hideLabel
+        placeholder="Password"
+        type="password"
+        name="password"
+        autoComplete="current-password"
+        required
+      />
+    </form>
+  ),
+};
+
 /** `inputVariants` styles an input `TextField` doesn't render, here one with a trailing icon. */
 export const InputVariants: Story = {
   render: () => (
