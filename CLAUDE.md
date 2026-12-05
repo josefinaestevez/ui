@@ -41,7 +41,7 @@ src/types.ts      Shared types (e.g. link component props)
 - Styling: Tailwind utilities with `arcana-*` tokens only; no hard-coded colours. Change the shared look here, not in the apps.
 - No routing, auth or data logic in components. Links go through an injectable `linkComponent`.
 - Relative imports use `.js` extensions (ESM); double quotes and semicolons.
-- Accessibility is a requirement. Tests query by role and use `user-event`; keep that style.
+- Accessibility is a requirement. Tests query by role with Testing Library and use `user-event` for interactions.
 - Every PR that changes the package needs a changeset (`npm run changeset`).
 
 ## Workflow
