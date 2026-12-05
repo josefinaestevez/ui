@@ -42,13 +42,14 @@ src/test/         setup.ts (Testing Library setup), theme tests; browser/ has re
 src/index.ts      Public exports
 src/types.ts      Shared types (e.g. link component props)
 src/utils/cn.ts   Class merging; its tailwind-merge config must list the custom `@theme` tokens
+src/utils/isPresent.ts  Whether an optional ReactNode slot (title, hint, error) has content
 scripts/          check-package.sh (npm run check:package), visual-docker.sh (npm run test:visual:docker)
 fixtures/next-app Next.js + Tailwind 4 app built against the packed package (not published)
 ```
 
 ## Conventions
 
-- Components: PascalCase files. Styled primitives (`Button`, `Card`, `Disclosure`) use `forwardRef` and export variant helpers (`buttonVariants`, `cardVariants`) so apps can style links the same way. The helpers wrap a private `cva` and pass its result through `cn()`, so a `className` given to them merges; don't export a raw `cva`. `Button` is a Client Component, so `buttonVariants` lives in `buttonVariants.ts` without `"use client"` and stays callable from Server Components.
+- Components: PascalCase files. Styled primitives (`Button`, `Card`, `Disclosure`, `TextField`) use `forwardRef` and export variant helpers (`buttonVariants`, `cardVariants`, `inputVariants`) so apps can style links and other elements the same way. The helpers wrap a private `cva` and pass its result through `cn()`, so a `className` given to them merges; don't export a raw `cva`. `Button` is a Client Component, so `buttonVariants` lives in `buttonVariants.ts` without `"use client"` and stays callable from Server Components.
 - Styling: Tailwind utilities with `arcana-*` tokens only; no hard-coded colours. Merge a caller's `className` with `cn()` (last), never `clsx`, so overrides win; the one exception is `NavLink`'s active colour, merged after it so the active state stays visible. When adding a theme token to `theme.css`, add it under its matching key in the config in `src/utils/cn.ts` (an unlisted `--text-*` or `--shadow-*` token is mistaken for a colour). Change the shared look here, not in the apps.
 - No routing, auth or data logic in components. Links go through an injectable `linkComponent`.
 - Relative imports use `.js` extensions (ESM); double quotes and semicolons.

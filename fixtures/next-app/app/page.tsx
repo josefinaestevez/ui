@@ -7,8 +7,10 @@ import {
   Header,
   NavLink,
   Spinner,
+  TextField,
   buttonVariants,
   cardVariants,
+  inputVariants,
 } from "@josefinaestevez/ui";
 import { SignInDialog } from "./dialog";
 import { Languages } from "./languages";
@@ -39,6 +41,12 @@ export default function Page() {
           <Button type="submit" variant="ghost" aria-disabled>
             Unavailable submit
           </Button>
+        </form>
+        <form className="space-y-4">
+          <TextField label="Email" type="email" name="email" autoComplete="email" required hint="Hint" error="Error" />
+          <select aria-label="Profile" className={inputVariants()}>
+            <option>Me</option>
+          </select>
         </form>
         <NavLink href="/journal" linkComponent={Link} prefetch={false}>
           Journal
