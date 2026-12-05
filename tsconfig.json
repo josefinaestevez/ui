@@ -13,5 +13,8 @@
     "noEmit": true,
     "types": ["node", "vitest/globals", "@testing-library/jest-dom"]
   },
-  "include": ["src", ".storybook", "*.ts"]
+  "include": ["src", ".storybook", "*.ts"],
+  // Type-checked by tsconfig.browser.json: importing `vitest/browser` adds its own
+  // jest-dom matcher types, which clash with Testing Library's in the unit tests.
+  "exclude": ["src/**/*.browser.test.tsx"]
 }

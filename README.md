@@ -192,7 +192,8 @@ import { cn } from "@josefinaestevez/ui";
 ```sh
 npm install
 npm run storybook        # http://localhost:6006
-npm test                 # Vitest + Testing Library
+npm test                 # unit tests: Vitest + Testing Library in jsdom
+npm run test:stories     # every story in Chromium with axe, plus real-keyboard tests
 npm run lint
 npm run typecheck
 npm run build            # dist/ with .d.ts, "use client" preserved
@@ -201,6 +202,8 @@ npm run check:package    # pack, publint, attw, then build fixtures/next-app aga
 ```
 
 Storybook has a story per component plus an **Introduction/Tokens** page with the palette, typography and motion.
+
+`npm run test:stories` runs every story as a test in headless Chromium (Storybook's Vitest addon, Vitest browser mode with Playwright) with the real theme and fonts. A story fails if it throws, if its `play` function fails, or if axe (the a11y addon) reports any violation, colour contrast included. The Storybook **Accessibility** panel shows the same results. The `*.browser.test.tsx` files run in the same browser and press real keys (the keyboard flows of `Header`, `Disclosure` and `LanguageSwitcher`). The first run needs the browser: `npx playwright install chromium`. If a story has to break a rule, disable only that rule for that story (`parameters: { a11y: { config: { rules: [{ id: "…", enabled: false }] } } }`) with a comment linking the follow-up issue.
 
 ## Releasing
 

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // `vite/client` types the CSS import in .storybook/preview.ts, loaded through composeStories.
+    "types": ["node", "vite/client", "vitest/globals", "@testing-library/jest-dom"]
+  },
+  "include": ["src/**/*.browser.test.tsx"],
+  "exclude": []
+}

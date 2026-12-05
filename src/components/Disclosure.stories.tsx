@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import { Card } from "./Card.js";
 import { Disclosure } from "./Disclosure.js";
 
@@ -25,7 +26,28 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Inline: Story = {};
+export const Inline: Story = {
+  /**
+   * The summary is the first tab stop and toggles the content. Enter and Space are checked
+   * with real key presses in `src/test/keyboard.browser.test.tsx`: the synthetic events
+   * `userEvent` dispatches here don't trigger `<summary>`'s native activation.
+   */
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const details = canvasElement.querySelector("details");
+    const summary = canvas.getByText("How to read this").closest("summary");
+    const content = canvas.getByText(/Each transit is an angle/);
+    await userEvent.tab();
+    await expect(summary).toHaveFocus();
+    await expect(content).not.toBeVisible();
+
+    await userEvent.click(summary!);
+    await expect(details).toHaveAttribute("open");
+    await expect(content).toBeVisible();
+
+    await userEvent.click(summary!);
+    await expect(content).not.toBeVisible();
+  },
+};
 
 export const CardVariant: Story = { name: "Card", args: { variant: "card" } };
 
