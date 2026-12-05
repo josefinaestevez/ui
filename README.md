@@ -313,6 +313,8 @@ The workflow uses `changesets/action` v2, which needs Changesets CLI v3: it read
 
 The Version Packages PR is opened with the workflow's own token, so GitHub doesn't run CI on it; the Release workflow runs lint, typecheck, unit tests, story tests and `npm run check:package` before publishing instead, so a broken package is never published.
 
+Release runs queue one after another. If main has moved on by the time a run reaches its release step (for example, a Version Packages PR was merged while it was running), that run skips releasing and leaves it to the run for the newer commit, so it never reopens a Version Packages PR for changesets that are already released.
+
 `npm run check:package` packs the package with `npm pack`, lints the tarball with [publint](https://publint.dev) and [Are the Types Wrong?](https://arethetypeswrong.github.io) (`--profile esm-only`, since the package is ESM-only and CommonJS `require` is not supported), then installs it into a temporary copy of `fixtures/next-app`, a minimal Next.js + Tailwind 4 app that imports the components, `theme.css` and `fonts.css`, and type-checks and builds it. It fails on a missing entry point, CSS file or type declaration, a lost `"use client"` directive, or if the `arcana-*` utilities are missing from the compiled CSS.
 
 ## Consistency
