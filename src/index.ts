@@ -7,6 +7,7 @@ export { Footer, type FooterLink, type FooterProps } from "./components/Footer.j
 export { Header, type HeaderNavItem, type HeaderProps } from "./components/Header.js";
 export { LanguageSwitcher, type Language, type LanguageSwitcherProps } from "./components/LanguageSwitcher.js";
 export { NavLink, type NavLinkProps } from "./components/NavLink.js";
+export { NotFound, type NotFoundProps } from "./components/NotFound.js";
 export { Spinner, type SpinnerProps } from "./components/Spinner.js";
 export { TextField, inputVariants, type TextFieldProps } from "./components/TextField.js";
 export type { LinkComponent, LinkProps } from "./types.js";
