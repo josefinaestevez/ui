@@ -1,5 +1,11 @@
 # @josefinaestevez/ui
 
+## 0.4.0
+
+### Minor Changes
+
+- 8c834df: New `NotFound` component (#39): presentational content for an app's 404 page. Props `title`, `message`, `code` (default `404`, decorative), `homeHref` (default `/`), `homeLabel`, `linkComponent` and `children` for extra links. Renders a single `h1` and the home link styled with `buttonVariants`; no `main`, so the app layout keeps the one landmark. Renders in Server Components.
+
 ## 0.3.0
 
 ### Minor Changes
