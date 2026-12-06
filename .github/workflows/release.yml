@@ -139,6 +139,3 @@ jobs:
           pr-title: "Version Packages"
           commit-message: "Version Packages"
           create-github-releases: true
-        env:
-          # npm only generates provenance for packages built from public repos; this repo is private.
-          NPM_CONFIG_PROVENANCE: "false"

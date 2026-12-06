@@ -4,7 +4,7 @@ The shared design system behind [Veyra](https://veyra-one.vercel.app) and [Phase
 
 ![Header, cards, a disclosure, buttons and the footer from the Storybook stories, on the ink background](docs/images/components.png)
 
-The components as rendered in Storybook (`npm run storybook`; there is no hosted Storybook because the repo is private). The image only shows on GitHub, not on npm.
+The components as rendered in Storybook (`npm run storybook`; there is no hosted Storybook yet). The image only shows on GitHub, not on npm.
 
 What's inside:
 
@@ -307,7 +307,7 @@ Releases are automated with [Changesets](https://changesets.dev) and `.github/wo
 2. When changesets reach `main`, the Release workflow opens (or updates) a **Version Packages** PR that bumps the version in `package.json` and `package-lock.json` and writes `CHANGELOG.md`.
 3. Merging that PR runs the workflow again: it publishes the new version to npm, tags it and creates a GitHub release.
 
-Publishing uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) from GitHub Actions, so no npm token is stored in the repo. The repo is private, so the published package has no provenance attestation (npm only generates those for public repos); the package itself is public on npm. The trusted publisher is configured on npmjs.com under the package's settings (repository `josefinaestevez/ui`, workflow `release.yml`, no environment, only the `npm publish` permission). Opening the Version Packages PR needs **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests** turned on.
+Publishing uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) from GitHub Actions, so no npm token is stored in the repo. Releases carry a provenance attestation, which links the package to this repo and the workflow run that built it (npm generates it for public repos with a matching `repository` in `package.json`). The trusted publisher is configured on npmjs.com under the package's settings (repository `josefinaestevez/ui`, workflow `release.yml`, no environment, only the `npm publish` permission). Opening the Version Packages PR needs **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests** turned on.
 
 The workflow uses `changesets/action` v2, which needs Changesets CLI v3: it reads the published packages from the `CHANGESETS_OUTPUT` file to push the `vX.Y.Z` tag and create the release, so a custom `publish-script` must pass that variable through to `changeset publish` (`npm run release` does).
 
