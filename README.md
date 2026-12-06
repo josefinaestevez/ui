@@ -60,14 +60,14 @@ grep -rn arcana-gold . --include='*.ts*' --include='*.css' --exclude-dir=node_mo
 
 ## Colours
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `arcana-ink` | `#0d0d0f` | Page background, text on accent |
-| `arcana-parchment` | `#f5ecd7` | Body text, headings |
-| `arcana-accent` | `#a78bfa` | Accent, primary actions, focus rings |
-| `arcana-mist` | `#a89f94` | Secondary text, hover state of muted text |
-| `arcana-muted` | `#8f877e` | Muted text: captions, labels, navigation |
-| `arcana-danger` | `#f87171` | Destructive actions, error text |
+| Token              | Value     | Use                                       |
+| ------------------ | --------- | ----------------------------------------- |
+| `arcana-ink`       | `#0d0d0f` | Page background, text on accent           |
+| `arcana-parchment` | `#f5ecd7` | Body text, headings                       |
+| `arcana-accent`    | `#a78bfa` | Accent, primary actions, focus rings      |
+| `arcana-mist`      | `#a89f94` | Secondary text, hover state of muted text |
+| `arcana-muted`     | `#8f877e` | Muted text: captions, labels, navigation  |
+| `arcana-danger`    | `#f87171` | Destructive actions, error text           |
 
 Every text colour meets WCAG AA (4.5:1) on ink and on the card surfaces; `AUDIT.md` lists the ratios. For de-emphasised text use `text-arcana-muted`; **don't fade `mist` with opacity** (`text-arcana-mist/50` is 2.68:1 on ink and fails AA). Opacity modifiers are fine for borders, backgrounds and decorative glyphs hidden from assistive tech.
 
@@ -85,7 +85,11 @@ The theme reads `--font-cormorant` and `--font-inter`, falling back to the famil
 ```tsx
 import { Cormorant_Garamond, Inter } from "next/font/google";
 
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700"], variable: "--font-cormorant" });
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-cormorant",
+});
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 // <html className={`${cormorant.variable} ${inter.variable}`}>
@@ -120,9 +124,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         linkComponent={Link}
         items={[
           { href: "/the-tarot", label: "The Tarot" },
-          { href: "/journal", label: "Journal", active: true, linkProps: { prefetch: false } },
+          {
+            href: "/journal",
+            label: "Journal",
+            active: true,
+            linkProps: { prefetch: false },
+          },
         ]}
-        actions={<Button variant="ghost" size="sm">Sign in</Button>}
+        actions={
+          <Button variant="ghost" size="sm">
+            Sign in
+          </Button>
+        }
       />
       {children}
       <Footer
@@ -159,7 +172,13 @@ const languages = [
 
 export function Languages() {
   const { language, setLanguage } = useLanguage();
-  return <LanguageSwitcher languages={languages} value={language} onChange={setLanguage} />;
+  return (
+    <LanguageSwitcher
+      languages={languages}
+      value={language}
+      onChange={setLanguage}
+    />
+  );
 }
 ```
 
@@ -206,8 +225,15 @@ export function SignIn() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>Sign in</Button>
-      <Dialog open={open} onOpenChange={setOpen} title="Welcome back" description="Sign in to access your journal">
+      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+        Sign in
+      </Button>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Welcome back"
+        description="Sign in to access your journal"
+      >
         <form>…</form>
       </Dialog>
     </>
@@ -232,9 +258,20 @@ Every other prop (`type`, `name`, `autoComplete`, `value`/`defaultValue`, `onCha
 
 ```tsx
 <form className="space-y-4">
-  <TextField label="Email" type="email" name="email" autoComplete="email" required error={errors.email} />
   <TextField
-    label={<>Birth time <span className="text-arcana-muted">(optional)</span></>}
+    label="Email"
+    type="email"
+    name="email"
+    autoComplete="email"
+    required
+    error={errors.email}
+  />
+  <TextField
+    label={
+      <>
+        Birth time <span className="text-arcana-muted">(optional)</span>
+      </>
+    }
     type="time"
     name="birthTime"
     hint="Leave it empty if you don't know it."

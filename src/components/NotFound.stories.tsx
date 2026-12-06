@@ -30,4 +30,6 @@ export const WithExtraLinks: Story = {
   },
 };
 
-export const CustomCode: Story = { args: { code: "500", title: "Something went wrong" } };
+export const CustomCode: Story = {
+  args: { code: "500", title: "Something went wrong" },
+};

@@ -23,7 +23,7 @@ describe("Footer", () => {
         ]}
       >
         <button type="button">EN</button>
-      </Footer>,
+      </Footer>
     );
     await user.tab();
     expect(screen.getByRole("button", { name: "EN" })).toHaveFocus();

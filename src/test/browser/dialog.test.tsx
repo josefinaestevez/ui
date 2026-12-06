@@ -15,7 +15,9 @@ async function openSignIn() {
   await userEvent.tab();
   expect(trigger).toHaveFocus();
   await userEvent.keyboard("{Enter}");
-  const dialog = screen.getByRole("dialog", { name: "Save your reading" }) as HTMLDialogElement;
+  const dialog = screen.getByRole("dialog", {
+    name: "Save your reading",
+  }) as HTMLDialogElement;
   await expect.poll(() => dialog.matches(":modal")).toBe(true);
   return { trigger, dialog };
 }
@@ -64,7 +66,9 @@ describe("Dialog in a real browser", () => {
   test("with closeOnBackdropClick={false}, a backdrop click does nothing", async () => {
     render(<Confirm />);
     await userEvent.click(screen.getByRole("button", { name: "Leave" }));
-    const dialog = screen.getByRole("dialog", { name: "Save before leaving?" }) as HTMLDialogElement;
+    const dialog = screen.getByRole("dialog", {
+      name: "Save before leaving?",
+    }) as HTMLDialogElement;
     await userEvent.click(dialog, { position: { x: -8, y: -8 } });
     expect(dialog.open).toBe(true);
   });

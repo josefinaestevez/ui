@@ -80,7 +80,11 @@ describe("LanguageSwitcher", () => {
     const group = screen.getByRole("group", { name: "Language" });
     expect(screen.getByRole("button", { name: "EN English" })).toHaveAttribute("lang", "en");
     expect(screen.getByRole("button", { name: "ES Español" })).toHaveAttribute("lang", "es");
-    expect(within(group).getAllByRole("button").map((button) => button.textContent)).toEqual(["EN English", "ES Español"]);
+    expect(
+      within(group)
+        .getAllByRole("button")
+        .map((button) => button.textContent)
+    ).toEqual(["EN English", "ES Español"]);
     // The visual separator between the buttons is hidden from assistive tech.
     const separators = group.querySelectorAll(":scope > span");
     expect(separators).toHaveLength(1);
@@ -94,7 +98,11 @@ describe("LanguageSwitcher", () => {
 
   it("does not repeat the name when it matches the visible text", () => {
     render(
-      <LanguageSwitcher languages={[{ code: "en", label: "English", name: "English" }]} value="en" onChange={() => {}} />,
+      <LanguageSwitcher
+        languages={[{ code: "en", label: "English", name: "English" }]}
+        value="en"
+        onChange={() => {}}
+      />
     );
     expect(screen.getByRole("button", { name: "English" })).toBeInTheDocument();
   });
@@ -108,7 +116,7 @@ describe("LanguageSwitcher", () => {
         ]}
         value="en-US"
         onChange={() => {}}
-      />,
+      />
     );
     expect(screen.getByRole("button", { name: "English (US)" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "EN English (UK)" })).toBeInTheDocument();

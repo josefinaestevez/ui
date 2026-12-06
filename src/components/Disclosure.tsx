@@ -17,8 +17,7 @@ const disclosureVariants = cva("font-sans text-sm", {
 });
 
 export interface DisclosureProps
-  extends Omit<DetailsHTMLAttributes<HTMLDetailsElement>, "open">,
-    VariantProps<typeof disclosureVariants> {
+  extends Omit<DetailsHTMLAttributes<HTMLDetailsElement>, "open">, VariantProps<typeof disclosureVariants> {
   /**
    * The always-visible toggle text. Keep it to text or inline content: it sits inside the
    * native `<summary>`, which browsers expose as a button, so headings or links in it lose
@@ -40,7 +39,7 @@ export interface DisclosureProps
  */
 export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(function Disclosure(
   { summary, defaultOpen = false, variant, className, children, ...props },
-  ref,
+  ref
 ) {
   return (
     <details
@@ -55,7 +54,7 @@ export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(functi
       <summary
         className={cn(
           "flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm font-medium text-arcana-parchment/80 transition-colors hover:text-arcana-parchment focus-ring [&::-webkit-details-marker]:hidden",
-          variant === "card" && "rounded-xl px-5 py-4 focus-visible:ring-offset-0",
+          variant === "card" && "rounded-xl px-5 py-4 focus-visible:ring-offset-0"
         )}
       >
         <span>{summary}</span>
@@ -74,7 +73,9 @@ export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(functi
           <path d="m4 6 4 4 4-4" />
         </svg>
       </summary>
-      <div className={cn("leading-relaxed text-arcana-mist", variant === "card" ? "px-5 pb-4" : "mt-3")}>{children}</div>
+      <div className={cn("leading-relaxed text-arcana-mist", variant === "card" ? "px-5 pb-4" : "mt-3")}>
+        {children}
+      </div>
     </details>
   );
 });

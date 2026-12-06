@@ -26,9 +26,7 @@ export function cardVariants(props?: Parameters<typeof cardStyles>[0]) {
 
 const headingTags = { 2: "h2", 3: "h3", 4: "h4", 5: "h5", 6: "h6" } as const;
 
-export interface CardProps
-  extends Omit<HTMLAttributes<HTMLElement>, "title">,
-    VariantProps<typeof cardVariants> {
+export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, "title">, VariantProps<typeof cardVariants> {
   /** Element to render. `section` and `article` with a `title` are labelled by it. */
   as?: "div" | "section" | "article" | "li";
   /** Small uppercase label above the title, e.g. a category or date. */
@@ -41,7 +39,7 @@ export interface CardProps
 /** The bordered surface both apps use for content blocks. Renders in Server Components. */
 export const Card = forwardRef<HTMLElement, CardProps>(function Card(
   { as = "div", variant, eyebrow, title, headingLevel = 3, className, children, ...props },
-  ref,
+  ref
 ) {
   const titleId = useId();
   const Tag = as as ElementType;

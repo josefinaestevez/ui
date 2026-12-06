@@ -13,8 +13,14 @@ const meta = {
     ),
   },
   argTypes: {
-    variant: { control: "inline-radio", options: ["default", "muted", "accent"] },
-    as: { control: "inline-radio", options: ["div", "section", "article", "li"] },
+    variant: {
+      control: "inline-radio",
+      options: ["default", "muted", "accent"],
+    },
+    as: {
+      control: "inline-radio",
+      options: ["div", "section", "article", "li"],
+    },
     headingLevel: { control: "inline-radio", options: [2, 3, 4, 5, 6] },
   },
   decorators: [(Story) => <div className="max-w-xl">{Story()}</div>],
@@ -32,7 +38,13 @@ export const WithTitle: Story = {
 export const Muted: Story = { args: { variant: "muted" } };
 
 export const Accent: Story = {
-  args: { as: "section", variant: "accent", eyebrow: "Your week", title: "A time to consolidate", headingLevel: 2 },
+  args: {
+    as: "section",
+    variant: "accent",
+    eyebrow: "Your week",
+    title: "A time to consolidate",
+    headingLevel: 2,
+  },
 };
 
 export const List: Story = {
@@ -50,8 +62,7 @@ export const LinkAsCard: Story = {
     <a
       href="#entry"
       className={cardVariants({
-        className:
-          "block transition-colors hover:border-arcana-accent/30 focus-ring",
+        className: "block transition-colors hover:border-arcana-accent/30 focus-ring",
       })}
     >
       <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent">December 2, 2026</p>

@@ -21,7 +21,11 @@ function rgb(hex: string): number[] {
 function mix(color: string, background: string, alpha: number): string {
   const bg = rgb(background);
   return `#${rgb(color)
-    .map((c, i) => Math.round(c * alpha + bg[i]! * (1 - alpha)).toString(16).padStart(2, "0"))
+    .map((c, i) =>
+      Math.round(c * alpha + bg[i]! * (1 - alpha))
+        .toString(16)
+        .padStart(2, "0")
+    )
     .join("")}`;
 }
 
@@ -49,12 +53,15 @@ const surfaces = {
 };
 
 describe("theme contrast", () => {
-  it.each(["parchment", "accent", "mist", "muted", "danger"])("arcana-%s meets WCAG AA (4.5:1) on every surface", (name) => {
-    const color = token(name);
-    for (const [surface, background] of Object.entries(surfaces)) {
-      expect(contrast(color, background), `${name} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+  it.each(["parchment", "accent", "mist", "muted", "danger"])(
+    "arcana-%s meets WCAG AA (4.5:1) on every surface",
+    (name) => {
+      const color = token(name);
+      for (const [surface, background] of Object.entries(surfaces)) {
+        expect(contrast(color, background), `${name} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+      }
     }
-  });
+  );
 
   it("keeps ink readable on the accent (primary Button text)", () => {
     expect(contrast(token("ink"), accent)).toBeGreaterThanOrEqual(4.5);

@@ -24,9 +24,11 @@ describe("Card", () => {
     render(
       <Card as="article" eyebrow="Strong" title="Saturn square natal Sun">
         Body
-      </Card>,
+      </Card>
     );
-    const article = screen.getByRole("article", { name: "Saturn square natal Sun" });
+    const article = screen.getByRole("article", {
+      name: "Saturn square natal Sun",
+    });
     expect(screen.getByRole("heading", { level: 3, name: "Saturn square natal Sun" })).toBeInTheDocument();
     expect(article).toHaveTextContent("Strong");
   });
@@ -35,7 +37,7 @@ describe("Card", () => {
     render(
       <Card as="section" title="Your summary" headingLevel={2}>
         Body
-      </Card>,
+      </Card>
     );
     expect(screen.getByRole("region", { name: "Your summary" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Your summary" })).toBeInTheDocument();
@@ -48,7 +50,7 @@ describe("Card", () => {
         <Card as="section" title="Inner" aria-labelledby="external">
           Body
         </Card>
-      </>,
+      </>
     );
     expect(screen.getByRole("region", { name: "External" })).toBeInTheDocument();
   });
@@ -58,7 +60,7 @@ describe("Card", () => {
       <ul>
         <Card as="li">One</Card>
         <Card as="li">Two</Card>
-      </ul>,
+      </ul>
     );
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
@@ -68,7 +70,7 @@ describe("Card", () => {
     render(
       <Card ref={ref} className="mb-6">
         Body
-      </Card>,
+      </Card>
     );
     expect(ref.current).toBeInstanceOf(HTMLDivElement);
     expect(ref.current).toHaveClass("mb-6", "rounded-xl");
@@ -76,7 +78,7 @@ describe("Card", () => {
 
   it("exposes cardVariants for links styled as cards", () => {
     expect(cardVariants({ variant: "muted" }).split(" ")).toEqual(
-      expect.arrayContaining(["rounded-xl", "border-arcana-accent/10"]),
+      expect.arrayContaining(["rounded-xl", "border-arcana-accent/10"])
     );
   });
 
@@ -84,7 +86,7 @@ describe("Card", () => {
     const html = renderToStaticMarkup(
       <Card as="article" eyebrow="Major Arcana" title="The Star">
         Hope
-      </Card>,
+      </Card>
     );
     expect(html).toMatch(/^<article aria-labelledby="[^"]+" class="[^"]*rounded-xl/);
     expect(html).toContain("<h3");
@@ -94,7 +96,7 @@ describe("Card", () => {
     render(
       <Card as="section" title="Title" aria-label="Override">
         Body
-      </Card>,
+      </Card>
     );
     expect(screen.getByRole("region", { name: "Override" })).not.toHaveAttribute("aria-labelledby");
   });
@@ -103,7 +105,7 @@ describe("Card", () => {
     render(
       <Card as="section" title="Journal" className="p-0 sm:p-0 bg-arcana-accent/5">
         Body
-      </Card>,
+      </Card>
     );
     const card = screen.getByRole("region", { name: "Journal" });
     expect(card).toHaveClass("p-0", "sm:p-0", "bg-arcana-accent/5", "border-arcana-accent/15");

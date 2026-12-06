@@ -7,7 +7,7 @@ import { isPresent } from "../utils/isPresent.js";
 // non-text contrast (3:1); the apps' accent/20 was 1.34:1. `aria-invalid` switches it to danger,
 // so an input styled with `inputVariants` and marked invalid by the app gets the error look too.
 const inputStyles = cva(
-  "block min-h-11 w-full rounded-lg border border-arcana-accent/60 bg-arcana-ink px-4 py-3 font-sans text-base text-arcana-parchment scheme-dark transition-colors placeholder:text-arcana-muted hover:border-arcana-accent focus-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-arcana-accent/60 aria-invalid:border-arcana-danger aria-invalid:hover:border-arcana-danger",
+  "block min-h-11 w-full rounded-lg border border-arcana-accent/60 bg-arcana-ink px-4 py-3 font-sans text-base text-arcana-parchment scheme-dark transition-colors placeholder:text-arcana-muted hover:border-arcana-accent focus-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-arcana-accent/60 aria-invalid:border-arcana-danger aria-invalid:hover:border-arcana-danger"
 );
 
 /**
@@ -53,7 +53,7 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
  */
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
   { label, hideLabel = false, hint, error, className, inputClassName, id, required, ...props },
-  ref,
+  ref
 ) {
   const generatedId = useId();
   // `||`, not `??`: an empty id would break the label link and the hint and error ids.
@@ -68,10 +68,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     [hasError && errorId, hasHint && hintId, props["aria-describedby"]].filter(Boolean).join(" ") || undefined;
   return (
     <div className={className}>
-      <label
-        htmlFor={inputId}
-        className={hideLabel ? "sr-only" : "mb-1.5 block font-sans text-sm text-arcana-mist"}
-      >
+      <label htmlFor={inputId} className={hideLabel ? "sr-only" : "mb-1.5 block font-sans text-sm text-arcana-mist"}>
         {label}
         {required && (
           // Decorative: the native `required` already tells assistive tech.

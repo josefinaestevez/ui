@@ -4,9 +4,18 @@ import { Card } from "./Card.js";
 import { Disclosure } from "./Disclosure.js";
 
 const terms = [
-  { term: "Conjunction", definition: "Two planets at the same degree: their energies merge." },
-  { term: "Square", definition: "Planets 90° apart: tension that pushes for change." },
-  { term: "Trine", definition: "Planets 120° apart: an easy, supportive flow." },
+  {
+    term: "Conjunction",
+    definition: "Two planets at the same degree: their energies merge.",
+  },
+  {
+    term: "Square",
+    definition: "Planets 90° apart: tension that pushes for change.",
+  },
+  {
+    term: "Trine",
+    definition: "Planets 120° apart: an easy, supportive flow.",
+  },
 ];
 
 const meta = {
@@ -52,7 +61,9 @@ export const Inline: Story = {
 
 export const CardVariant: Story = { name: "Card", args: { variant: "card" } };
 
-export const OpenByDefault: Story = { args: { variant: "card", defaultOpen: true } };
+export const OpenByDefault: Story = {
+  args: { variant: "card", defaultOpen: true },
+};
 
 /** Inside a Card, like the glossary under each transit in Phase. */
 export const InCard: Story = {

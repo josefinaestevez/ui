@@ -19,7 +19,9 @@ declare module "vitest/browser" {
  */
 type StoryModule = Record<string, unknown> & { default: Meta };
 type ComposedStory = ReturnType<typeof composeStory>;
-const modules = import.meta.glob<StoryModule>("../../**/*.stories.tsx", { eager: true });
+const modules = import.meta.glob<StoryModule>("../../**/*.stories.tsx", {
+  eager: true,
+});
 
 const DEFAULT_VIEWPORT = { width: 800, height: 600 };
 // Where the `motion` screenshots freeze each animation: half-way through, at most 300 ms in (a
@@ -54,8 +56,11 @@ function storyViewport(story: { parameters: Record<string, unknown>; globals?: R
   const global = story.globals?.viewport as { value?: string; isRotated?: boolean } | undefined;
   const value = global?.value;
   if (!value) return DEFAULT_VIEWPORT;
-  const options = (story.parameters.viewport as { options?: Record<string, { styles: { width: string; height: string } }> })
-    ?.options;
+  const options = (
+    story.parameters.viewport as {
+      options?: Record<string, { styles: { width: string; height: string } }>;
+    }
+  )?.options;
   const styles = options?.[value]?.styles;
   if (!styles) throw new Error(`Unknown viewport "${value}"`);
   const width = Number.parseInt(styles.width, 10);
@@ -71,7 +76,7 @@ async function renderStory(Story: ComposedStory) {
   const { container } = render(
     <div data-testid="story" className={className}>
       <Story {...visual.args} />
-    </div>,
+    </div>
   );
   await document.fonts.ready;
   return page.elementLocator(container.querySelector("[data-testid=story]")!);
@@ -93,12 +98,18 @@ for (const [path, module] of Object.entries(modules)) {
   describe(module.default.title ?? path, () => {
     for (const [name, Story] of stories) {
       // The story's own globals over its meta's (composed stories don't expose merged globals).
-      const globals = { ...module.default.globals, ...(module[name] as { globals?: Record<string, unknown> }).globals };
+      const globals = {
+        ...module.default.globals,
+        ...(module[name] as { globals?: Record<string, unknown> }).globals,
+      };
       const id = Story.id;
 
       // Inside each test, so an unknown viewport fails that story rather than the whole file.
       const applyViewport = async () => {
-        const { width, height } = storyViewport({ parameters: Story.parameters, globals });
+        const { width, height } = storyViewport({
+          parameters: Story.parameters,
+          globals,
+        });
         await page.viewport(width, height);
       };
 

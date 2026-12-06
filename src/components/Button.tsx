@@ -5,9 +5,7 @@ import { forwardRef, type ButtonHTMLAttributes, type MouseEvent } from "react";
 import { buttonVariants } from "./buttonVariants.js";
 import { Spinner } from "./Spinner.js";
 
-export interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   isLoading?: boolean;
 }
 
@@ -23,7 +21,7 @@ function blockActivation(event: MouseEvent<HTMLButtonElement>) {
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant, size, shape, isLoading = false, disabled, className, children, type = "button", onClick, ...props },
-  ref,
+  ref
 ) {
   const ariaDisabled = props["aria-disabled"];
   const blocked = isLoading || ariaDisabled === true || ariaDisabled === "true";

@@ -27,7 +27,7 @@ const buttonStyles = cva(
       size: "md",
       shape: "rounded",
     },
-  },
+  }
 );
 
 /**

@@ -49,7 +49,7 @@ export function LanguageSwitcher<T extends string>({
               onClick={() => onChange(code)}
               className={cn(
                 "inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm font-sans text-xs tracking-widest transition-colors focus-ring",
-                code === value ? "text-arcana-accent" : "text-arcana-muted hover:text-arcana-mist",
+                code === value ? "text-arcana-accent" : "text-arcana-muted hover:text-arcana-mist"
               )}
             >
               {short}

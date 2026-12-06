@@ -1,12 +1,32 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const colors = [
-  { name: "arcana-accent", value: "#a78bfa", use: "Accent, primary actions, focus rings" },
-  { name: "arcana-ink", value: "#0d0d0f", use: "Page background, text on accent" },
+  {
+    name: "arcana-accent",
+    value: "#a78bfa",
+    use: "Accent, primary actions, focus rings",
+  },
+  {
+    name: "arcana-ink",
+    value: "#0d0d0f",
+    use: "Page background, text on accent",
+  },
   { name: "arcana-parchment", value: "#f5ecd7", use: "Body text, headings" },
-  { name: "arcana-mist", value: "#a89f94", use: "Secondary text, hover state of muted text" },
-  { name: "arcana-muted", value: "#8f877e", use: "Muted text: captions, labels, navigation. Use instead of fading mist with opacity" },
-  { name: "arcana-danger", value: "#f87171", use: "Destructive actions, error text" },
+  {
+    name: "arcana-mist",
+    value: "#a89f94",
+    use: "Secondary text, hover state of muted text",
+  },
+  {
+    name: "arcana-muted",
+    value: "#8f877e",
+    use: "Muted text: captions, labels, navigation. Use instead of fading mist with opacity",
+  },
+  {
+    name: "arcana-danger",
+    value: "#f87171",
+    use: "Destructive actions, error text",
+  },
 ];
 
 const meta = {
@@ -23,7 +43,10 @@ export const Colors: Story = {
     <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
       {colors.map((color) => (
         <div key={color.name} className="flex items-center gap-4 rounded-xl border border-arcana-accent/15 p-4">
-          <div className="size-14 shrink-0 rounded-lg border border-arcana-mist/20" style={{ background: color.value }} />
+          <div
+            className="size-14 shrink-0 rounded-lg border border-arcana-mist/20"
+            style={{ background: color.value }}
+          />
           <div className="font-sans text-sm">
             <p className="font-medium text-arcana-parchment">{color.name}</p>
             <p className="text-arcana-mist">{color.value}</p>
@@ -39,7 +62,9 @@ export const Typography: Story = {
   render: () => (
     <div className="max-w-3xl space-y-8">
       <section>
-        <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent">font-serif · Cormorant Garamond</p>
+        <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent">
+          font-serif · Cormorant Garamond
+        </p>
         <p className="font-serif text-5xl font-light text-arcana-parchment">What&apos;s moving in your sky</p>
         <p className="font-serif text-2xl text-arcana-parchment">Tarot for self-reflection</p>
       </section>

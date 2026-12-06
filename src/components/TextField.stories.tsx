@@ -7,7 +7,10 @@ const meta = {
   parameters: { layout: "padded" },
   args: { label: "Email", type: "email", name: "email", autoComplete: "email" },
   argTypes: {
-    type: { control: "inline-radio", options: ["text", "email", "password", "search", "date", "time"] },
+    type: {
+      control: "inline-radio",
+      options: ["text", "email", "password", "search", "date", "time"],
+    },
   },
   decorators: [(Story) => <div className="max-w-sm">{Story()}</div>],
 } satisfies Meta<typeof TextField>;
@@ -17,7 +20,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const WithPlaceholder: Story = { args: { placeholder: "you@example.com" } };
+export const WithPlaceholder: Story = {
+  args: { placeholder: "you@example.com" },
+};
 
 export const WithHint: Story = {
   args: {
@@ -30,14 +35,26 @@ export const WithHint: Story = {
 };
 
 export const WithError: Story = {
-  args: { defaultValue: "luna@", error: "Enter an email address like name@example.com.", hint: "We never share it." },
+  args: {
+    defaultValue: "luna@",
+    error: "Enter an email address like name@example.com.",
+    hint: "We never share it.",
+  },
 };
 
 export const Required: Story = {
-  args: { label: "Password", type: "password", name: "password", autoComplete: "current-password", required: true },
+  args: {
+    label: "Password",
+    type: "password",
+    name: "password",
+    autoComplete: "current-password",
+    required: true,
+  },
 };
 
-export const Disabled: Story = { args: { defaultValue: "luna@example.com", disabled: true } };
+export const Disabled: Story = {
+  args: { defaultValue: "luna@example.com", disabled: true },
+};
 
 /** Optional fields: put the marker in the label, as Phase does. */
 export const Optional: Story = {

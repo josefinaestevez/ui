@@ -45,7 +45,7 @@ describe("Header", () => {
           { href: "/journal", label: "Journal" },
         ]}
         actions={<button type="button">Sign in</button>}
-      />,
+      />
     );
     const expected = [
       screen.getByRole("link", { name: "Phase — home" }),
@@ -89,16 +89,27 @@ describe("Header", () => {
     render(
       <Header
         brand="Veyra"
-        items={[{ href: "/journal", label: "Journal", linkProps: { prefetch: false } }]}
+        items={[
+          {
+            href: "/journal",
+            label: "Journal",
+            linkProps: { prefetch: false },
+          },
+        ]}
         linkComponent={PrefetchLink}
-      />,
+      />
     );
     expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("data-prefetch", "false");
   });
 
   it("types linkProps from the link component", () => {
-    // @ts-expect-error a plain <a> has no prefetch prop
-    render(<Header brand="Veyra" items={[{ href: "/j", label: "J", linkProps: { prefetch: false } }]} />);
+    render(
+      <Header
+        brand="Veyra"
+        // @ts-expect-error a plain <a> has no prefetch prop
+        items={[{ href: "/j", label: "J", linkProps: { prefetch: false } }]}
+      />
+    );
     expect(screen.getByRole("link", { name: "J" })).toBeInTheDocument();
   });
 

@@ -6,7 +6,9 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  { ignores: ["dist", "storybook-static", "coverage", "node_modules", "fixtures", "!.storybook"] },
+  {
+    ignores: ["dist", "storybook-static", "coverage", "node_modules", "fixtures", "!.storybook"],
+  },
   js.configs.recommended,
   tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,
@@ -15,5 +17,5 @@ export default defineConfig(
     languageOptions: {
       globals: { ...globals.browser, ...globals.node },
     },
-  },
+  }
 );

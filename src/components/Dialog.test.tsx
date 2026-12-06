@@ -45,7 +45,10 @@ afterAll(() => {
   delete HTMLDialogElement.prototype.close;
 });
 
-type HarnessProps = Partial<DialogProps> & { initialOpen?: boolean; onChange?: (open: boolean) => void };
+type HarnessProps = Partial<DialogProps> & {
+  initialOpen?: boolean;
+  onChange?: (open: boolean) => void;
+};
 
 function Harness({ initialOpen = false, onChange, children, ...props }: HarnessProps) {
   const [open, setOpen] = useState(initialOpen);
@@ -129,7 +132,7 @@ describe("Dialog", () => {
     render(
       <Dialog open title="Saving" onOpenChange={onOpenChange}>
         <button type="button">Save</button>
-      </Dialog>,
+      </Dialog>
     );
     await user.keyboard("{Escape}");
     expect(onOpenChange).toHaveBeenCalledWith(false);
@@ -167,7 +170,7 @@ describe("Dialog", () => {
         >
           <button type="submit">Done</button>
         </form>
-      </Harness>,
+      </Harness>
     );
     const dialog = await openDialog(user);
     await user.click(screen.getByRole("button", { name: "Done" }));
@@ -178,7 +181,9 @@ describe("Dialog", () => {
   it("reopens if the browser closes it but the parent keeps it open", () => {
     const onOpenChange = vi.fn();
     render(<Dialog open title="Saving" onOpenChange={onOpenChange} />);
-    const dialog = screen.getByRole("dialog", { name: "Saving" }) as HTMLDialogElement;
+    const dialog = screen.getByRole("dialog", {
+      name: "Saving",
+    }) as HTMLDialogElement;
     act(() => dialog.close());
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(dialog).toHaveAttribute("open");
@@ -190,9 +195,11 @@ describe("Dialog", () => {
       <Dialog open title="Saving" onOpenChange={() => {}}>
         <input aria-label="Name" />
         <input aria-label="Notes" />
-      </Dialog>,
+      </Dialog>
     );
-    const dialog = screen.getByRole("dialog", { name: "Saving" }) as HTMLDialogElement;
+    const dialog = screen.getByRole("dialog", {
+      name: "Saving",
+    }) as HTMLDialogElement;
     await user.click(screen.getByRole("textbox", { name: "Notes" }));
     act(() => dialog.close());
     expect(dialog).toHaveAttribute("open");
@@ -206,7 +213,11 @@ describe("Dialog", () => {
     }
 
     async function clickAt(user: ReturnType<typeof userEvent.setup>, target: Element, x: number, y: number) {
-      await user.pointer({ keys: "[MouseLeft]", target, coords: { clientX: x, clientY: y } });
+      await user.pointer({
+        keys: "[MouseLeft]",
+        target,
+        coords: { clientX: x, clientY: y },
+      });
     }
 
     it("close the dialog when outside the panel", async () => {
@@ -234,8 +245,16 @@ describe("Dialog", () => {
       const dialog = await openDialog(user);
       placeDialog(dialog);
       await user.pointer([
-        { keys: "[MouseLeft>]", target: dialog, coords: { clientX: 150, clientY: 150 } },
-        { keys: "[/MouseLeft]", target: dialog, coords: { clientX: 20, clientY: 20 } },
+        {
+          keys: "[MouseLeft>]",
+          target: dialog,
+          coords: { clientX: 150, clientY: 150 },
+        },
+        {
+          keys: "[/MouseLeft]",
+          target: dialog,
+          coords: { clientX: 20, clientY: 20 },
+        },
       ]);
       expect(dialog).toHaveAttribute("open");
     });
@@ -281,7 +300,7 @@ describe("Dialog", () => {
     render(
       <StrictMode>
         <Harness onChange={onChange} />
-      </StrictMode>,
+      </StrictMode>
     );
     const dialog = await openDialog(user);
     expect(dialog).toHaveAttribute("open");
@@ -295,7 +314,7 @@ describe("Dialog", () => {
     render(
       <StrictMode>
         <Dialog open title="Hi" onOpenChange={onOpenChange} />
-      </StrictMode>,
+      </StrictMode>
     );
     expect(screen.getByRole("dialog", { name: "Hi" })).toHaveAttribute("open");
     expect(onOpenChange).not.toHaveBeenCalled();
@@ -306,7 +325,7 @@ describe("Dialog", () => {
     render(
       <Dialog open title="Upload" onOpenChange={onOpenChange}>
         <input type="file" aria-label="Avatar" />
-      </Dialog>,
+      </Dialog>
     );
     const input = screen.getByLabelText("Avatar");
     // A file input fires a bubbling `cancel` when its picker is dismissed; a nested dialog's
@@ -322,7 +341,9 @@ describe("Dialog", () => {
   it("reports a cancel it can't prevent once, from the close that follows", () => {
     const onOpenChange = vi.fn();
     render(<Dialog open title="Saving" onOpenChange={onOpenChange} />);
-    const dialog = screen.getByRole("dialog", { name: "Saving" }) as HTMLDialogElement;
+    const dialog = screen.getByRole("dialog", {
+      name: "Saving",
+    }) as HTMLDialogElement;
     act(() => {
       // What Chrome does after repeated Escapes: a cancel that can't be prevented, then close.
       dialog.dispatchEvent(new Event("cancel", { cancelable: false }));
@@ -336,7 +357,7 @@ describe("Dialog", () => {
     render(
       <Dialog open title="Count" description={0} onOpenChange={() => {}}>
         {[false, null]}
-      </Dialog>,
+      </Dialog>
     );
     const dialog = screen.getByRole("dialog", { name: "Count" });
     expect(dialog).toHaveAccessibleDescription("0");
@@ -388,10 +409,10 @@ describe("Dialog", () => {
       <>
         <p id="warn">This can't be undone</p>
         <Dialog open title="Delete?" description="Your journal entry" aria-describedby="warn" onOpenChange={() => {}} />
-      </>,
+      </>
     );
     expect(screen.getByRole("dialog", { name: "Delete?" })).toHaveAccessibleDescription(
-      "Your journal entry This can't be undone",
+      "Your journal entry This can't be undone"
     );
   });
 
@@ -400,7 +421,11 @@ describe("Dialog", () => {
     render(<Harness onClick={(event) => event.preventDefault()} />);
     const dialog = await openDialog(user);
     dialog.getBoundingClientRect = () => DOMRect.fromRect({ x: 100, y: 100, width: 200, height: 200 });
-    await user.pointer({ keys: "[MouseLeft]", target: dialog, coords: { clientX: 20, clientY: 20 } });
+    await user.pointer({
+      keys: "[MouseLeft]",
+      target: dialog,
+      coords: { clientX: 20, clientY: 20 },
+    });
     expect(dialog).toHaveAttribute("open");
   });
 

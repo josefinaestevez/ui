@@ -9,7 +9,9 @@ type NavLinkOwnProps<C extends LinkComponent> = {
 };
 
 export type NavLinkProps<C extends LinkComponent = "a"> = NavLinkOwnProps<C> &
-  Omit<ComponentPropsWithoutRef<C>, keyof NavLinkOwnProps<C>> & { href: string };
+  Omit<ComponentPropsWithoutRef<C>, keyof NavLinkOwnProps<C>> & {
+    href: string;
+  };
 
 export function NavLink<C extends LinkComponent = "a">({
   active = false,
@@ -28,7 +30,7 @@ export function NavLink<C extends LinkComponent = "a">({
         // After className, so a plain text colour in className doesn't hide which link is active
         // (variant colours like `hover:` still apply). To restyle the active link, use
         // `aria-[current=page]:` utilities in className.
-        active && "text-arcana-accent",
+        active && "text-arcana-accent"
       )}
       {...props}
     />

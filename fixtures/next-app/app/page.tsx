@@ -24,7 +24,11 @@ export default function Page() {
         linkComponent={Link}
         items={[
           { href: "/", label: "Home", active: true },
-          { href: "/journal", label: "Journal", linkProps: { prefetch: false } },
+          {
+            href: "/journal",
+            label: "Journal",
+            linkProps: { prefetch: false },
+          },
         ]}
         actions={<Languages />}
       />

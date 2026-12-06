@@ -56,7 +56,7 @@ describe("NotFound", () => {
     render(
       <NotFound title="Lost" homeLabel="Home">
         <a href="/help">Help</a>
-      </NotFound>,
+      </NotFound>
     );
     await user.tab();
     expect(screen.getByRole("link", { name: "Home" })).toHaveFocus();

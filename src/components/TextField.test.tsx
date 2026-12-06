@@ -18,7 +18,7 @@ describe("TextField", () => {
   it("describes the input by its hint", () => {
     render(<TextField label="Birth time" hint="Leave empty if you don't know it." />);
     expect(screen.getByRole("textbox", { name: "Birth time" })).toHaveAccessibleDescription(
-      "Leave empty if you don't know it.",
+      "Leave empty if you don't know it."
     );
   });
 
@@ -43,7 +43,7 @@ describe("TextField", () => {
       <>
         <p id="note">Shown on your profile.</p>
         <TextField label="Name" hint="Up to 80 characters." aria-describedby="note" aria-invalid />
-      </>,
+      </>
     );
     const input = screen.getByRole("textbox", { name: "Name" });
     expect(input).toHaveAccessibleDescription("Up to 80 characters. Shown on your profile.");
@@ -107,7 +107,7 @@ describe("TextField", () => {
       <>
         <TextField label="Name" disabled />
         <button type="button">After</button>
-      </>,
+      </>
     );
     const input = screen.getByRole("textbox", { name: "Name" });
     expect(input).toBeDisabled();
@@ -119,7 +119,7 @@ describe("TextField", () => {
   it("forwards the ref to the input and splits wrapper and input classes", () => {
     const ref = createRef<HTMLInputElement>();
     const { container } = render(
-      <TextField ref={ref} label="Name" className="mb-6" inputClassName="px-3 rounded-xl" />,
+      <TextField ref={ref} label="Name" className="mb-6" inputClassName="px-3 rounded-xl" />
     );
     expect(ref.current).toBe(screen.getByRole("textbox", { name: "Name" }));
     expect(container.firstElementChild).toHaveClass("mb-6");

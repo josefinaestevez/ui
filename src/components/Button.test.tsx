@@ -13,11 +13,11 @@ describe("Button", () => {
     expect(button).not.toHaveClass("rounded-full");
   });
 
-  it("renders a pill with shape=\"pill\" without changing the size padding", () => {
+  it('renders a pill with shape="pill" without changing the size padding', () => {
     render(
       <Button shape="pill" variant="ghost">
         Try again
-      </Button>,
+      </Button>
     );
     const button = screen.getByRole("button", { name: "Try again" });
     expect(button).toHaveClass("rounded-full", "px-6", "py-3");
@@ -35,7 +35,7 @@ describe("Button", () => {
     render(
       <Button variant="danger" size="sm">
         Delete
-      </Button>,
+      </Button>
     );
     const button = screen.getByRole("button", { name: "Delete" });
     expect(button).toHaveClass("text-arcana-danger", "px-4", "py-2");
@@ -58,7 +58,7 @@ describe("Button", () => {
           Disabled
         </Button>
         <Button>After</Button>
-      </>,
+      </>
     );
     const button = screen.getByRole("button", { name: "Disabled" });
     expect(button).toBeDisabled();
@@ -81,7 +81,7 @@ describe("Button", () => {
         <Button type="submit" disabled>
           Send
         </Button>
-      </form>,
+      </form>
     );
     await user.type(screen.getByRole("textbox", { name: "Email" }), "a@b.co{Enter}");
     await user.click(screen.getByRole("button", { name: "Send" }));
@@ -93,7 +93,7 @@ describe("Button", () => {
     render(
       <Button isLoading onClick={onClick}>
         Saving
-      </Button>,
+      </Button>
     );
     const button = screen.getByRole("button", { name: "Saving" });
     expect(button).not.toBeDisabled();
@@ -112,7 +112,7 @@ describe("Button", () => {
     render(
       <Button isLoading onClick={onClick} onKeyDown={onKeyDown}>
         Saving
-      </Button>,
+      </Button>
     );
     await user.tab();
     expect(screen.getByRole("button", { name: "Saving" })).toHaveFocus();
@@ -134,7 +134,7 @@ describe("Button", () => {
         <Button type="submit" isLoading>
           Send
         </Button>
-      </form>,
+      </form>
     );
     await user.type(screen.getByRole("textbox", { name: "Email" }), "a@b.co{Enter}");
     await user.tab();
@@ -151,7 +151,7 @@ describe("Button", () => {
     const { rerender } = render(
       <Button isLoading onClick={onClick}>
         Save
-      </Button>,
+      </Button>
     );
     const button = screen.getByRole("button", { name: "Save" });
     // The spinner is decorative here: the button's name stays its text and aria-busy carries the state.
@@ -174,7 +174,7 @@ describe("Button", () => {
     render(
       <form onSubmit={onSubmit}>
         <Button type="submit">Send</Button>
-      </form>,
+      </form>
     );
     await user.tab();
     await user.keyboard("{Enter}");
@@ -186,7 +186,7 @@ describe("Button", () => {
     render(
       <Button isLoading aria-disabled={false}>
         Saving
-      </Button>,
+      </Button>
     );
     expect(screen.getByRole("button", { name: "Saving" })).toHaveAttribute("aria-disabled", "true");
   });
@@ -205,7 +205,7 @@ describe("Button", () => {
     render(
       <Button aria-disabled onClick={onClick}>
         Unavailable
-      </Button>,
+      </Button>
     );
     const button = screen.getByRole("button", { name: "Unavailable" });
     expect(button).not.toBeDisabled();
@@ -231,7 +231,7 @@ describe("Button", () => {
         <Button type="submit" aria-disabled="true">
           Send
         </Button>
-      </form>,
+      </form>
     );
     await user.type(screen.getByRole("textbox", { name: "Email" }), "a@b.co{Enter}");
     await user.tab();
@@ -247,7 +247,7 @@ describe("Button", () => {
     render(
       <Button aria-disabled="false" onClick={onClick}>
         Go
-      </Button>,
+      </Button>
     );
     const button = screen.getByRole("button", { name: "Go" });
     expect(button).not.toHaveAttribute("aria-disabled");
@@ -264,7 +264,10 @@ describe("Button", () => {
   });
 
   it("merges a className passed to buttonVariants", () => {
-    const classes = buttonVariants({ size: "sm", className: "px-6 text-arcana-parchment" }).split(" ");
+    const classes = buttonVariants({
+      size: "sm",
+      className: "px-6 text-arcana-parchment",
+    }).split(" ");
     expect(classes).toEqual(expect.arrayContaining(["px-6", "py-2", "text-xs", "text-arcana-parchment"]));
     expect(classes).not.toContain("px-4");
     expect(classes).not.toContain("text-arcana-ink");

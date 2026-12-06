@@ -23,7 +23,8 @@ function emulateSummaryKeyboard() {
     if (isSummary(event.target) && event.key === "Enter" && !event.defaultPrevented) event.target.click();
   };
   const onKeyUp = (event: KeyboardEvent) => {
-    if (isSummary(event.target) && event.key === " " && !event.defaultPrevented && !spaceCancelled) event.target.click();
+    if (isSummary(event.target) && event.key === " " && !event.defaultPrevented && !spaceCancelled)
+      event.target.click();
   };
   document.addEventListener("keydown", onKeyDown);
   document.addEventListener("keypress", onKeyPress);
@@ -68,7 +69,7 @@ describe("Disclosure", () => {
         <>
           <button type="button">Before</button>
           <Disclosure summary="Terms">Orb: distance from exact.</Disclosure>
-        </>,
+        </>
       );
       const element = details(container);
       await user.tab();
@@ -85,7 +86,7 @@ describe("Disclosure", () => {
       const { container } = render(
         <Disclosure variant="card" summary="How to read this" defaultOpen>
           Body
-        </Disclosure>,
+        </Disclosure>
       );
       const element = details(container);
       await user.tab();
@@ -100,7 +101,7 @@ describe("Disclosure", () => {
       const { container } = render(
         <Disclosure summary="Terms">
           <a href="/glossary">Glossary</a>
-        </Disclosure>,
+        </Disclosure>
       );
       await user.tab();
       await user.keyboard("{Enter}");
@@ -115,7 +116,7 @@ describe("Disclosure", () => {
     const { container } = render(
       <Disclosure summary="Terms" defaultOpen>
         Body
-      </Disclosure>,
+      </Disclosure>
     );
     expect(details(container)).toHaveAttribute("open");
   });
@@ -129,7 +130,7 @@ describe("Disclosure", () => {
         <Disclosure summary="Two" name="glossary">
           2
         </Disclosure>
-      </>,
+      </>
     );
     for (const element of container.querySelectorAll("details")) {
       expect(element).toHaveAttribute("name", "glossary");
@@ -149,7 +150,7 @@ describe("Disclosure", () => {
     render(
       <Disclosure ref={ref} variant="card" summary="How to read this" className="mb-6">
         Body
-      </Disclosure>,
+      </Disclosure>
     );
     expect(ref.current).toBeInstanceOf(HTMLDetailsElement);
     expect(ref.current).toHaveClass("rounded-xl", "border-arcana-accent/10", "mb-6");
@@ -159,7 +160,7 @@ describe("Disclosure", () => {
     const html = renderToStaticMarkup(
       <Disclosure summary="Terms" defaultOpen name="glossary">
         Body
-      </Disclosure>,
+      </Disclosure>
     );
     expect(html).toMatch(/^<details name="glossary" open="" class="[^"]*">\s*<summary/);
     expect(html).toContain("Body");
@@ -168,7 +169,11 @@ describe("Disclosure", () => {
   it("renders no event handlers, so it works without JavaScript", () => {
     // Walk the element tree Disclosure returns: a function prop anywhere would need client JS
     // (and would fail to serialise from a Server Component).
-    const renderDisclosure = (Disclosure as unknown as { render: (props: object, ref: null) => ReactElement }).render;
+    const renderDisclosure = (
+      Disclosure as unknown as {
+        render: (props: object, ref: null) => ReactElement;
+      }
+    ).render;
     const functionProps: string[] = [];
     const walk = (node: ReactNode) => {
       if (Array.isArray(node)) return node.forEach(walk);
@@ -185,7 +190,7 @@ describe("Disclosure", () => {
     const { container } = render(
       <Disclosure summary="Outer" defaultOpen>
         <Disclosure summary="Inner">Body</Disclosure>
-      </Disclosure>,
+      </Disclosure>
     );
     const [outer, inner] = Array.from(container.querySelectorAll("details"));
     expect(outer).not.toHaveClass("group");
@@ -201,7 +206,7 @@ describe("Disclosure", () => {
     render(
       <Disclosure summary="How to read" variant="card" className="text-base">
         Body
-      </Disclosure>,
+      </Disclosure>
     );
     const group = screen.getByRole("group");
     expect(group).toHaveClass("text-base");
@@ -212,7 +217,7 @@ describe("Disclosure", () => {
     const { container } = render(
       <Disclosure variant="card" summary="How to read this">
         Body
-      </Disclosure>,
+      </Disclosure>
     );
     const element = details(container);
     const summary = screen.getByText("How to read this").closest("summary")!;

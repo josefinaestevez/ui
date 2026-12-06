@@ -79,7 +79,7 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
     onFocus,
     ...props
   },
-  ref,
+  ref
 ) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   useImperativeHandle(ref, () => dialogRef.current as HTMLDialogElement, []);
@@ -215,7 +215,9 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
       // The title names it unless the caller points elsewhere; a caller's description ids are
       // added after the description's.
       aria-labelledby={props["aria-labelledby"] ?? titleId}
-      aria-describedby={[hasDescription && descriptionId, props["aria-describedby"]].filter(Boolean).join(" ") || undefined}
+      aria-describedby={
+        [hasDescription && descriptionId, props["aria-describedby"]].filter(Boolean).join(" ") || undefined
+      }
       onCancel={handleCancel}
       onClose={handleClose}
       onFocus={handleFocus}
@@ -225,10 +227,13 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
       // while closed. The content scrolls, not the dialog, so the close button stays in view.
       className={cn(
         "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-arcana-accent/20 bg-arcana-ink p-6 text-left font-sans text-arcana-parchment shadow-2xl animate-dialog-enter backdrop:bg-arcana-ink/80 backdrop:backdrop-blur-sm open:flex sm:p-8",
-        className,
+        className
       )}
     >
-      <h2 id={titleId} className={cn("shrink-0 font-serif text-2xl font-light text-arcana-parchment", showCloseButton && "pr-10")}>
+      <h2
+        id={titleId}
+        className={cn("shrink-0 font-serif text-2xl font-light text-arcana-parchment", showCloseButton && "pr-10")}
+      >
         {title}
       </h2>
       {hasDescription && (

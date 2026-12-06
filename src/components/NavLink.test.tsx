@@ -20,7 +20,7 @@ describe("NavLink", () => {
           Active
         </NavLink>
         <NavLink href="/b">Inactive</NavLink>
-      </>,
+      </>
     );
     const active = screen.getByRole("link", { name: "Active" });
     expect(active).toHaveAttribute("aria-current", "page");
@@ -33,7 +33,7 @@ describe("NavLink", () => {
     render(
       <NavLink href="/journal" linkComponent={PrefetchLink} prefetch={false}>
         Journal
-      </NavLink>,
+      </NavLink>
     );
     expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("data-prefetch", "false");
   });
@@ -42,7 +42,7 @@ describe("NavLink", () => {
     render(
       <NavLink href="/journal" className="text-sm text-arcana-parchment">
         Journal
-      </NavLink>,
+      </NavLink>
     );
     const link = screen.getByRole("link", { name: "Journal" });
     expect(link).toHaveClass("text-sm", "text-arcana-parchment", "uppercase");
@@ -54,7 +54,7 @@ describe("NavLink", () => {
     render(
       <NavLink href="/journal" active className="text-arcana-parchment">
         Journal
-      </NavLink>,
+      </NavLink>
     );
     const link = screen.getByRole("link", { name: "Journal" });
     expect(link).toHaveClass("text-arcana-accent");
@@ -63,7 +63,11 @@ describe("NavLink", () => {
 
   it("has a 44px touch target and never wraps its label", () => {
     render(<NavLink href="/chart">Birth chart</NavLink>);
-    expect(screen.getByRole("link", { name: "Birth chart" })).toHaveClass("inline-flex", "min-h-11", "whitespace-nowrap");
+    expect(screen.getByRole("link", { name: "Birth chart" })).toHaveClass(
+      "inline-flex",
+      "min-h-11",
+      "whitespace-nowrap"
+    );
   });
 
   it("does not mark an inactive link as current", () => {
@@ -80,7 +84,7 @@ describe("NavLink", () => {
         <NavLink href="/journal" active onClick={onClick}>
           Journal
         </NavLink>
-      </>,
+      </>
     );
     await user.tab();
     expect(screen.getByRole("link", { name: "Transits" })).toHaveFocus();
@@ -95,9 +99,15 @@ describe("NavLink", () => {
   it("passes anchor attributes and handlers through the link component", async () => {
     const onClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     render(
-      <NavLink href="https://example.com" linkComponent={PrefetchLink} target="_blank" rel="noreferrer" onClick={onClick}>
+      <NavLink
+        href="https://example.com"
+        linkComponent={PrefetchLink}
+        target="_blank"
+        rel="noreferrer"
+        onClick={onClick}
+      >
         External
-      </NavLink>,
+      </NavLink>
     );
     const link = screen.getByRole("link", { name: "External" });
     expect(link).toHaveAttribute("target", "_blank");
@@ -110,11 +120,11 @@ describe("NavLink", () => {
     render(
       <NavLink href="/journal" active className="aria-[current=page]:underline">
         Journal
-      </NavLink>,
+      </NavLink>
     );
     expect(screen.getByRole("link", { name: "Journal", current: "page" })).toHaveClass(
       "aria-[current=page]:underline",
-      "text-arcana-accent",
+      "text-arcana-accent"
     );
   });
 });
