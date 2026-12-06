@@ -56,7 +56,9 @@ type Story = StoryObj<typeof meta>;
 
 /** Waits for the entry animation (it starts at opacity 0), so visibility and axe's contrast checks see the final state. */
 async function settled(dialog: HTMLElement) {
-  await Promise.all(dialog.getAnimations().map((animation) => animation.finished));
+  await Promise.all(
+    dialog.getAnimations().map((animation) => animation.finished)
+  );
 }
 
 /**
@@ -70,7 +72,9 @@ export const SignIn: Story = {
     const dialog = canvas.getByRole("dialog", { name: "Save your reading" });
     await settled(dialog);
     await expect(dialog).toBeVisible();
-    await expect(dialog).toHaveAccessibleDescription("Create a free account to build your journal.");
+    await expect(dialog).toHaveAccessibleDescription(
+      "Create a free account to build your journal."
+    );
     await expect(canvas.getByRole("textbox", { name: "Email" })).toHaveFocus();
     await expect(canvas.getByRole("button", { name: "Close" })).toBeVisible();
     await expect(args.onOpenChange).not.toHaveBeenCalled();
@@ -80,7 +84,10 @@ export const SignIn: Story = {
       {...args}
       trigger="Sign in"
       renderContent={() => (
-        <form className="space-y-3" onSubmit={(event) => event.preventDefault()}>
+        <form
+          className="space-y-3"
+          onSubmit={(event) => event.preventDefault()}
+        >
           <label className="block text-sm text-arcana-mist">
             Email
             <input
@@ -113,7 +120,9 @@ export const Confirm: Story = {
     const dialog = canvas.getByRole("dialog", { name: "Save before leaving?" });
     await settled(dialog);
     await expect(dialog).toBeVisible();
-    await expect(canvas.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+    await expect(
+      canvas.queryByRole("button", { name: "Close" })
+    ).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
     await expect(args.onOpenChange).toHaveBeenCalledWith(false);
     await expect(dialog).not.toBeVisible();

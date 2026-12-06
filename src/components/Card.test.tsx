@@ -8,15 +8,26 @@ describe("Card", () => {
     const { container } = render(<Card>Body</Card>);
     const card = container.firstElementChild;
     expect(card?.tagName).toBe("DIV");
-    expect(card).toHaveClass("rounded-xl", "border-arcana-accent/15", "bg-arcana-ink/80", "p-5");
+    expect(card).toHaveClass(
+      "rounded-xl",
+      "border-arcana-accent/15",
+      "bg-arcana-ink/80",
+      "p-5"
+    );
     expect(card).not.toHaveAttribute("aria-labelledby");
   });
 
   it("applies the muted and accent variants", () => {
     const { container, rerender } = render(<Card variant="muted">Body</Card>);
-    expect(container.firstElementChild).toHaveClass("border-arcana-accent/10", "bg-arcana-ink/40");
+    expect(container.firstElementChild).toHaveClass(
+      "border-arcana-accent/10",
+      "bg-arcana-ink/40"
+    );
     rerender(<Card variant="accent">Body</Card>);
-    expect(container.firstElementChild).toHaveClass("border-arcana-accent/25", "bg-arcana-accent/5");
+    expect(container.firstElementChild).toHaveClass(
+      "border-arcana-accent/25",
+      "bg-arcana-accent/5"
+    );
     expect(container.firstElementChild).not.toHaveClass("bg-arcana-ink/80");
   });
 
@@ -24,10 +35,14 @@ describe("Card", () => {
     render(
       <Card as="article" eyebrow="Strong" title="Saturn square natal Sun">
         Body
-      </Card>,
+      </Card>
     );
-    const article = screen.getByRole("article", { name: "Saturn square natal Sun" });
-    expect(screen.getByRole("heading", { level: 3, name: "Saturn square natal Sun" })).toBeInTheDocument();
+    const article = screen.getByRole("article", {
+      name: "Saturn square natal Sun",
+    });
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Saturn square natal Sun" })
+    ).toBeInTheDocument();
     expect(article).toHaveTextContent("Strong");
   });
 
@@ -35,10 +50,14 @@ describe("Card", () => {
     render(
       <Card as="section" title="Your summary" headingLevel={2}>
         Body
-      </Card>,
+      </Card>
     );
-    expect(screen.getByRole("region", { name: "Your summary" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Your summary" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Your summary" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Your summary" })
+    ).toBeInTheDocument();
   });
 
   it("lets the caller override aria-labelledby", () => {
@@ -48,9 +67,11 @@ describe("Card", () => {
         <Card as="section" title="Inner" aria-labelledby="external">
           Body
         </Card>
-      </>,
+      </>
     );
-    expect(screen.getByRole("region", { name: "External" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "External" })
+    ).toBeInTheDocument();
   });
 
   it("renders list items inside a list", () => {
@@ -58,7 +79,7 @@ describe("Card", () => {
       <ul>
         <Card as="li">One</Card>
         <Card as="li">Two</Card>
-      </ul>,
+      </ul>
     );
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
@@ -68,7 +89,7 @@ describe("Card", () => {
     render(
       <Card ref={ref} className="mb-6">
         Body
-      </Card>,
+      </Card>
     );
     expect(ref.current).toBeInstanceOf(HTMLDivElement);
     expect(ref.current).toHaveClass("mb-6", "rounded-xl");
@@ -76,7 +97,7 @@ describe("Card", () => {
 
   it("exposes cardVariants for links styled as cards", () => {
     expect(cardVariants({ variant: "muted" }).split(" ")).toEqual(
-      expect.arrayContaining(["rounded-xl", "border-arcana-accent/10"]),
+      expect.arrayContaining(["rounded-xl", "border-arcana-accent/10"])
     );
   });
 
@@ -84,9 +105,11 @@ describe("Card", () => {
     const html = renderToStaticMarkup(
       <Card as="article" eyebrow="Major Arcana" title="The Star">
         Hope
-      </Card>,
+      </Card>
     );
-    expect(html).toMatch(/^<article aria-labelledby="[^"]+" class="[^"]*rounded-xl/);
+    expect(html).toMatch(
+      /^<article aria-labelledby="[^"]+" class="[^"]*rounded-xl/
+    );
     expect(html).toContain("<h3");
   });
 
@@ -94,19 +117,30 @@ describe("Card", () => {
     render(
       <Card as="section" title="Title" aria-label="Override">
         Body
-      </Card>,
+      </Card>
     );
-    expect(screen.getByRole("region", { name: "Override" })).not.toHaveAttribute("aria-labelledby");
+    expect(
+      screen.getByRole("region", { name: "Override" })
+    ).not.toHaveAttribute("aria-labelledby");
   });
 
   it("lets className replace the conflicting base classes", () => {
     render(
-      <Card as="section" title="Journal" className="p-0 sm:p-0 bg-arcana-accent/5">
+      <Card
+        as="section"
+        title="Journal"
+        className="p-0 sm:p-0 bg-arcana-accent/5"
+      >
         Body
-      </Card>,
+      </Card>
     );
     const card = screen.getByRole("region", { name: "Journal" });
-    expect(card).toHaveClass("p-0", "sm:p-0", "bg-arcana-accent/5", "border-arcana-accent/15");
+    expect(card).toHaveClass(
+      "p-0",
+      "sm:p-0",
+      "bg-arcana-accent/5",
+      "border-arcana-accent/15"
+    );
     expect(card).not.toHaveClass("p-5");
     expect(card).not.toHaveClass("sm:p-6");
     expect(card).not.toHaveClass("bg-arcana-ink/80");

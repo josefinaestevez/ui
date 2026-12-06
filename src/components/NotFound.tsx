@@ -34,21 +34,35 @@ export function NotFound<C extends LinkComponent = "a">({
 }: NotFoundProps<C>) {
   const Link: LinkComponent = linkComponent ?? "a";
   return (
-    <div className={cn("mx-auto flex max-w-xl flex-col items-center gap-6 px-6 py-24 text-center", className)}>
+    <div
+      className={cn(
+        "mx-auto flex max-w-xl flex-col items-center gap-6 px-6 py-24 text-center",
+        className
+      )}
+    >
       {code != null && code !== false && (
-        <p aria-hidden="true" className="font-serif text-7xl tracking-wide text-arcana-accent sm:text-8xl">
+        <p
+          aria-hidden="true"
+          className="font-serif text-7xl tracking-wide text-arcana-accent sm:text-8xl"
+        >
           {code}
         </p>
       )}
-      <h1 className="font-serif text-3xl text-arcana-parchment sm:text-4xl">{title}</h1>
+      <h1 className="font-serif text-3xl text-arcana-parchment sm:text-4xl">
+        {title}
+      </h1>
       {message != null && message !== false && (
-        <p className="font-sans text-base leading-relaxed text-arcana-mist">{message}</p>
+        <p className="font-sans text-base leading-relaxed text-arcana-mist">
+          {message}
+        </p>
       )}
       <Link href={homeHref} className={buttonVariants()}>
         {homeLabel}
       </Link>
       {children != null && typeof children !== "boolean" ? (
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">{children}</div>
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+          {children}
+        </div>
       ) : null}
     </div>
   );

@@ -8,7 +8,9 @@ export interface HeaderNavItem<C extends LinkComponent = "a"> {
   label: ReactNode;
   active?: boolean;
   /** Extra props for the link component, e.g. `{ prefetch: false }` for `next/link`. */
-  linkProps?: Partial<Omit<ComponentPropsWithoutRef<C>, "href" | "className" | "children">>;
+  linkProps?: Partial<
+    Omit<ComponentPropsWithoutRef<C>, "href" | "className" | "children">
+  >;
 }
 
 export interface HeaderProps<C extends LinkComponent = "a"> {
@@ -42,7 +44,7 @@ export function Header<C extends LinkComponent = "a">({
         // three items and an action fit at 320px without squeezing or wrapping a label.
         "z-50 flex flex-wrap items-center gap-x-3 border-b border-arcana-accent/10 bg-arcana-ink/80 px-4 py-1.5 backdrop-blur-sm sm:flex-nowrap sm:gap-x-6 sm:px-6",
         fixed && "fixed inset-x-0 top-0",
-        className,
+        className
       )}
     >
       <Link
@@ -56,12 +58,20 @@ export function Header<C extends LinkComponent = "a">({
         // The DOM (and tab) order stays brand, nav, actions at every width; only the visual
         // row changes below `sm`. Scrolls sideways only as a last resort (e.g. long translated
         // labels), so the page itself never overflows.
-        <nav aria-label={navLabel} className="order-last w-full overflow-x-auto sm:order-none sm:w-auto">
+        <nav
+          aria-label={navLabel}
+          className="order-last w-full overflow-x-auto sm:order-none sm:w-auto"
+        >
           {/* p-1 keeps the links' focus ring (2px offset + 2px ring) inside the scroll container's clip. */}
           <ul className="flex items-center gap-5 p-1 sm:gap-6">
             {items.map((item) => (
               <li key={item.href} className="shrink-0">
-                <NavLink {...(item.linkProps as Record<string, unknown> | undefined)} href={item.href} active={item.active} linkComponent={Link}>
+                <NavLink
+                  {...(item.linkProps as Record<string, unknown> | undefined)}
+                  href={item.href}
+                  active={item.active}
+                  linkComponent={Link}
+                >
                   {item.label}
                 </NavLink>
               </li>
@@ -69,7 +79,11 @@ export function Header<C extends LinkComponent = "a">({
           </ul>
         </nav>
       )}
-      {actions != null && typeof actions !== "boolean" ? <div className="flex shrink-0 items-center gap-3 sm:gap-6">{actions}</div> : null}
+      {actions != null && typeof actions !== "boolean" ? (
+        <div className="flex shrink-0 items-center gap-3 sm:gap-6">
+          {actions}
+        </div>
+      ) : null}
     </header>
   );
 }

@@ -3,14 +3,20 @@ import userEvent from "@testing-library/user-event";
 import type { LinkProps } from "../types.js";
 import { NavLink } from "./NavLink.js";
 
-function PrefetchLink({ prefetch, ...props }: LinkProps & { prefetch?: boolean }) {
+function PrefetchLink({
+  prefetch,
+  ...props
+}: LinkProps & { prefetch?: boolean }) {
   return <a data-prefetch={String(prefetch)} {...props} />;
 }
 
 describe("NavLink", () => {
   it("renders a plain anchor by default", () => {
     render(<NavLink href="/journal">Journal</NavLink>);
-    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("href", "/journal");
+    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute(
+      "href",
+      "/journal"
+    );
   });
 
   it("marks the active link and only dims inactive links on hover", () => {
@@ -20,12 +26,15 @@ describe("NavLink", () => {
           Active
         </NavLink>
         <NavLink href="/b">Inactive</NavLink>
-      </>,
+      </>
     );
     const active = screen.getByRole("link", { name: "Active" });
     expect(active).toHaveAttribute("aria-current", "page");
     expect(active).not.toHaveClass("hover:text-arcana-mist");
-    expect(screen.getByRole("link", { name: "Inactive" })).toHaveClass("text-arcana-muted", "hover:text-arcana-mist");
+    expect(screen.getByRole("link", { name: "Inactive" })).toHaveClass(
+      "text-arcana-muted",
+      "hover:text-arcana-mist"
+    );
   });
 
   it("accepts the link component's own props, like next/link's prefetch", () => {
@@ -33,16 +42,19 @@ describe("NavLink", () => {
     render(
       <NavLink href="/journal" linkComponent={PrefetchLink} prefetch={false}>
         Journal
-      </NavLink>,
+      </NavLink>
     );
-    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("data-prefetch", "false");
+    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute(
+      "data-prefetch",
+      "false"
+    );
   });
 
   it("lets className replace the conflicting base classes", () => {
     render(
       <NavLink href="/journal" className="text-sm text-arcana-parchment">
         Journal
-      </NavLink>,
+      </NavLink>
     );
     const link = screen.getByRole("link", { name: "Journal" });
     expect(link).toHaveClass("text-sm", "text-arcana-parchment", "uppercase");
@@ -54,7 +66,7 @@ describe("NavLink", () => {
     render(
       <NavLink href="/journal" active className="text-arcana-parchment">
         Journal
-      </NavLink>,
+      </NavLink>
     );
     const link = screen.getByRole("link", { name: "Journal" });
     expect(link).toHaveClass("text-arcana-accent");
@@ -63,24 +75,32 @@ describe("NavLink", () => {
 
   it("has a 44px touch target and never wraps its label", () => {
     render(<NavLink href="/chart">Birth chart</NavLink>);
-    expect(screen.getByRole("link", { name: "Birth chart" })).toHaveClass("inline-flex", "min-h-11", "whitespace-nowrap");
+    expect(screen.getByRole("link", { name: "Birth chart" })).toHaveClass(
+      "inline-flex",
+      "min-h-11",
+      "whitespace-nowrap"
+    );
   });
 
   it("does not mark an inactive link as current", () => {
     render(<NavLink href="/journal">Journal</NavLink>);
-    expect(screen.getByRole("link", { name: "Journal" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Journal" })).not.toHaveAttribute(
+      "aria-current"
+    );
   });
 
   it("is reached with Tab and followed with Enter", async () => {
     const user = userEvent.setup();
-    const onClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    const onClick = vi.fn((event: { preventDefault: () => void }) =>
+      event.preventDefault()
+    );
     render(
       <>
         <NavLink href="/transits">Transits</NavLink>
         <NavLink href="/journal" active onClick={onClick}>
           Journal
         </NavLink>
-      </>,
+      </>
     );
     await user.tab();
     expect(screen.getByRole("link", { name: "Transits" })).toHaveFocus();
@@ -93,11 +113,19 @@ describe("NavLink", () => {
   });
 
   it("passes anchor attributes and handlers through the link component", async () => {
-    const onClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    const onClick = vi.fn((event: { preventDefault: () => void }) =>
+      event.preventDefault()
+    );
     render(
-      <NavLink href="https://example.com" linkComponent={PrefetchLink} target="_blank" rel="noreferrer" onClick={onClick}>
+      <NavLink
+        href="https://example.com"
+        linkComponent={PrefetchLink}
+        target="_blank"
+        rel="noreferrer"
+        onClick={onClick}
+      >
         External
-      </NavLink>,
+      </NavLink>
     );
     const link = screen.getByRole("link", { name: "External" });
     expect(link).toHaveAttribute("target", "_blank");
@@ -110,11 +138,10 @@ describe("NavLink", () => {
     render(
       <NavLink href="/journal" active className="aria-[current=page]:underline">
         Journal
-      </NavLink>,
+      </NavLink>
     );
-    expect(screen.getByRole("link", { name: "Journal", current: "page" })).toHaveClass(
-      "aria-[current=page]:underline",
-      "text-arcana-accent",
-    );
+    expect(
+      screen.getByRole("link", { name: "Journal", current: "page" })
+    ).toHaveClass("aria-[current=page]:underline", "text-arcana-accent");
   });
 });

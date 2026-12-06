@@ -7,7 +7,10 @@ import { LanguageSwitcher } from "./LanguageSwitcher.js";
 
 const brand = (
   <>
-    <span aria-hidden className="text-lg text-arcana-accent/60 group-hover:text-arcana-accent">
+    <span
+      aria-hidden
+      className="text-lg text-arcana-accent/60 group-hover:text-arcana-accent"
+    >
       ✦
     </span>
     Veyra
@@ -62,11 +65,21 @@ export const WithActions: Story = {
   },
 };
 
-export const BrandOnly: Story = { args: { items: [], brand: "Phase", brandLabel: "Phase — return to home" } };
+export const BrandOnly: Story = {
+  args: { items: [], brand: "Phase", brandLabel: "Phase — return to home" },
+};
 
 const narrowViewports = {
-  mobile320: { name: "Small phone (320px)", styles: { width: "320px", height: "568px" }, type: "mobile" },
-  mobile375: { name: "Phone (375px)", styles: { width: "375px", height: "667px" }, type: "mobile" },
+  mobile320: {
+    name: "Small phone (320px)",
+    styles: { width: "320px", height: "568px" },
+    type: "mobile",
+  },
+  mobile375: {
+    name: "Phone (375px)",
+    styles: { width: "375px", height: "667px" },
+    type: "mobile",
+  },
 } as const;
 
 /**

@@ -8,13 +8,20 @@ const meta = {
   args: {
     children: (
       <p className="font-sans text-sm leading-relaxed text-arcana-mist">
-        A period of testing structures and commitments. What holds up is worth keeping.
+        A period of testing structures and commitments. What holds up is worth
+        keeping.
       </p>
     ),
   },
   argTypes: {
-    variant: { control: "inline-radio", options: ["default", "muted", "accent"] },
-    as: { control: "inline-radio", options: ["div", "section", "article", "li"] },
+    variant: {
+      control: "inline-radio",
+      options: ["default", "muted", "accent"],
+    },
+    as: {
+      control: "inline-radio",
+      options: ["div", "section", "article", "li"],
+    },
     headingLevel: { control: "inline-radio", options: [2, 3, 4, 5, 6] },
   },
   decorators: [(Story) => <div className="max-w-xl">{Story()}</div>],
@@ -32,13 +39,24 @@ export const WithTitle: Story = {
 export const Muted: Story = { args: { variant: "muted" } };
 
 export const Accent: Story = {
-  args: { as: "section", variant: "accent", eyebrow: "Your week", title: "A time to consolidate", headingLevel: 2 },
+  args: {
+    as: "section",
+    variant: "accent",
+    eyebrow: "Your week",
+    title: "A time to consolidate",
+    headingLevel: 2,
+  },
 };
 
 export const List: Story = {
   render: (args) => (
     <ul className="space-y-3">
-      <Card {...args} as="li" eyebrow="Three cards" title="The Star, The Moon, The Sun" />
+      <Card
+        {...args}
+        as="li"
+        eyebrow="Three cards"
+        title="The Star, The Moon, The Sun"
+      />
       <Card {...args} as="li" eyebrow="One card" title="The Hermit" />
     </ul>
   ),
@@ -54,8 +72,12 @@ export const LinkAsCard: Story = {
           "block transition-colors hover:border-arcana-accent/30 focus-ring",
       })}
     >
-      <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent">December 2, 2026</p>
-      <p className="font-serif text-xl text-arcana-parchment">The Star, The Moon, The Sun</p>
+      <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent">
+        December 2, 2026
+      </p>
+      <p className="font-serif text-xl text-arcana-parchment">
+        The Star, The Moon, The Sun
+      </p>
     </a>
   ),
 };

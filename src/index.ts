@@ -3,12 +3,28 @@ export { buttonVariants } from "./components/buttonVariants.js";
 export { Card, cardVariants, type CardProps } from "./components/Card.js";
 export { Dialog, type DialogProps } from "./components/Dialog.js";
 export { Disclosure, type DisclosureProps } from "./components/Disclosure.js";
-export { Footer, type FooterLink, type FooterProps } from "./components/Footer.js";
-export { Header, type HeaderNavItem, type HeaderProps } from "./components/Header.js";
-export { LanguageSwitcher, type Language, type LanguageSwitcherProps } from "./components/LanguageSwitcher.js";
+export {
+  Footer,
+  type FooterLink,
+  type FooterProps,
+} from "./components/Footer.js";
+export {
+  Header,
+  type HeaderNavItem,
+  type HeaderProps,
+} from "./components/Header.js";
+export {
+  LanguageSwitcher,
+  type Language,
+  type LanguageSwitcherProps,
+} from "./components/LanguageSwitcher.js";
 export { NavLink, type NavLinkProps } from "./components/NavLink.js";
 export { NotFound, type NotFoundProps } from "./components/NotFound.js";
 export { Spinner, type SpinnerProps } from "./components/Spinner.js";
-export { TextField, inputVariants, type TextFieldProps } from "./components/TextField.js";
+export {
+  TextField,
+  inputVariants,
+  type TextFieldProps,
+} from "./components/TextField.js";
 export type { LinkComponent, LinkProps } from "./types.js";
 export { cn } from "./utils/cn.js";

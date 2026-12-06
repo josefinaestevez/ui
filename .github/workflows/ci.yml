@@ -26,6 +26,7 @@ jobs:
       - run: npm install -g npm@11.21.3
       - run: npm ci
       - run: npm run lint
+      - run: npm run format:check
       - run: npm run typecheck
       # Runs the tests with coverage; fails below the thresholds in vite.config.ts.
       - run: npm run test:coverage

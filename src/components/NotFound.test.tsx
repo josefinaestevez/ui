@@ -3,33 +3,53 @@ import userEvent from "@testing-library/user-event";
 import type { LinkProps } from "../types.js";
 import { NotFound } from "./NotFound.js";
 
-function RouterLink({ prefetch, ...props }: LinkProps & { prefetch?: boolean }) {
+function RouterLink({
+  prefetch,
+  ...props
+}: LinkProps & { prefetch?: boolean }) {
   return <a data-router="true" data-prefetch={String(prefetch)} {...props} />;
 }
 
 describe("NotFound", () => {
   it("renders a single h1 with the title and no landmark", () => {
-    const { container } = render(<NotFound title="Page not found" homeLabel="Back home" />);
+    const { container } = render(
+      <NotFound title="Page not found" homeLabel="Back home" />
+    );
     expect(screen.getAllByRole("heading")).toHaveLength(1);
-    expect(screen.getByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Page not found" })
+    ).toBeInTheDocument();
     expect(screen.queryByRole("main")).not.toBeInTheDocument();
     expect(container.querySelector("main")).toBeNull();
   });
 
   it("links home to / by default and to homeHref when given", () => {
-    const { rerender } = render(<NotFound title="Lost" homeLabel="Back home" />);
-    expect(screen.getByRole("link", { name: "Back home" })).toHaveAttribute("href", "/");
+    const { rerender } = render(
+      <NotFound title="Lost" homeLabel="Back home" />
+    );
+    expect(screen.getByRole("link", { name: "Back home" })).toHaveAttribute(
+      "href",
+      "/"
+    );
     rerender(<NotFound title="Lost" homeLabel="Volver" homeHref="/es" />);
-    expect(screen.getByRole("link", { name: "Volver" })).toHaveAttribute("href", "/es");
+    expect(screen.getByRole("link", { name: "Volver" })).toHaveAttribute(
+      "href",
+      "/es"
+    );
   });
 
   it("styles the home link as a button", () => {
     render(<NotFound title="Lost" homeLabel="Back home" />);
-    expect(screen.getByRole("link", { name: "Back home" })).toHaveClass("bg-arcana-accent", "focus-ring");
+    expect(screen.getByRole("link", { name: "Back home" })).toHaveClass(
+      "bg-arcana-accent",
+      "focus-ring"
+    );
   });
 
   it("shows the message", () => {
-    render(<NotFound title="Lost" message="That page moved." homeLabel="Home" />);
+    render(
+      <NotFound title="Lost" message="That page moved." homeLabel="Home" />
+    );
     expect(screen.getByText("That page moved.")).toBeInTheDocument();
   });
 
@@ -47,8 +67,13 @@ describe("NotFound", () => {
   });
 
   it("renders the home link through linkComponent, with its own props", () => {
-    render(<NotFound title="Lost" homeLabel="Home" linkComponent={RouterLink} />);
-    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("data-router", "true");
+    render(
+      <NotFound title="Lost" homeLabel="Home" linkComponent={RouterLink} />
+    );
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
+      "data-router",
+      "true"
+    );
   });
 
   it("renders extra links from children, in tab order after the home link", async () => {
@@ -56,7 +81,7 @@ describe("NotFound", () => {
     render(
       <NotFound title="Lost" homeLabel="Home">
         <a href="/help">Help</a>
-      </NotFound>,
+      </NotFound>
     );
     await user.tab();
     expect(screen.getByRole("link", { name: "Home" })).toHaveFocus();
@@ -65,7 +90,9 @@ describe("NotFound", () => {
   });
 
   it("merges className last", () => {
-    const { container } = render(<NotFound title="Lost" homeLabel="Home" className="py-8" />);
+    const { container } = render(
+      <NotFound title="Lost" homeLabel="Home" className="py-8" />
+    );
     expect(container.firstElementChild).toHaveClass("py-8");
     expect(container.firstElementChild).not.toHaveClass("py-24");
   });

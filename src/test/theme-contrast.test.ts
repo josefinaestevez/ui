@@ -5,11 +5,17 @@ import { resolve } from "node:path";
 // components draw text on: the ink page, the accent tints used by Card (accent/5) and the
 // ghost Button hover (accent/10), and the danger Button hover (danger/10).
 // Vitest runs from the package root.
-const css = readFileSync(resolve(process.cwd(), "src/styles/theme.css"), "utf8");
+const css = readFileSync(
+  resolve(process.cwd(), "src/styles/theme.css"),
+  "utf8"
+);
 
 function token(name: string): string {
-  const match = css.match(new RegExp(`--color-arcana-${name}:\\s*(#[0-9a-f]{6})`, "i"));
-  if (!match?.[1]) throw new Error(`--color-arcana-${name} not found in theme.css`);
+  const match = css.match(
+    new RegExp(`--color-arcana-${name}:\\s*(#[0-9a-f]{6})`, "i")
+  );
+  if (!match?.[1])
+    throw new Error(`--color-arcana-${name} not found in theme.css`);
   return match[1];
 }
 
@@ -21,7 +27,11 @@ function rgb(hex: string): number[] {
 function mix(color: string, background: string, alpha: number): string {
   const bg = rgb(background);
   return `#${rgb(color)
-    .map((c, i) => Math.round(c * alpha + bg[i]! * (1 - alpha)).toString(16).padStart(2, "0"))
+    .map((c, i) =>
+      Math.round(c * alpha + bg[i]! * (1 - alpha))
+        .toString(16)
+        .padStart(2, "0")
+    )
     .join("")}`;
 }
 
@@ -49,12 +59,18 @@ const surfaces = {
 };
 
 describe("theme contrast", () => {
-  it.each(["parchment", "accent", "mist", "muted", "danger"])("arcana-%s meets WCAG AA (4.5:1) on every surface", (name) => {
-    const color = token(name);
-    for (const [surface, background] of Object.entries(surfaces)) {
-      expect(contrast(color, background), `${name} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+  it.each(["parchment", "accent", "mist", "muted", "danger"])(
+    "arcana-%s meets WCAG AA (4.5:1) on every surface",
+    (name) => {
+      const color = token(name);
+      for (const [surface, background] of Object.entries(surfaces)) {
+        expect(
+          contrast(color, background),
+          `${name} on ${surface}`
+        ).toBeGreaterThanOrEqual(4.5);
+      }
     }
-  });
+  );
 
   it("keeps ink readable on the accent (primary Button text)", () => {
     expect(contrast(token("ink"), accent)).toBeGreaterThanOrEqual(4.5);

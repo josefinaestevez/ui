@@ -4,9 +4,18 @@ import { Card } from "./Card.js";
 import { Disclosure } from "./Disclosure.js";
 
 const terms = [
-  { term: "Conjunction", definition: "Two planets at the same degree: their energies merge." },
-  { term: "Square", definition: "Planets 90° apart: tension that pushes for change." },
-  { term: "Trine", definition: "Planets 120° apart: an easy, supportive flow." },
+  {
+    term: "Conjunction",
+    definition: "Two planets at the same degree: their energies merge.",
+  },
+  {
+    term: "Square",
+    definition: "Planets 90° apart: tension that pushes for change.",
+  },
+  {
+    term: "Trine",
+    definition: "Planets 120° apart: an easy, supportive flow.",
+  },
 ];
 
 const meta = {
@@ -15,7 +24,12 @@ const meta = {
   parameters: { layout: "padded" },
   args: {
     summary: "How to read this",
-    children: <p>Each transit is an angle between a planet in the sky today and one in your birth chart.</p>,
+    children: (
+      <p>
+        Each transit is an angle between a planet in the sky today and one in
+        your birth chart.
+      </p>
+    ),
   },
   argTypes: {
     variant: { control: "inline-radio", options: ["inline", "card"] },
@@ -52,13 +66,17 @@ export const Inline: Story = {
 
 export const CardVariant: Story = { name: "Card", args: { variant: "card" } };
 
-export const OpenByDefault: Story = { args: { variant: "card", defaultOpen: true } };
+export const OpenByDefault: Story = {
+  args: { variant: "card", defaultOpen: true },
+};
 
 /** Inside a Card, like the glossary under each transit in Phase. */
 export const InCard: Story = {
   render: (args) => (
     <Card as="article" eyebrow="Strong" title="Saturn square natal Sun">
-      <p className="font-sans text-sm leading-relaxed text-arcana-mist">A period of testing structures.</p>
+      <p className="font-sans text-sm leading-relaxed text-arcana-mist">
+        A period of testing structures.
+      </p>
       <Disclosure {...args} summary="Terms in this card" className="mt-4">
         <dl className="space-y-2 border-l border-arcana-accent/15 pl-3 text-xs">
           {terms.map(({ term, definition }) => (
@@ -78,7 +96,13 @@ export const ExclusiveAccordion: Story = {
   render: (args) => (
     <div className="space-y-3">
       {terms.map(({ term, definition }) => (
-        <Disclosure key={term} {...args} variant="card" name="glossary" summary={term}>
+        <Disclosure
+          key={term}
+          {...args}
+          variant="card"
+          name="glossary"
+          summary={term}
+        >
           <p>{definition}</p>
         </Disclosure>
       ))}

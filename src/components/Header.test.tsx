@@ -15,7 +15,10 @@ describe("Header", () => {
 
   it("renders the brand and nav items with plain anchors by default", () => {
     render(<Header brand="Veyra" brandLabel="Veyra — home" items={items} />);
-    expect(screen.getByRole("link", { name: "Veyra — home" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Veyra — home" })).toHaveAttribute(
+      "href",
+      "/"
+    );
     const nav = screen.getByRole("navigation", { name: "Main" });
     expect(within(nav).getAllByRole("link")).toHaveLength(2);
   });
@@ -29,8 +32,13 @@ describe("Header", () => {
 
   it("marks the active item with aria-current", () => {
     render(<Header brand="Veyra" items={items} />);
-    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "The Tarot" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
+    expect(screen.getByRole("link", { name: "The Tarot" })).not.toHaveAttribute(
+      "aria-current"
+    );
   });
 
   it("tabs through the brand, the nav items in order, then the actions, each with the focus ring", async () => {
@@ -45,7 +53,7 @@ describe("Header", () => {
           { href: "/journal", label: "Journal" },
         ]}
         actions={<button type="button">Sign in</button>}
-      />,
+      />
     );
     const expected = [
       screen.getByRole("link", { name: "Phase — home" }),
@@ -64,13 +72,27 @@ describe("Header", () => {
   });
 
   it("uses a custom brand href and nav label", () => {
-    render(<Header brand="Veyra" brandHref="/home" navLabel="Primary" items={items} />);
-    expect(screen.getByRole("link", { name: "Veyra" })).toHaveAttribute("href", "/home");
-    expect(screen.getByRole("navigation", { name: "Primary" })).toBeInTheDocument();
+    render(
+      <Header
+        brand="Veyra"
+        brandHref="/home"
+        navLabel="Primary"
+        items={items}
+      />
+    );
+    expect(screen.getByRole("link", { name: "Veyra" })).toHaveAttribute(
+      "href",
+      "/home"
+    );
+    expect(
+      screen.getByRole("navigation", { name: "Primary" })
+    ).toBeInTheDocument();
   });
 
   it("renders the actions slot", () => {
-    render(<Header brand="Veyra" actions={<button type="button">Sign in</button>} />);
+    render(
+      <Header brand="Veyra" actions={<button type="button">Sign in</button>} />
+    );
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
@@ -83,22 +105,39 @@ describe("Header", () => {
   });
 
   it("passes linkProps through to the link component", () => {
-    function PrefetchLink({ prefetch, ...props }: LinkProps & { prefetch?: boolean }) {
+    function PrefetchLink({
+      prefetch,
+      ...props
+    }: LinkProps & { prefetch?: boolean }) {
       return <a data-prefetch={String(prefetch)} {...props} />;
     }
     render(
       <Header
         brand="Veyra"
-        items={[{ href: "/journal", label: "Journal", linkProps: { prefetch: false } }]}
+        items={[
+          {
+            href: "/journal",
+            label: "Journal",
+            linkProps: { prefetch: false },
+          },
+        ]}
         linkComponent={PrefetchLink}
-      />,
+      />
     );
-    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("data-prefetch", "false");
+    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute(
+      "data-prefetch",
+      "false"
+    );
   });
 
   it("types linkProps from the link component", () => {
-    // @ts-expect-error a plain <a> has no prefetch prop
-    render(<Header brand="Veyra" items={[{ href: "/j", label: "J", linkProps: { prefetch: false } }]} />);
+    render(
+      <Header
+        brand="Veyra"
+        // @ts-expect-error a plain <a> has no prefetch prop
+        items={[{ href: "/j", label: "J", linkProps: { prefetch: false } }]}
+      />
+    );
     expect(screen.getByRole("link", { name: "J" })).toBeInTheDocument();
   });
 
@@ -118,11 +157,30 @@ describe("Header", () => {
     ];
 
     it("moves the nav to its own full-width row below sm, keeping the actions from shrinking", () => {
-      render(<Header brand="Phase" items={threeItems} actions={<button type="button">Sign in</button>} />);
+      render(
+        <Header
+          brand="Phase"
+          items={threeItems}
+          actions={<button type="button">Sign in</button>}
+        />
+      );
       const header = screen.getByRole("banner");
-      expect(header).toHaveClass("flex-wrap", "px-4", "gap-x-3", "sm:flex-nowrap", "sm:px-6", "sm:gap-x-6");
+      expect(header).toHaveClass(
+        "flex-wrap",
+        "px-4",
+        "gap-x-3",
+        "sm:flex-nowrap",
+        "sm:px-6",
+        "sm:gap-x-6"
+      );
       const nav = screen.getByRole("navigation", { name: "Main" });
-      expect(nav).toHaveClass("order-last", "w-full", "overflow-x-auto", "sm:order-none", "sm:w-auto");
+      expect(nav).toHaveClass(
+        "order-last",
+        "w-full",
+        "overflow-x-auto",
+        "sm:order-none",
+        "sm:w-auto"
+      );
       // Only the nav's visual row changes; the DOM and tab order is covered by the Tab test above.
       const signIn = screen.getByRole("button", { name: "Sign in" });
       expect(signIn.parentElement).toHaveClass("shrink-0");
@@ -135,7 +193,10 @@ describe("Header", () => {
         expect(link).toHaveClass("whitespace-nowrap", "min-h-11");
         expect(link.closest("li")).toHaveClass("shrink-0");
       }
-      expect(screen.getByRole("link", { name: "Phase" })).toHaveClass("min-h-11", "shrink-0");
+      expect(screen.getByRole("link", { name: "Phase" })).toHaveClass(
+        "min-h-11",
+        "shrink-0"
+      );
     });
 
     it("renders no actions wrapper when there are no actions", () => {

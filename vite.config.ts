@@ -10,9 +10,15 @@ const browserTests = ["src/test/browser/**/*.test.{ts,tsx}"];
 const visualTests = ["src/test/visual/**/*.test.{ts,tsx}"];
 
 // `commands.setReducedMotion(true)` in a browser test: emulates `prefers-reduced-motion: reduce`.
-const setReducedMotion: BrowserCommand<[reduce: boolean]> = async (context, reduce) => {
-  if (context.provider.name !== "playwright") throw new Error("setReducedMotion needs the Playwright provider");
-  await context.page.emulateMedia({ reducedMotion: reduce ? "reduce" : "no-preference" });
+const setReducedMotion: BrowserCommand<[reduce: boolean]> = async (
+  context,
+  reduce
+) => {
+  if (context.provider.name !== "playwright")
+    throw new Error("setReducedMotion needs the Playwright provider");
+  await context.page.emulateMedia({
+    reducedMotion: reduce ? "reduce" : "no-preference",
+  });
 };
 
 // Headless Chromium through Playwright, shared by the projects that need a real browser
@@ -45,7 +51,11 @@ export default defineConfig({
       // pass axe (`a11y.test: "error"` in .storybook/preview.ts) and its `play` function.
       {
         extends: true,
-        plugins: [storybookTest({ configDir: fileURLToPath(new URL("./.storybook", import.meta.url)) })],
+        plugins: [
+          storybookTest({
+            configDir: fileURLToPath(new URL("./.storybook", import.meta.url)),
+          }),
+        ],
         test: { name: "storybook", browser: browser() },
       },
       // src/test/browser/: tests that need a real browser, e.g. real key presses.
@@ -78,7 +88,10 @@ export default defineConfig({
             expect: {
               toMatchScreenshot: {
                 comparatorName: "pixelmatch",
-                comparatorOptions: { threshold: 0, allowedMismatchedPixelRatio: 0 },
+                comparatorOptions: {
+                  threshold: 0,
+                  allowedMismatchedPixelRatio: 0,
+                },
               },
             },
           },
@@ -90,7 +103,12 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/*.stories.tsx", "src/**/*.test.{ts,tsx}", "src/docs/**", "src/test/**"],
+      exclude: [
+        "src/**/*.stories.tsx",
+        "src/**/*.test.{ts,tsx}",
+        "src/docs/**",
+        "src/test/**",
+      ],
       reporter: ["text", "html"],
       thresholds: {
         lines: 95,
