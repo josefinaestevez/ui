@@ -1,4 +1,4 @@
-# Code review: `@josefinaestevez/ui` v0.1.0
+# Codebase audit: `@josefinaestevez/ui` v0.1.0
 
 2026-12-05, commit `2f97c89` (source is the same as `origin/main`; the branch adds commands and docs). Analysis only.
 
