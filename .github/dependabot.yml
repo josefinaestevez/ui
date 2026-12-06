@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # Workflow actions (actions/checkout, lychee-action, ...).
+  # Workflow actions (actions/checkout, setup-node, changesets/action, ...).
   - package-ecosystem: github-actions
     directory: /
     schedule:
