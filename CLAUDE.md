@@ -7,7 +7,7 @@
 - TypeScript, React 19, Tailwind CSS 4 (`@theme` in `src/styles/theme.css`).
 - Variants with `class-variance-authority`; classes merged with `cn()` (`clsx` + `tailwind-merge`, `src/utils/cn.ts`).
 - Built with tsup (ESM only, unbundled, `.d.ts` emitted, `"use client"` preserved).
-- Vitest + Testing Library (jsdom), Storybook 10 with the Vitest and a11y addons (stories run as tests in Chromium via Playwright), ESLint (flat config).
+- Vitest + Testing Library (jsdom), Storybook 11 with the Vitest and a11y addons (stories run as tests in Chromium via Playwright), ESLint (flat config).
 - Releases with Changesets, published to npm from `.github/workflows/release.yml`.
 
 ## Run, test, build
