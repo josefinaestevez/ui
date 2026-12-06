@@ -21,6 +21,7 @@ jobs:
   # third-party fixture app and a browser, which must not see the release job's tokens.
   check-package:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -40,6 +41,7 @@ jobs:
 
   release:
     needs: check-package
+    timeout-minutes: 15
     # A manual run from another branch must not version or publish it.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
