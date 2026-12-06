@@ -3,7 +3,6 @@ name: CI
 # Pull requests only: the Release workflow re-checks the package on main.
 on:
   pull_request:
-    paths-ignore: ["**.md", "docs/**"]
 
 permissions:
   contents: read
