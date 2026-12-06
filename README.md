@@ -10,7 +10,7 @@ What's inside:
 
 - `theme.css`: the `arcana` colour palette, font stacks, animations and base styles as a Tailwind 4 `@theme`
 - `fonts.css`: self-hosted Cormorant Garamond and Inter (optional)
-- Components: `Button`, `Card`, `Dialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`
+- Components: `Button`, `Card`, `Dialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`, `NotFound`
 
 The components carry no routing, auth or data logic. Links are rendered through an injectable `linkComponent`, so the package works with Next.js without depending on it. `AUDIT.md` explains how the two apps were reconciled.
 
@@ -105,7 +105,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner` and `TextField` have no client-side state and render in Server Components. `Button`, `Dialog` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher` and `Dialog` need a function (`onChange`, `onOpenChange`), so render them from a Client Component. `buttonVariants`, `cardVariants` and `inputVariants` are plain functions, callable in Server Components.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField` and `NotFound` have no client-side state and render in Server Components. `Button`, `Dialog` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher` and `Dialog` need a function (`onChange`, `onOpenChange`), so render them from a Client Component. `buttonVariants`, `cardVariants` and `inputVariants` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
