@@ -78,7 +78,7 @@ Phase's QA measured 15 px header links, 16 px language buttons and 20 px disclos
 
 ```ts
 // NavLink, Footer links, language buttons
-"inline-flex min-h-11 items-center";
+"inline-flex min-h-11 items-center"
 // Disclosure: move px-5 py-4 from the card variant onto <summary> and the content
 ```
 

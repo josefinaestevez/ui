@@ -204,7 +204,7 @@ import { Card, Disclosure } from "@josefinaestevez/ui";
   <Disclosure summary="Terms in this card" className="mt-4">
     <dl>…</dl>
   </Disclosure>
-</Card>;
+</Card>
 ```
 
 To make a whole card a link, style the link with `cardVariants`: `<Link href="/journal" className={cardVariants({ className: "focus-ring block hover:border-arcana-accent/30" })}>`.
@@ -292,7 +292,7 @@ Every component merges its `className` with [tailwind-merge](https://github.com/
 ```tsx
 import { cn } from "@josefinaestevez/ui";
 
-<div className={cn("rounded-md px-6 py-3", isCompact && "px-4")} />;
+<div className={cn("rounded-md px-6 py-3", isCompact && "px-4")} />
 ```
 
 ## Development
