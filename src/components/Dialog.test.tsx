@@ -11,17 +11,11 @@ import { Dialog, type DialogProps } from "./Dialog.js";
  * restore. Top-layer inertness, the backdrop, the scroll lock and the animation need a real
  * browser (Storybook).
  */
-const FOCUSABLE =
-  "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
-const escapeListeners = new WeakMap<
-  HTMLDialogElement,
-  (event: KeyboardEvent) => void
->();
+const FOCUSABLE = "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
+const escapeListeners = new WeakMap<HTMLDialogElement, (event: KeyboardEvent) => void>();
 
 beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function showModal(
-    this: HTMLDialogElement
-  ) {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
     if (this.open) return;
     this.setAttribute("open", "");
     const onKeyDown = (event: KeyboardEvent) => {
@@ -39,8 +33,7 @@ beforeAll(() => {
     const onKeyDown = escapeListeners.get(this);
     if (onKeyDown) this.ownerDocument.removeEventListener("keydown", onKeyDown);
     // A closed dialog is display: none, so focus can't stay in it.
-    if (this.contains(document.activeElement))
-      (document.activeElement as HTMLElement).blur();
+    if (this.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     this.dispatchEvent(new Event("close"));
   };
 });
@@ -57,12 +50,7 @@ type HarnessProps = Partial<DialogProps> & {
   onChange?: (open: boolean) => void;
 };
 
-function Harness({
-  initialOpen = false,
-  onChange,
-  children,
-  ...props
-}: HarnessProps) {
+function Harness({ initialOpen = false, onChange, children, ...props }: HarnessProps) {
   const [open, setOpen] = useState(initialOpen);
   return (
     <>
@@ -107,12 +95,8 @@ describe("Dialog", () => {
     const dialog = await openDialog(user);
     expect(dialog).toHaveAttribute("open");
     expect(dialog).toHaveAccessibleName("Welcome back");
-    expect(dialog).toHaveAccessibleDescription(
-      "Sign in to access your journal"
-    );
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Welcome back" })
-    ).toBeInTheDocument();
+    expect(dialog).toHaveAccessibleDescription("Sign in to access your journal");
+    expect(screen.getByRole("heading", { level: 2, name: "Welcome back" })).toBeInTheDocument();
   });
 
   it("has no aria-describedby without a description", async () => {
@@ -152,9 +136,7 @@ describe("Dialog", () => {
     );
     await user.keyboard("{Escape}");
     expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(screen.getByRole("dialog", { name: "Saving" })).toHaveAttribute(
-      "open"
-    );
+    expect(screen.getByRole("dialog", { name: "Saving" })).toHaveAttribute("open");
   });
 
   it("closes from the close button, which has an accessible name", async () => {
@@ -170,9 +152,7 @@ describe("Dialog", () => {
     const user = userEvent.setup();
     render(<Harness showCloseButton={false} />);
     await openDialog(user);
-    expect(
-      screen.queryByRole("button", { name: "Close" })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
   });
 
   it("closes when a form with method=dialog is submitted", async () => {
@@ -229,16 +209,10 @@ describe("Dialog", () => {
   describe("backdrop clicks", () => {
     // jsdom has no layout: give the dialog a box at (100, 100)–(300, 300).
     function placeDialog(dialog: HTMLElement) {
-      dialog.getBoundingClientRect = () =>
-        DOMRect.fromRect({ x: 100, y: 100, width: 200, height: 200 });
+      dialog.getBoundingClientRect = () => DOMRect.fromRect({ x: 100, y: 100, width: 200, height: 200 });
     }
 
-    async function clickAt(
-      user: ReturnType<typeof userEvent.setup>,
-      target: Element,
-      x: number,
-      y: number
-    ) {
+    async function clickAt(user: ReturnType<typeof userEvent.setup>, target: Element, x: number, y: number) {
       await user.pointer({
         keys: "[MouseLeft]",
         target,
@@ -314,9 +288,7 @@ describe("Dialog", () => {
     }
     render(<Conditional />);
     await openDialog(user);
-    expect(
-      screen.getByRole("button", { name: "Continue with Google" })
-    ).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Continue with Google" })).toHaveFocus();
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign in" })).toHaveFocus();
@@ -359,15 +331,11 @@ describe("Dialog", () => {
     // A file input fires a bubbling `cancel` when its picker is dismissed; a nested dialog's
     // events reach this one's handlers through React.
     act(() => {
-      input.dispatchEvent(
-        new Event("cancel", { bubbles: true, cancelable: true })
-      );
+      input.dispatchEvent(new Event("cancel", { bubbles: true, cancelable: true }));
       input.dispatchEvent(new Event("close", { bubbles: true }));
     });
     expect(onOpenChange).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog", { name: "Upload" })).toHaveAttribute(
-      "open"
-    );
+    expect(screen.getByRole("dialog", { name: "Upload" })).toHaveAttribute("open");
   });
 
   it("reports a cancel it can't prevent once, from the close that follows", () => {
@@ -440,26 +408,19 @@ describe("Dialog", () => {
     render(
       <>
         <p id="warn">This can't be undone</p>
-        <Dialog
-          open
-          title="Delete?"
-          description="Your journal entry"
-          aria-describedby="warn"
-          onOpenChange={() => {}}
-        />
+        <Dialog open title="Delete?" description="Your journal entry" aria-describedby="warn" onOpenChange={() => {}} />
       </>
     );
-    expect(
-      screen.getByRole("dialog", { name: "Delete?" })
-    ).toHaveAccessibleDescription("Your journal entry This can't be undone");
+    expect(screen.getByRole("dialog", { name: "Delete?" })).toHaveAccessibleDescription(
+      "Your journal entry This can't be undone"
+    );
   });
 
   it("lets onClick veto a backdrop close with preventDefault", async () => {
     const user = userEvent.setup();
     render(<Harness onClick={(event) => event.preventDefault()} />);
     const dialog = await openDialog(user);
-    dialog.getBoundingClientRect = () =>
-      DOMRect.fromRect({ x: 100, y: 100, width: 200, height: 200 });
+    dialog.getBoundingClientRect = () => DOMRect.fromRect({ x: 100, y: 100, width: 200, height: 200 });
     await user.pointer({
       keys: "[MouseLeft]",
       target: dialog,
@@ -470,16 +431,7 @@ describe("Dialog", () => {
 
   it("forwards its ref, passes other props and merges className last", () => {
     const ref = { current: null as HTMLDialogElement | null };
-    render(
-      <Dialog
-        ref={ref}
-        open
-        title="Hi"
-        onOpenChange={() => {}}
-        className="max-w-lg p-4"
-        data-testid="d"
-      />
-    );
+    render(<Dialog ref={ref} open title="Hi" onOpenChange={() => {}} className="max-w-lg p-4" data-testid="d" />);
     const dialog = screen.getByRole("dialog", { name: "Hi" });
     expect(ref.current).toBe(dialog);
     expect(dialog).toHaveAttribute("data-testid", "d");

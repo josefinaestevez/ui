@@ -8,11 +8,7 @@ const languages = [
   { code: "es", label: "ES", name: "Español" },
 ] as const;
 
-function ControlledSwitcher({
-  onChange,
-}: {
-  onChange?: (code: string) => void;
-}) {
+function ControlledSwitcher({ onChange }: { onChange?: (code: string) => void }) {
   const [value, setValue] = useState("en");
   return (
     <LanguageSwitcher
@@ -28,38 +24,19 @@ function ControlledSwitcher({
 
 describe("LanguageSwitcher", () => {
   it("exposes a labelled group with the current language pressed", () => {
-    render(
-      <LanguageSwitcher
-        languages={languages}
-        value="es"
-        onChange={() => {}}
-        label="Idioma"
-      />
-    );
+    render(<LanguageSwitcher languages={languages} value="es" onChange={() => {}} label="Idioma" />);
     expect(screen.getByRole("group", { name: "Idioma" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "ES Español" })).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    );
-    expect(screen.getByRole("button", { name: "EN English" })).toHaveAttribute(
-      "aria-pressed",
-      "false"
-    );
+    expect(screen.getByRole("button", { name: "ES Español" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "EN English" })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("starts each accessible name with the visible text", () => {
-    render(
-      <LanguageSwitcher languages={languages} value="en" onChange={() => {}} />
-    );
+    render(<LanguageSwitcher languages={languages} value="en" onChange={() => {}} />);
     for (const button of screen.getAllByRole("button")) {
       expect(button).not.toHaveAttribute("aria-label");
     }
-    expect(screen.getByRole("button", { name: /^EN\b/ })).toHaveTextContent(
-      "EN"
-    );
-    expect(screen.getByRole("button", { name: /^ES\b/ })).toHaveTextContent(
-      "ES"
-    );
+    expect(screen.getByRole("button", { name: /^EN\b/ })).toHaveTextContent("EN");
+    expect(screen.getByRole("button", { name: /^ES\b/ })).toHaveTextContent("ES");
   });
 
   it("moves the pressed state with Enter and Space, keeping focus on the chosen button", async () => {
@@ -85,50 +62,24 @@ describe("LanguageSwitcher", () => {
   });
 
   it("leaves the pressed state to the parent (controlled)", async () => {
-    render(
-      <LanguageSwitcher languages={languages} value="en" onChange={() => {}} />
-    );
+    render(<LanguageSwitcher languages={languages} value="en" onChange={() => {}} />);
     await userEvent.click(screen.getByRole("button", { name: "ES Español" }));
-    expect(screen.getByRole("button", { name: "EN English" })).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    );
-    expect(screen.getByRole("button", { name: "ES Español" })).toHaveAttribute(
-      "aria-pressed",
-      "false"
-    );
+    expect(screen.getByRole("button", { name: "EN English" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "ES Español" })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("follows a new value from the parent", () => {
-    const { rerender } = render(
-      <LanguageSwitcher languages={languages} value="en" onChange={() => {}} />
-    );
-    rerender(
-      <LanguageSwitcher languages={languages} value="es" onChange={() => {}} />
-    );
-    expect(screen.getByRole("button", { name: "ES Español" })).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    );
-    expect(screen.getByRole("button", { name: "EN English" })).toHaveAttribute(
-      "aria-pressed",
-      "false"
-    );
+    const { rerender } = render(<LanguageSwitcher languages={languages} value="en" onChange={() => {}} />);
+    rerender(<LanguageSwitcher languages={languages} value="es" onChange={() => {}} />);
+    expect(screen.getByRole("button", { name: "ES Español" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "EN English" })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("uses the default group label and marks each button with its language", () => {
-    render(
-      <LanguageSwitcher languages={languages} value="en" onChange={() => {}} />
-    );
+    render(<LanguageSwitcher languages={languages} value="en" onChange={() => {}} />);
     const group = screen.getByRole("group", { name: "Language" });
-    expect(screen.getByRole("button", { name: "EN English" })).toHaveAttribute(
-      "lang",
-      "en"
-    );
-    expect(screen.getByRole("button", { name: "ES Español" })).toHaveAttribute(
-      "lang",
-      "es"
-    );
+    expect(screen.getByRole("button", { name: "EN English" })).toHaveAttribute("lang", "en");
+    expect(screen.getByRole("button", { name: "ES Español" })).toHaveAttribute("lang", "es");
     expect(
       within(group)
         .getAllByRole("button")
@@ -141,13 +92,7 @@ describe("LanguageSwitcher", () => {
   });
 
   it("only drops the visible text from the name at a word boundary", () => {
-    render(
-      <LanguageSwitcher
-        languages={[{ code: "en", label: "EN", name: "Enya" }]}
-        value="en"
-        onChange={() => {}}
-      />
-    );
+    render(<LanguageSwitcher languages={[{ code: "en", label: "EN", name: "Enya" }]} value="en" onChange={() => {}} />);
     expect(screen.getByRole("button", { name: "EN Enya" })).toBeInTheDocument();
   });
 
@@ -173,41 +118,26 @@ describe("LanguageSwitcher", () => {
         onChange={() => {}}
       />
     );
-    expect(
-      screen.getByRole("button", { name: "English (US)" })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "EN English (UK)" })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "English (US)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "EN English (UK)" })).toBeInTheDocument();
   });
 
   it("calls onChange on click", async () => {
     const onChange = vi.fn();
-    render(
-      <LanguageSwitcher languages={languages} value="en" onChange={onChange} />
-    );
+    render(<LanguageSwitcher languages={languages} value="en" onChange={onChange} />);
     await userEvent.click(screen.getByRole("button", { name: "ES Español" }));
     expect(onChange).toHaveBeenCalledWith("es");
   });
 
   it("lets className replace the conflicting base classes", () => {
-    render(
-      <LanguageSwitcher
-        languages={languages}
-        value="en"
-        onChange={() => {}}
-        className="gap-3"
-      />
-    );
+    render(<LanguageSwitcher languages={languages} value="en" onChange={() => {}} className="gap-3" />);
     const group = screen.getByRole("group", { name: "Language" });
     expect(group).toHaveClass("flex", "gap-3");
     expect(group).not.toHaveClass("gap-2");
   });
 
   it("gives each language button a 44px touch target", () => {
-    render(
-      <LanguageSwitcher languages={languages} value="en" onChange={() => {}} />
-    );
+    render(<LanguageSwitcher languages={languages} value="en" onChange={() => {}} />);
     for (const button of screen.getAllByRole("button")) {
       expect(button).toHaveClass("min-h-11", "min-w-11");
     }

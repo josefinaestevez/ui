@@ -27,9 +27,7 @@ describe("Dialog in a real browser", () => {
     await openSignIn();
     expect(screen.getByRole("textbox", { name: "Email" })).toHaveFocus();
     await userEvent.tab();
-    expect(
-      screen.getByRole("button", { name: "Create account" })
-    ).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Create account" })).toHaveFocus();
     await userEvent.tab();
     expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
   });
@@ -48,18 +46,11 @@ describe("Dialog in a real browser", () => {
     trigger.focus();
     expect(trigger).not.toHaveFocus();
     const rect = trigger.getBoundingClientRect();
-    expect(
-      document.elementFromPoint(
-        rect.x + rect.width / 2,
-        rect.y + rect.height / 2
-      )
-    ).toBe(dialog);
+    expect(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)).toBe(dialog);
     expect(getComputedStyle(document.documentElement).overflow).toBe("hidden");
 
     await userEvent.keyboard("{Escape}");
-    await expect
-      .poll(() => getComputedStyle(document.documentElement).overflow)
-      .not.toBe("hidden");
+    await expect.poll(() => getComputedStyle(document.documentElement).overflow).not.toBe("hidden");
   });
 
   test("a click on the backdrop closes it, a click on the panel doesn't", async () => {

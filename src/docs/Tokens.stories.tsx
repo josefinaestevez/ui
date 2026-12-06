@@ -42,10 +42,7 @@ export const Colors: Story = {
   render: () => (
     <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
       {colors.map((color) => (
-        <div
-          key={color.name}
-          className="flex items-center gap-4 rounded-xl border border-arcana-accent/15 p-4"
-        >
+        <div key={color.name} className="flex items-center gap-4 rounded-xl border border-arcana-accent/15 p-4">
           <div
             className="size-14 shrink-0 rounded-lg border border-arcana-mist/20"
             style={{ background: color.value }}
@@ -68,24 +65,15 @@ export const Typography: Story = {
         <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent">
           font-serif · Cormorant Garamond
         </p>
-        <p className="font-serif text-5xl font-light text-arcana-parchment">
-          What&apos;s moving in your sky
-        </p>
-        <p className="font-serif text-2xl text-arcana-parchment">
-          Tarot for self-reflection
-        </p>
+        <p className="font-serif text-5xl font-light text-arcana-parchment">What&apos;s moving in your sky</p>
+        <p className="font-serif text-2xl text-arcana-parchment">Tarot for self-reflection</p>
       </section>
       <section>
-        <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent">
-          font-sans · Inter
-        </p>
+        <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent">font-sans · Inter</p>
         <p className="font-sans text-lg text-arcana-mist">
-          Understand the planetary transits active in your life right now,
-          explained in plain language.
+          Understand the planetary transits active in your life right now, explained in plain language.
         </p>
-        <p className="font-sans text-xs uppercase tracking-widest text-arcana-muted">
-          Navigation · Labels
-        </p>
+        <p className="font-sans text-xs uppercase tracking-widest text-arcana-muted">Navigation · Labels</p>
       </section>
     </div>
   ),
@@ -97,9 +85,7 @@ export const Motion: Story = {
   render: () => (
     <div className="flex items-center gap-12 font-sans text-xs text-arcana-mist">
       <div className="flex flex-col items-center gap-3">
-        <span className="animate-pulse-glow font-serif text-5xl text-arcana-accent">
-          ✦
-        </span>
+        <span className="animate-pulse-glow font-serif text-5xl text-arcana-accent">✦</span>
         animate-pulse-glow
       </div>
       <div className="flex flex-col items-center gap-3">
@@ -108,10 +94,7 @@ export const Motion: Story = {
       </div>
       <div className="flex flex-col items-center gap-3">
         <div className="relative h-20 w-14 overflow-hidden">
-          <span
-            aria-hidden
-            className="animate-float-down absolute left-1/2 top-0 -translate-x-1/2 text-arcana-accent"
-          >
+          <span aria-hidden className="animate-float-down absolute left-1/2 top-0 -translate-x-1/2 text-arcana-accent">
             ✦
           </span>
         </div>

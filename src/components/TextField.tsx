@@ -1,10 +1,5 @@
 import { cva } from "class-variance-authority";
-import {
-  forwardRef,
-  useId,
-  type InputHTMLAttributes,
-  type ReactNode,
-} from "react";
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "../utils/cn.js";
 import { isPresent } from "../utils/isPresent.js";
 
@@ -25,10 +20,7 @@ export function inputVariants(props?: Parameters<typeof inputStyles>[0]) {
   return cn(inputStyles(props));
 }
 
-export interface TextFieldProps extends Omit<
-  InputHTMLAttributes<HTMLInputElement>,
-  "className" | "children"
-> {
+export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "children"> {
   /** Visible label, linked to the input. Put "(optional)" text here if the app marks optional fields. */
   label: ReactNode;
   /**
@@ -59,80 +51,53 @@ export interface TextFieldProps extends Omit<
  * wrapper. Has no client-side state, so it renders in Server Components (pass event handlers
  * such as `onChange` from a Client Component).
  */
-export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
-  function TextField(
-    {
-      label,
-      hideLabel = false,
-      hint,
-      error,
-      className,
-      inputClassName,
-      id,
-      required,
-      ...props
-    },
-    ref
-  ) {
-    const generatedId = useId();
-    // `||`, not `??`: an empty id would break the label link and the hint and error ids.
-    const inputId = id || generatedId;
-    // Generated, not built from a caller's id, which may contain spaces (aria-describedby is a list).
-    const hintId = `${generatedId}-hint`;
-    const errorId = `${generatedId}-error`;
-    const hasHint = isPresent(hint);
-    const hasError = isPresent(error);
-    // The error comes first (also on screen) so it is announced before the hint; a caller's ids are kept.
-    const describedBy =
-      [hasError && errorId, hasHint && hintId, props["aria-describedby"]]
-        .filter(Boolean)
-        .join(" ") || undefined;
-    return (
-      <div className={className}>
-        <label
-          htmlFor={inputId}
-          className={
-            hideLabel
-              ? "sr-only"
-              : "mb-1.5 block font-sans text-sm text-arcana-mist"
-          }
-        >
-          {label}
-          {required && (
-            // Decorative: the native `required` already tells assistive tech.
-            <span aria-hidden="true" className="ml-1 text-arcana-accent">
-              *
-            </span>
-          )}
-        </label>
-        <input
-          {...props}
-          ref={ref}
-          id={inputId}
-          required={required}
-          aria-invalid={hasError || props["aria-invalid"] || undefined}
-          aria-describedby={describedBy}
-          className={inputVariants({ className: inputClassName })}
-        />
-        {/* divs, not p, so a hint or error can contain block elements. The error comes first,
+export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
+  { label, hideLabel = false, hint, error, className, inputClassName, id, required, ...props },
+  ref
+) {
+  const generatedId = useId();
+  // `||`, not `??`: an empty id would break the label link and the hint and error ids.
+  const inputId = id || generatedId;
+  // Generated, not built from a caller's id, which may contain spaces (aria-describedby is a list).
+  const hintId = `${generatedId}-hint`;
+  const errorId = `${generatedId}-error`;
+  const hasHint = isPresent(hint);
+  const hasError = isPresent(error);
+  // The error comes first (also on screen) so it is announced before the hint; a caller's ids are kept.
+  const describedBy =
+    [hasError && errorId, hasHint && hintId, props["aria-describedby"]].filter(Boolean).join(" ") || undefined;
+  return (
+    <div className={className}>
+      <label htmlFor={inputId} className={hideLabel ? "sr-only" : "mb-1.5 block font-sans text-sm text-arcana-mist"}>
+        {label}
+        {required && (
+          // Decorative: the native `required` already tells assistive tech.
+          <span aria-hidden="true" className="ml-1 text-arcana-accent">
+            *
+          </span>
+        )}
+      </label>
+      <input
+        {...props}
+        ref={ref}
+        id={inputId}
+        required={required}
+        aria-invalid={hasError || props["aria-invalid"] || undefined}
+        aria-describedby={describedBy}
+        className={inputVariants({ className: inputClassName })}
+      />
+      {/* divs, not p, so a hint or error can contain block elements. The error comes first,
           matching the aria-describedby order. */}
-        {hasError && (
-          <div
-            id={errorId}
-            className="mt-1.5 font-sans text-sm text-arcana-danger"
-          >
-            {error}
-          </div>
-        )}
-        {hasHint && (
-          <div
-            id={hintId}
-            className="mt-1.5 font-sans text-xs text-arcana-muted"
-          >
-            {hint}
-          </div>
-        )}
-      </div>
-    );
-  }
-);
+      {hasError && (
+        <div id={errorId} className="mt-1.5 font-sans text-sm text-arcana-danger">
+          {error}
+        </div>
+      )}
+      {hasHint && (
+        <div id={hintId} className="mt-1.5 font-sans text-xs text-arcana-muted">
+          {hint}
+        </div>
+      )}
+    </div>
+  );
+});

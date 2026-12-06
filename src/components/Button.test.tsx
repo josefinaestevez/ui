@@ -9,12 +9,7 @@ describe("Button", () => {
     render(<Button>Begin</Button>);
     const button = screen.getByRole("button", { name: "Begin" });
     expect(button).toHaveAttribute("type", "button");
-    expect(button).toHaveClass(
-      "bg-arcana-accent",
-      "px-6",
-      "py-3",
-      "rounded-md"
-    );
+    expect(button).toHaveClass("bg-arcana-accent", "px-6", "py-3", "rounded-md");
     expect(button).not.toHaveClass("rounded-full");
   });
 
@@ -76,9 +71,7 @@ describe("Button", () => {
 
   it("does not submit its form when disabled, by click or Enter in a field", async () => {
     const user = userEvent.setup();
-    const onSubmit = vi.fn((event: { preventDefault: () => void }) =>
-      event.preventDefault()
-    );
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     render(
       <form onSubmit={onSubmit}>
         <label>
@@ -90,10 +83,7 @@ describe("Button", () => {
         </Button>
       </form>
     );
-    await user.type(
-      screen.getByRole("textbox", { name: "Email" }),
-      "a@b.co{Enter}"
-    );
+    await user.type(screen.getByRole("textbox", { name: "Email" }), "a@b.co{Enter}");
     await user.click(screen.getByRole("button", { name: "Send" }));
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -134,9 +124,7 @@ describe("Button", () => {
 
   it("does not submit its form while loading, by click, keyboard or Enter in a field", async () => {
     const user = userEvent.setup();
-    const onSubmit = vi.fn((event: { preventDefault: () => void }) =>
-      event.preventDefault()
-    );
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     render(
       <form onSubmit={onSubmit}>
         <label>
@@ -148,10 +136,7 @@ describe("Button", () => {
         </Button>
       </form>
     );
-    await user.type(
-      screen.getByRole("textbox", { name: "Email" }),
-      "a@b.co{Enter}"
-    );
+    await user.type(screen.getByRole("textbox", { name: "Email" }), "a@b.co{Enter}");
     await user.tab();
     expect(screen.getByRole("button", { name: "Send" })).toHaveFocus();
     await user.keyboard("{Enter}");
@@ -171,16 +156,11 @@ describe("Button", () => {
     const button = screen.getByRole("button", { name: "Save" });
     // The spinner is decorative here: the button's name stays its text and aria-busy carries the state.
     expect(within(button).queryByRole("img")).not.toBeInTheDocument();
-    expect(within(button).getByRole("img", { hidden: true })).toHaveAttribute(
-      "aria-hidden",
-      "true"
-    );
+    expect(within(button).getByRole("img", { hidden: true })).toHaveAttribute("aria-hidden", "true");
     rerender(<Button onClick={onClick}>Save</Button>);
     expect(button).not.toHaveAttribute("aria-busy");
     expect(button).not.toHaveAttribute("aria-disabled");
-    expect(
-      within(button).queryByRole("img", { hidden: true })
-    ).not.toBeInTheDocument();
+    expect(within(button).queryByRole("img", { hidden: true })).not.toBeInTheDocument();
     await user.click(button);
     button.focus();
     await user.keyboard("{Enter}");
@@ -190,9 +170,7 @@ describe("Button", () => {
 
   it("submits its form by keyboard when enabled", async () => {
     const user = userEvent.setup();
-    const onSubmit = vi.fn((event: { preventDefault: () => void }) =>
-      event.preventDefault()
-    );
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     render(
       <form onSubmit={onSubmit}>
         <Button type="submit">Send</Button>
@@ -210,10 +188,7 @@ describe("Button", () => {
         Saving
       </Button>
     );
-    expect(screen.getByRole("button", { name: "Saving" })).toHaveAttribute(
-      "aria-disabled",
-      "true"
-    );
+    expect(screen.getByRole("button", { name: "Saving" })).toHaveAttribute("aria-disabled", "true");
   });
 
   it("is reached with Tab and shows the shared focus ring", async () => {
@@ -246,9 +221,7 @@ describe("Button", () => {
 
   it("does not submit its form with aria-disabled, by click, keyboard or Enter in a field", async () => {
     const user = userEvent.setup();
-    const onSubmit = vi.fn((event: { preventDefault: () => void }) =>
-      event.preventDefault()
-    );
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     render(
       <form onSubmit={onSubmit}>
         <label>
@@ -260,10 +233,7 @@ describe("Button", () => {
         </Button>
       </form>
     );
-    await user.type(
-      screen.getByRole("textbox", { name: "Email" }),
-      "a@b.co{Enter}"
-    );
+    await user.type(screen.getByRole("textbox", { name: "Email" }), "a@b.co{Enter}");
     await user.tab();
     expect(screen.getByRole("button", { name: "Send" })).toHaveFocus();
     await user.keyboard("{Enter}");
@@ -298,14 +268,7 @@ describe("Button", () => {
       size: "sm",
       className: "px-6 text-arcana-parchment",
     }).split(" ");
-    expect(classes).toEqual(
-      expect.arrayContaining([
-        "px-6",
-        "py-2",
-        "text-xs",
-        "text-arcana-parchment",
-      ])
-    );
+    expect(classes).toEqual(expect.arrayContaining(["px-6", "py-2", "text-xs", "text-arcana-parchment"]));
     expect(classes).not.toContain("px-4");
     expect(classes).not.toContain("text-arcana-ink");
   });

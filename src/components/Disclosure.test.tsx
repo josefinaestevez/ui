@@ -1,11 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  createRef,
-  isValidElement,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import { createRef, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Disclosure } from "./Disclosure.js";
 
@@ -22,24 +17,13 @@ function emulateSummaryKeyboard() {
     target instanceof HTMLElement && target.localName === "summary";
   let spaceCancelled = false;
   const onKeyDown = (event: KeyboardEvent) => {
-    if (isSummary(event.target) && event.key === " ")
-      spaceCancelled = event.defaultPrevented;
+    if (isSummary(event.target) && event.key === " ") spaceCancelled = event.defaultPrevented;
   };
   const onKeyPress = (event: KeyboardEvent) => {
-    if (
-      isSummary(event.target) &&
-      event.key === "Enter" &&
-      !event.defaultPrevented
-    )
-      event.target.click();
+    if (isSummary(event.target) && event.key === "Enter" && !event.defaultPrevented) event.target.click();
   };
   const onKeyUp = (event: KeyboardEvent) => {
-    if (
-      isSummary(event.target) &&
-      event.key === " " &&
-      !event.defaultPrevented &&
-      !spaceCancelled
-    )
+    if (isSummary(event.target) && event.key === " " && !event.defaultPrevented && !spaceCancelled)
       event.target.click();
   };
   document.addEventListener("keydown", onKeyDown);
@@ -54,9 +38,7 @@ function emulateSummaryKeyboard() {
 
 describe("Disclosure", () => {
   it("renders a closed details element with the summary as its toggle", () => {
-    const { container } = render(
-      <Disclosure summary="How to read this">Aspects are angles.</Disclosure>
-    );
+    const { container } = render(<Disclosure summary="How to read this">Aspects are angles.</Disclosure>);
     const element = details(container);
     expect(element).not.toHaveAttribute("open");
     expect(screen.getByRole("group")).toBe(element);
@@ -66,9 +48,7 @@ describe("Disclosure", () => {
   });
 
   it("opens and closes natively when the summary is clicked, without React handlers", async () => {
-    const { container } = render(
-      <Disclosure summary="Terms">Orb: distance from exact.</Disclosure>
-    );
+    const { container } = render(<Disclosure summary="Terms">Orb: distance from exact.</Disclosure>);
     const element = details(container);
     await userEvent.click(screen.getByText("Terms"));
     expect(element.open).toBe(true);
@@ -161,31 +141,19 @@ describe("Disclosure", () => {
     const { container } = render(<Disclosure summary="Terms">Body</Disclosure>);
     const chevron = container.querySelector("summary svg");
     expect(chevron).toHaveAttribute("aria-hidden", "true");
-    expect(chevron).toHaveClass(
-      "[details[open]>summary>&]:rotate-180",
-      "motion-safe:transition-transform"
-    );
+    expect(chevron).toHaveClass("[details[open]>summary>&]:rotate-180", "motion-safe:transition-transform");
     expect(chevron).not.toHaveClass("transition-transform");
   });
 
   it("applies the card variant and forwards refs", () => {
     const ref = createRef<HTMLDetailsElement>();
     render(
-      <Disclosure
-        ref={ref}
-        variant="card"
-        summary="How to read this"
-        className="mb-6"
-      >
+      <Disclosure ref={ref} variant="card" summary="How to read this" className="mb-6">
         Body
       </Disclosure>
     );
     expect(ref.current).toBeInstanceOf(HTMLDetailsElement);
-    expect(ref.current).toHaveClass(
-      "rounded-xl",
-      "border-arcana-accent/10",
-      "mb-6"
-    );
+    expect(ref.current).toHaveClass("rounded-xl", "border-arcana-accent/10", "mb-6");
   });
 
   it("renders on the server as plain markup", () => {
@@ -194,9 +162,7 @@ describe("Disclosure", () => {
         Body
       </Disclosure>
     );
-    expect(html).toMatch(
-      /^<details name="glossary" open="" class="[^"]*">\s*<summary/
-    );
+    expect(html).toMatch(/^<details name="glossary" open="" class="[^"]*">\s*<summary/);
     expect(html).toContain("Body");
   });
 
@@ -213,8 +179,7 @@ describe("Disclosure", () => {
       if (Array.isArray(node)) return node.forEach(walk);
       if (!isValidElement(node)) return;
       const props = node.props as Record<string, unknown>;
-      for (const [key, value] of Object.entries(props))
-        if (typeof value === "function") functionProps.push(key);
+      for (const [key, value] of Object.entries(props)) if (typeof value === "function") functionProps.push(key);
       walk(props.children as ReactNode);
     };
     walk(renderDisclosure({ summary: "Terms", children: "Body" }, null));

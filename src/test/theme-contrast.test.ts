@@ -5,17 +5,11 @@ import { resolve } from "node:path";
 // components draw text on: the ink page, the accent tints used by Card (accent/5) and the
 // ghost Button hover (accent/10), and the danger Button hover (danger/10).
 // Vitest runs from the package root.
-const css = readFileSync(
-  resolve(process.cwd(), "src/styles/theme.css"),
-  "utf8"
-);
+const css = readFileSync(resolve(process.cwd(), "src/styles/theme.css"), "utf8");
 
 function token(name: string): string {
-  const match = css.match(
-    new RegExp(`--color-arcana-${name}:\\s*(#[0-9a-f]{6})`, "i")
-  );
-  if (!match?.[1])
-    throw new Error(`--color-arcana-${name} not found in theme.css`);
+  const match = css.match(new RegExp(`--color-arcana-${name}:\\s*(#[0-9a-f]{6})`, "i"));
+  if (!match?.[1]) throw new Error(`--color-arcana-${name} not found in theme.css`);
   return match[1];
 }
 
@@ -64,10 +58,7 @@ describe("theme contrast", () => {
     (name) => {
       const color = token(name);
       for (const [surface, background] of Object.entries(surfaces)) {
-        expect(
-          contrast(color, background),
-          `${name} on ${surface}`
-        ).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(color, background), `${name} on ${surface}`).toBeGreaterThanOrEqual(4.5);
       }
     }
   );

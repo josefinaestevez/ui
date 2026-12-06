@@ -7,10 +7,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher.js";
 
 const brand = (
   <>
-    <span
-      aria-hidden
-      className="text-lg text-arcana-accent/60 group-hover:text-arcana-accent"
-    >
+    <span aria-hidden className="text-lg text-arcana-accent/60 group-hover:text-arcana-accent">
       ✦
     </span>
     Veyra

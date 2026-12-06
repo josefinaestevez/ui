@@ -8,9 +8,7 @@ export interface HeaderNavItem<C extends LinkComponent = "a"> {
   label: ReactNode;
   active?: boolean;
   /** Extra props for the link component, e.g. `{ prefetch: false }` for `next/link`. */
-  linkProps?: Partial<
-    Omit<ComponentPropsWithoutRef<C>, "href" | "className" | "children">
-  >;
+  linkProps?: Partial<Omit<ComponentPropsWithoutRef<C>, "href" | "className" | "children">>;
 }
 
 export interface HeaderProps<C extends LinkComponent = "a"> {
@@ -58,10 +56,7 @@ export function Header<C extends LinkComponent = "a">({
         // The DOM (and tab) order stays brand, nav, actions at every width; only the visual
         // row changes below `sm`. Scrolls sideways only as a last resort (e.g. long translated
         // labels), so the page itself never overflows.
-        <nav
-          aria-label={navLabel}
-          className="order-last w-full overflow-x-auto sm:order-none sm:w-auto"
-        >
+        <nav aria-label={navLabel} className="order-last w-full overflow-x-auto sm:order-none sm:w-auto">
           {/* p-1 keeps the links' focus ring (2px offset + 2px ring) inside the scroll container's clip. */}
           <ul className="flex items-center gap-5 p-1 sm:gap-6">
             {items.map((item) => (
@@ -80,9 +75,7 @@ export function Header<C extends LinkComponent = "a">({
         </nav>
       )}
       {actions != null && typeof actions !== "boolean" ? (
-        <div className="flex shrink-0 items-center gap-3 sm:gap-6">
-          {actions}
-        </div>
+        <div className="flex shrink-0 items-center gap-3 sm:gap-6">{actions}</div>
       ) : null}
     </header>
   );

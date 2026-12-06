@@ -7,14 +7,7 @@ import tseslint from "typescript-eslint";
 
 export default defineConfig(
   {
-    ignores: [
-      "dist",
-      "storybook-static",
-      "coverage",
-      "node_modules",
-      "fixtures",
-      "!.storybook",
-    ],
+    ignores: ["dist", "storybook-static", "coverage", "node_modules", "fixtures", "!.storybook"],
   },
   js.configs.recommended,
   tseslint.configs.recommended,

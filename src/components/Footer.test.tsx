@@ -9,15 +9,8 @@ function TestLink(props: LinkProps) {
 
 describe("Footer", () => {
   it("renders internal links through the injected link component", () => {
-    render(
-      <Footer
-        links={[{ href: "/feedback", label: "Feedback" }]}
-        linkComponent={TestLink}
-      />
-    );
-    expect(screen.getByRole("link", { name: "Feedback" })).toHaveAttribute(
-      "data-router-link"
-    );
+    render(<Footer links={[{ href: "/feedback", label: "Feedback" }]} linkComponent={TestLink} />);
+    expect(screen.getByRole("link", { name: "Feedback" })).toHaveAttribute("data-router-link");
   });
 
   it("tabs through the slot, then the footer links, each with the focus ring", async () => {

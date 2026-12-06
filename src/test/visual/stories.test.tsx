@@ -1,8 +1,4 @@
-import {
-  composeStories,
-  type composeStory,
-  type Meta,
-} from "@storybook/react-vite";
+import { composeStories, type composeStory, type Meta } from "@storybook/react-vite";
 import { render } from "@testing-library/react";
 import { commands, page } from "vitest/browser";
 import preview from "../../../.storybook/preview.js";
@@ -56,12 +52,8 @@ afterEach(async () => {
 });
 
 /** The story's viewport global (e.g. Header's narrow screens), resolved from its options. */
-function storyViewport(story: {
-  parameters: Record<string, unknown>;
-  globals?: Record<string, unknown>;
-}) {
-  const global = story.globals?.viewport as
-    { value?: string; isRotated?: boolean } | undefined;
+function storyViewport(story: { parameters: Record<string, unknown>; globals?: Record<string, unknown> }) {
+  const global = story.globals?.viewport as { value?: string; isRotated?: boolean } | undefined;
   const value = global?.value;
   if (!value) return DEFAULT_VIEWPORT;
   const options = (
@@ -73,20 +65,14 @@ function storyViewport(story: {
   if (!styles) throw new Error(`Unknown viewport "${value}"`);
   const width = Number.parseInt(styles.width, 10);
   const height = Number.parseInt(styles.height, 10);
-  return global.isRotated
-    ? { width: height, height: width }
-    : { width, height };
+  return global.isRotated ? { width: height, height: width } : { width, height };
 }
 
 /** Mimics Storybook's `layout` parameter: fullscreen stories span the page, others get padding. */
 async function renderStory(Story: ComposedStory) {
   const visual = (Story.parameters.visual ?? {}) as VisualParameters;
   const fullscreen = Story.parameters.layout === "fullscreen";
-  const className = visual.page
-    ? "h-dvh w-full p-4"
-    : fullscreen
-      ? "w-full"
-      : "w-fit p-4";
+  const className = visual.page ? "h-dvh w-full p-4" : fullscreen ? "w-full" : "w-fit p-4";
   const { container } = render(
     <div data-testid="story" className={className}>
       <Story {...visual.args} />
@@ -103,16 +89,12 @@ function freezeAnimations() {
     const timing = animation.effect?.getComputedTiming();
     const duration = Number(timing?.duration ?? 0);
     animation.pause();
-    animation.currentTime =
-      (timing?.delay ?? 0) + Math.min(MOTION_FRAME, duration / 2);
+    animation.currentTime = (timing?.delay ?? 0) + Math.min(MOTION_FRAME, duration / 2);
   }
 }
 
 for (const [path, module] of Object.entries(modules)) {
-  const stories = Object.entries(composeStories(module, preview)) as [
-    string,
-    ComposedStory,
-  ][];
+  const stories = Object.entries(composeStories(module, preview)) as [string, ComposedStory][];
   describe(module.default.title ?? path, () => {
     for (const [name, Story] of stories) {
       // The story's own globals over its meta's (composed stories don't expose merged globals).
@@ -148,14 +130,9 @@ for (const [path, module] of Object.entries(modules)) {
           await commands.setReducedMotion(reduce);
           const story = await renderStory(Story);
           freezeAnimations();
-          await expect
-            .element(story)
-            .toMatchScreenshot(
-              `${reduce ? "reduced-motion" : "motion"}/${id}`,
-              {
-                screenshotOptions: { animations: "allow", caret: "hide" },
-              }
-            );
+          await expect.element(story).toMatchScreenshot(`${reduce ? "reduced-motion" : "motion"}/${id}`, {
+            screenshotOptions: { animations: "allow", caret: "hide" },
+          });
         });
       }
     }

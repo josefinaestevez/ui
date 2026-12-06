@@ -6,9 +6,7 @@ import { TextField, inputVariants } from "./TextField.js";
 
 describe("TextField", () => {
   it("labels the input with its visible label", () => {
-    render(
-      <TextField label="Email" type="email" name="email" autoComplete="email" />
-    );
+    render(<TextField label="Email" type="email" name="email" autoComplete="email" />);
     const input = screen.getByRole("textbox", { name: "Email" });
     expect(input).toHaveAttribute("type", "email");
     expect(input).toHaveAttribute("name", "email");
@@ -18,31 +16,19 @@ describe("TextField", () => {
   });
 
   it("describes the input by its hint", () => {
-    render(
-      <TextField label="Birth time" hint="Leave empty if you don't know it." />
+    render(<TextField label="Birth time" hint="Leave empty if you don't know it." />);
+    expect(screen.getByRole("textbox", { name: "Birth time" })).toHaveAccessibleDescription(
+      "Leave empty if you don't know it."
     );
-    expect(
-      screen.getByRole("textbox", { name: "Birth time" })
-    ).toHaveAccessibleDescription("Leave empty if you don't know it.");
   });
 
   it("marks the input invalid and describes it by the error, then the hint", () => {
-    render(
-      <TextField
-        label="Email"
-        hint="We never share it."
-        error="Enter a valid email."
-      />
-    );
+    render(<TextField label="Email" hint="We never share it." error="Enter a valid email." />);
     const input = screen.getByRole("textbox", { name: "Email" });
     expect(input).toBeInvalid();
     expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAccessibleDescription(
-      "Enter a valid email. We never share it."
-    );
-    expect(screen.getByText("Enter a valid email.")).toHaveClass(
-      "text-arcana-danger"
-    );
+    expect(input).toHaveAccessibleDescription("Enter a valid email. We never share it.");
+    expect(screen.getByText("Enter a valid email.")).toHaveClass("text-arcana-danger");
   });
 
   it("ignores an empty error", () => {
@@ -56,18 +42,11 @@ describe("TextField", () => {
     render(
       <>
         <p id="note">Shown on your profile.</p>
-        <TextField
-          label="Name"
-          hint="Up to 80 characters."
-          aria-describedby="note"
-          aria-invalid
-        />
+        <TextField label="Name" hint="Up to 80 characters." aria-describedby="note" aria-invalid />
       </>
     );
     const input = screen.getByRole("textbox", { name: "Name" });
-    expect(input).toHaveAccessibleDescription(
-      "Up to 80 characters. Shown on your profile."
-    );
+    expect(input).toHaveAccessibleDescription("Up to 80 characters. Shown on your profile.");
     expect(input).toHaveAttribute("aria-invalid", "true");
   });
 
@@ -87,9 +66,7 @@ describe("TextField", () => {
   });
 
   it("hides the label visually but keeps it as the input's name with hideLabel", () => {
-    render(
-      <TextField label="Email" hideLabel placeholder="Email" hint="Hint" />
-    );
+    render(<TextField label="Email" hideLabel placeholder="Email" hint="Hint" />);
     const input = screen.getByRole("textbox", { name: "Email" });
     const label = screen.getByText("Email", { selector: "label" });
     expect(label).toHaveClass("sr-only");
@@ -111,11 +88,7 @@ describe("TextField", () => {
       const [value, setValue] = useState("");
       return (
         <>
-          <TextField
-            label="Name"
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-          />
+          <TextField label="Name" value={value} onChange={(event) => setValue(event.target.value)} />
           <output>{value}</output>
         </>
       );
@@ -146,45 +119,24 @@ describe("TextField", () => {
   it("forwards the ref to the input and splits wrapper and input classes", () => {
     const ref = createRef<HTMLInputElement>();
     const { container } = render(
-      <TextField
-        ref={ref}
-        label="Name"
-        className="mb-6"
-        inputClassName="px-3 rounded-xl"
-      />
+      <TextField ref={ref} label="Name" className="mb-6" inputClassName="px-3 rounded-xl" />
     );
     expect(ref.current).toBe(screen.getByRole("textbox", { name: "Name" }));
     expect(container.firstElementChild).toHaveClass("mb-6");
-    expect(ref.current).toHaveClass(
-      "px-3",
-      "rounded-xl",
-      "py-3",
-      "focus-ring",
-      "min-h-11"
-    );
+    expect(ref.current).toHaveClass("px-3", "rounded-xl", "py-3", "focus-ring", "min-h-11");
     expect(ref.current).not.toHaveClass("px-4");
     expect(ref.current).not.toHaveClass("rounded-lg");
   });
 
   it("exposes inputVariants with a merged className", () => {
     const classes = inputVariants({ className: "pr-10" }).split(" ");
-    expect(classes).toEqual(
-      expect.arrayContaining([
-        "pr-10",
-        "px-4",
-        "aria-invalid:border-arcana-danger",
-      ])
-    );
+    expect(classes).toEqual(expect.arrayContaining(["pr-10", "px-4", "aria-invalid:border-arcana-danger"]));
     expect(inputVariants()).toContain("border-arcana-accent/60");
   });
 
   it("renders on the server without client code", () => {
-    const html = renderToStaticMarkup(
-      <TextField label="Email" hint="Hint" error="Error" required />
-    );
-    expect(html).toMatch(
-      /<label for="([^"]+)"[^>]*>Email<span aria-hidden="true"/
-    );
+    const html = renderToStaticMarkup(<TextField label="Email" hint="Hint" error="Error" required />);
+    expect(html).toMatch(/<label for="([^"]+)"[^>]*>Email<span aria-hidden="true"/);
     const id = html.match(/<label for="([^"]+)"/)?.[1];
     expect(html).toContain(`id="${id}"`);
     expect(html).toContain(`aria-describedby="${id}-error ${id}-hint"`);

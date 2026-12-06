@@ -18,13 +18,7 @@ export interface FooterProps {
 const linkClass =
   "inline-flex min-h-11 items-center rounded-sm font-sans text-xs uppercase tracking-widest transition-colors hover:text-arcana-mist focus-ring";
 
-export function Footer({
-  children,
-  links = [],
-  linkComponent: Link = "a",
-  fixed = false,
-  className,
-}: FooterProps) {
+export function Footer({ children, links = [], linkComponent: Link = "a", fixed = false, className }: FooterProps) {
   return (
     <footer
       className={cn(

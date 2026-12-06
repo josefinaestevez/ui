@@ -9,13 +9,6 @@ const languages = [
 ] as const;
 
 export function Languages() {
-  const [language, setLanguage] =
-    useState<(typeof languages)[number]["code"]>("en");
-  return (
-    <LanguageSwitcher
-      languages={languages}
-      value={language}
-      onChange={setLanguage}
-    />
-  );
+  const [language, setLanguage] = useState<(typeof languages)[number]["code"]>("en");
+  return <LanguageSwitcher languages={languages} value={language} onChange={setLanguage} />;
 }

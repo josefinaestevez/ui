@@ -34,9 +34,7 @@ export default function Page() {
       />
       <main className="mx-auto max-w-2xl space-y-6 p-6">
         <Card as="article" eyebrow="Fixture" title="Packed package">
-          <p className="text-sm text-arcana-mist">
-            Rendered from the npm pack tarball.
-          </p>
+          <p className="text-sm text-arcana-mist">Rendered from the npm pack tarball.</p>
           <Disclosure summary="Details" className="mt-4">
             <Spinner />
           </Disclosure>
@@ -49,15 +47,7 @@ export default function Page() {
           </Button>
         </form>
         <form className="space-y-4">
-          <TextField
-            label="Email"
-            type="email"
-            name="email"
-            autoComplete="email"
-            required
-            hint="Hint"
-            error="Error"
-          />
+          <TextField label="Email" type="email" name="email" autoComplete="email" required hint="Hint" error="Error" />
           <select aria-label="Profile" className={inputVariants()}>
             <option>Me</option>
           </select>
@@ -68,17 +58,11 @@ export default function Page() {
         <Link href="/" className={buttonVariants({ variant: "ghost" })}>
           Link as button
         </Link>
-        <Link
-          href="/"
-          className={cardVariants({ className: "block border-arcana-mist/30" })}
-        >
+        <Link href="/" className={cardVariants({ className: "block border-arcana-mist/30" })}>
           Link as card
         </Link>
       </main>
-      <Footer
-        linkComponent={Link}
-        links={[{ href: "/feedback", label: "Feedback" }]}
-      />
+      <Footer linkComponent={Link} links={[{ href: "/feedback", label: "Feedback" }]} />
     </>
   );
 }
