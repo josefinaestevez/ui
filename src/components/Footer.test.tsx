@@ -67,4 +67,63 @@ describe("Footer", () => {
     render(<Footer>© 2026</Footer>);
     expect(screen.getByText("© 2026")).toHaveClass("min-h-11");
   });
+
+  it("passes linkProps through to the link component", () => {
+    function PrefetchLink({ prefetch, ...props }: LinkProps & { prefetch?: boolean }) {
+      return <a data-prefetch={String(prefetch)} {...props} />;
+    }
+    render(
+      <Footer
+        linkComponent={PrefetchLink}
+        links={[
+          { href: "/privacy", label: "Privacy", linkProps: { prefetch: false } },
+          { href: "/feedback", label: "Feedback" },
+        ]}
+      />
+    );
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("data-prefetch", "false");
+    expect(screen.getByRole("link", { name: "Feedback" })).toHaveAttribute("data-prefetch", "undefined");
+  });
+
+  it("types linkProps from the link component", () => {
+    render(
+      <Footer
+        // @ts-expect-error a plain <a> has no prefetch prop
+        links={[{ href: "/p", label: "P", linkProps: { prefetch: false } }]}
+      />
+    );
+    expect(screen.getByRole("link", { name: "P" })).toBeInTheDocument();
+  });
+
+  it("keeps href, className and the label over linkProps", () => {
+    render(
+      <Footer
+        links={[
+          {
+            href: "/privacy",
+            label: "Privacy",
+            linkProps: { href: "/other", className: "x" } as Record<string, string>,
+          },
+        ]}
+      />
+    );
+    const link = screen.getByRole("link", { name: "Privacy" });
+    expect(link).toHaveAttribute("href", "/privacy");
+    expect(link).not.toHaveClass("x");
+  });
+
+  it("renders two links to the same href without a key warning", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Footer
+        links={[
+          { href: "/", label: "Home" },
+          { href: "/", label: "Start" },
+        ]}
+      />
+    );
+    expect(screen.getAllByRole("link")).toHaveLength(2);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
 });

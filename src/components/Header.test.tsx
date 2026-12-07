@@ -160,4 +160,20 @@ describe("Header", () => {
       expect(screen.getByRole("banner")).toHaveTextContent(/^Phase0$/);
     });
   });
+
+  it("renders two items with the same href without a key warning", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Header
+        brand="Veyra"
+        items={[
+          { href: "/", label: "Home" },
+          { href: "/", label: "Start" },
+        ]}
+      />
+    );
+    expect(screen.getByRole("link", { name: "Start" })).toBeInTheDocument();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
 });

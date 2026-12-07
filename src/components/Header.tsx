@@ -59,8 +59,9 @@ export function Header<C extends LinkComponent = "a">({
         <nav aria-label={navLabel} className="order-last w-full overflow-x-auto sm:order-none sm:w-auto">
           {/* p-1 keeps the links' focus ring (2px offset + 2px ring) inside the scroll container's clip. */}
           <ul className="flex items-center gap-5 p-1 sm:gap-6">
-            {items.map((item) => (
-              <li key={item.href} className="shrink-0">
+            {/* Keyed by position: two items may share an href. */}
+            {items.map((item, index) => (
+              <li key={index} className="shrink-0">
                 <NavLink
                   {...(item.linkProps as Record<string, unknown> | undefined)}
                   href={item.href}

@@ -1,16 +1,19 @@
-import type { ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import type { LinkComponent } from "../types.js";
 import { cn } from "../utils/cn.js";
 
-export interface FooterLink {
+export interface FooterLink<C extends LinkComponent = "a"> {
   href: string;
   label: ReactNode;
+  /** Extra props for the link component, e.g. `{ prefetch: false }` for `next/link`. */
+  linkProps?: Partial<Omit<ComponentPropsWithoutRef<C>, "href" | "className" | "children">>;
 }
 
-export interface FooterProps {
+export interface FooterProps<C extends LinkComponent = "a"> {
   children?: ReactNode;
-  links?: readonly FooterLink[];
-  linkComponent?: LinkComponent;
+  links?: readonly FooterLink<C>[];
+  /** Router link to render, e.g. `next/link`. `linkProps` on each link are typed from it. */
+  linkComponent?: C;
   fixed?: boolean;
   className?: string;
 }
@@ -18,7 +21,14 @@ export interface FooterProps {
 const linkClass =
   "inline-flex min-h-11 items-center rounded-sm font-sans text-xs uppercase tracking-widest transition-colors hover:text-arcana-mist focus-ring";
 
-export function Footer({ children, links = [], linkComponent: Link = "a", fixed = false, className }: FooterProps) {
+export function Footer<C extends LinkComponent = "a">({
+  children,
+  links = [],
+  linkComponent,
+  fixed = false,
+  className,
+}: FooterProps<C>) {
+  const Link: LinkComponent = linkComponent ?? "a";
   return (
     <footer
       className={cn(
@@ -29,8 +39,14 @@ export function Footer({ children, links = [], linkComponent: Link = "a", fixed 
     >
       <div className="flex min-h-11 items-center gap-6">{children}</div>
       <div className="flex flex-wrap items-center gap-x-6">
-        {links.map((link) => (
-          <Link key={link.href} href={link.href} className={linkClass}>
+        {/* Keyed by position: two links may share an href. */}
+        {links.map((link, index) => (
+          <Link
+            key={index}
+            {...(link.linkProps as Record<string, unknown> | undefined)}
+            href={link.href}
+            className={linkClass}
+          >
             {link.label}
           </Link>
         ))}
