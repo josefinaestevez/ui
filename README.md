@@ -46,7 +46,14 @@ Tailwind does not scan `node_modules`, so the theme registers the package's comp
 
 ### Upgrading an app
 
-Veyra and Phase both consume the package (`^0.4.0` as of December 2026): their `globals.css` imports `theme.css` instead of defining the palette, and their headers, footers, buttons, cards and disclosures come from here. Before upgrading, read `CHANGELOG.md`: every change that needs work in an app says so there ("For app maintainers"). 0.5.0 needs none.
+Veyra and Phase both consume the package (`^0.4.0` as of December 2026): their `globals.css` imports `theme.css` instead of defining the palette, and their headers, footers, buttons, cards and disclosures come from here. Before upgrading, read `CHANGELOG.md`; 0.5.0 needs no app changes. In app code, keep to what the components assume:
+
+- **No faded text.** Use `text-arcana-muted` instead of `text-arcana-mist/40`–`/70`, and full `text-arcana-accent` instead of `text-arcana-accent/40`–`/80`: the faded versions fail AA contrast (see [Colours](#colours)).
+- **One focus ring.** Use the `focus-ring` utility on the app's own links and controls, not `focus-visible:ring-*`.
+- **No `motion-reduce:` overrides** for the theme animations or `Spinner`: they already respect reduced motion (see [Usage with Next.js](#usage-with-nextjs)).
+- **No global `transition` on `*`.** `AUDIT.md` explains why the package dropped it.
+- **Plain `className` overrides.** A `className` replaces the conflicting base classes (see [Overriding styles](#overriding-styles)), so no `max-sm:[&>div]:…` reaching into a component's internals or `size={null}` workarounds.
+- **Tests query `LanguageSwitcher` buttons by their full name**, the label followed by the language name ("EN English").
 
 An app that still defines its own palette (with the accent called `arcana-gold`; in this package it is `arcana-accent` because the colour is purple) must rename those utilities before removing its `@theme` block. Tailwind silently skips utilities it doesn't know, so `bg-arcana-gold` and friends would render unstyled with no build error:
 
@@ -351,10 +358,10 @@ scripts/           check-package.sh, visual-docker.sh
 ## Technical decisions
 
 - **Injectable `linkComponent` instead of a Next.js dependency.** Links render through whatever component the app passes, and `linkProps` are typed from it, so `prefetch` type-checks with `next/link` while the package stays framework-free. The cost is a bit of generic typing in `Header`, `Footer` and `NavLink`.
-- **Native elements before JavaScript.** `Dialog` is a `<dialog>` opened with `showModal()` (the browser handles inertness, the top layer and focus) and `Disclosure` is `<details>`/`<summary>` (works without JavaScript). The trade-off is browser-level quirks, documented above: Safari's click focus, exclusive accordions only in current browsers.
+- **Native elements before JavaScript.** `Dialog` is a `<dialog>` opened with `showModal()` (the browser handles inertness, the top layer and focus) and `Disclosure` is `<details>`/`<summary>` (works without JavaScript). The trade-off is browser-level quirks, documented above: Safari's and Firefox's (macOS) click focus, exclusive accordions only in current browsers.
 - **Overrides that win.** Every `className` is merged with tailwind-merge, configured with the theme's tokens (`themeTokens` in `src/utils/cn.ts`), so apps override instead of fighting specificity. A test fails if a token in `theme.css` is missing from that list, since an unknown `text-*` token would be taken for a colour.
-- **Every story is a test.** Stories run in Chromium with axe (any violation fails), and each one is a screenshot compared with Linux baselines from the Playwright Docker image. Visual changes are reviewed as PNG diffs in the PR; the cost is Docker for local runs and baselines to commit.
-- **Checked as the apps install it.** `check:package` builds a Next.js app against the packed tarball, so a lost `"use client"`, a missing entry point or unstyled utilities fail before a release.
+- **Every story is a test.** Stories run in Chromium with axe (any violation fails, unless that story disables the rule with a comment linking a follow-up issue), and each one is a screenshot compared with Linux baselines from the Playwright Docker image. Visual changes are reviewed as PNG diffs in the PR; the cost is Docker for local runs and baselines to commit.
+- **Checked as the apps install it.** `check:package` builds a Next.js app against the packed tarball, so a lost `"use client"`, a missing entry point or type declaration, or theme utilities missing from the compiled CSS (an unscanned `dist/`) fail before a release.
 
 ## Releasing
 
