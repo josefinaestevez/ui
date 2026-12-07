@@ -8,14 +8,10 @@ name: Storybook
 # Building runs third-party code, so it happens in a read-only job; only the deploy
 # job (official Pages actions, no npm code) gets pages and id-token permissions.
 on:
+  # Every push: Storybook depends on src/, .storybook/, vite.config.ts, tsconfig, the
+  # lockfile and .nvmrc, and a path filter would miss one sooner or later.
   push:
     branches: [main]
-    paths:
-      - "src/**"
-      - ".storybook/**"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/storybook.yml"
   # A change to this workflow builds (not deploys) on its PR.
   pull_request:
     paths:
