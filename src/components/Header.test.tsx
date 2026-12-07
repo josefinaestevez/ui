@@ -176,4 +176,19 @@ describe("Header", () => {
     expect(error).not.toHaveBeenCalled();
     error.mockRestore();
   });
+
+  it("keeps each link's element when an item is added before it", () => {
+    const { rerender } = render(<Header brand="Veyra" items={[{ href: "/journal", label: "Journal" }]} />);
+    const journal = screen.getByRole("link", { name: "Journal" });
+    rerender(
+      <Header
+        brand="Veyra"
+        items={[
+          { href: "/", label: "Home" },
+          { href: "/journal", label: "Journal" },
+        ]}
+      />
+    );
+    expect(screen.getByRole("link", { name: "Journal" })).toBe(journal);
+  });
 });

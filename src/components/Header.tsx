@@ -2,13 +2,14 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import type { LinkComponent } from "../types.js";
 import { NavLink } from "./NavLink.js";
 import { cn } from "../utils/cn.js";
+import { linkKeys } from "../utils/linkKeys.js";
 
 export interface HeaderNavItem<C extends LinkComponent = "a"> {
   href: string;
   label: ReactNode;
   active?: boolean;
   /** Extra props for the link component, e.g. `{ prefetch: false }` for `next/link`. */
-  linkProps?: Partial<Omit<ComponentPropsWithoutRef<C>, "href" | "className" | "children">>;
+  linkProps?: Partial<Omit<ComponentPropsWithoutRef<C>, "href" | "className" | "children" | "key">>;
 }
 
 export interface HeaderProps<C extends LinkComponent = "a"> {
@@ -35,6 +36,7 @@ export function Header<C extends LinkComponent = "a">({
   className,
 }: HeaderProps<C>) {
   const Link: LinkComponent = linkComponent ?? "a";
+  const keys = linkKeys(items.map((item) => item.href));
   return (
     <header
       className={cn(
@@ -59,11 +61,12 @@ export function Header<C extends LinkComponent = "a">({
         <nav aria-label={navLabel} className="order-last w-full overflow-x-auto sm:order-none sm:w-auto">
           {/* p-1 keeps the links' focus ring (2px offset + 2px ring) inside the scroll container's clip. */}
           <ul className="flex items-center gap-5 p-1 sm:gap-6">
-            {/* Keyed by position: two items may share an href. */}
             {items.map((item, index) => (
-              <li key={index} className="shrink-0">
+              <li key={keys[index]} className="shrink-0">
                 <NavLink
+                  // className is typed out of linkProps; drop it here too, as Footer does.
                   {...(item.linkProps as Record<string, unknown> | undefined)}
+                  className={undefined}
                   href={item.href}
                   active={item.active}
                   linkComponent={Link}

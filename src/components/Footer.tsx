@@ -1,12 +1,13 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import type { LinkComponent } from "../types.js";
 import { cn } from "../utils/cn.js";
+import { linkKeys } from "../utils/linkKeys.js";
 
 export interface FooterLink<C extends LinkComponent = "a"> {
   href: string;
   label: ReactNode;
   /** Extra props for the link component, e.g. `{ prefetch: false }` for `next/link`. */
-  linkProps?: Partial<Omit<ComponentPropsWithoutRef<C>, "href" | "className" | "children">>;
+  linkProps?: Partial<Omit<ComponentPropsWithoutRef<C>, "href" | "className" | "children" | "key">>;
 }
 
 export interface FooterProps<C extends LinkComponent = "a"> {
@@ -29,6 +30,7 @@ export function Footer<C extends LinkComponent = "a">({
   className,
 }: FooterProps<C>) {
   const Link: LinkComponent = linkComponent ?? "a";
+  const keys = linkKeys(links.map((link) => link.href));
   return (
     <footer
       className={cn(
@@ -39,11 +41,10 @@ export function Footer<C extends LinkComponent = "a">({
     >
       <div className="flex min-h-11 items-center gap-6">{children}</div>
       <div className="flex flex-wrap items-center gap-x-6">
-        {/* Keyed by position: two links may share an href. */}
         {links.map((link, index) => (
           <Link
-            key={index}
             {...(link.linkProps as Record<string, unknown> | undefined)}
+            key={keys[index]}
             href={link.href}
             className={linkClass}
           >

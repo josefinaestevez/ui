@@ -22,7 +22,9 @@ export function NavLink<C extends LinkComponent = "a">({
   const Link: ElementType = linkComponent ?? "a";
   return (
     <Link
-      aria-current={active ? "page" : undefined}
+      {...props}
+      // After the spread, so props can't hide the active link from assistive tech.
+      aria-current={active ? "page" : props["aria-current"]}
       className={cn(
         "inline-flex min-h-11 items-center whitespace-nowrap rounded-sm font-sans text-xs uppercase tracking-widest transition-colors focus-ring",
         !active && "text-arcana-muted hover:text-arcana-mist",
@@ -32,7 +34,6 @@ export function NavLink<C extends LinkComponent = "a">({
         // `aria-[current=page]:` utilities in className.
         active && "text-arcana-accent"
       )}
-      {...props}
     />
   );
 }
