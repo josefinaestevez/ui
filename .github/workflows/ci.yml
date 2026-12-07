@@ -25,7 +25,10 @@ jobs:
           cache: npm
       # Same exact npm as the Release workflow, so installs match.
       - run: npm install -g npm@11.21.3
-      - run: npm ci
+      # --ignore-scripts: no dependency install script runs (none is needed; esbuild's
+      # binary comes as an optional dependency). In release.yml it would run next to the
+      # publish and write tokens.
+      - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
@@ -69,7 +72,7 @@ jobs:
           persist-credentials: false
       # Same npm as the ci job and scripts/visual-docker.sh; bump them together.
       - run: npm install -g npm@11.21.3
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       # The image's browsers belong to its Playwright version; fail clearly if the lockfile moved on.
       - run: |
           expected="$(node -p 'require("playwright/package.json").version')"

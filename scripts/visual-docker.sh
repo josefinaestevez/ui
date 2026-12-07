@@ -72,7 +72,7 @@ docker run --rm --init --ipc=host --platform linux/amd64 \
   -e CI=true -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" -e NPM_VERSION="$npm_version" \
   "$image" \
   bash -c 'npm install -g --no-audit --no-fund --loglevel=error "npm@$NPM_VERSION" \
-    && npm ci --no-audit --no-fund --loglevel=error \
+    && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error \
     && { npx vitest run --project visual "$@"; status=$?; } \
     ; chown -R "$HOST_UID:$HOST_GID" src/test/visual/__screenshots__ .vitest 2>/dev/null; exit "${status:-1}"' \
   visual "$@"
