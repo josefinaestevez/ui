@@ -12,7 +12,8 @@ export interface FooterLink<C extends LinkComponent = "a"> {
 
 export interface FooterProps<C extends LinkComponent = "a"> {
   children?: ReactNode;
-  links?: readonly FooterLink<C>[];
+  /** Inferred from `linkComponent` only, so a `FooterLink[]` (`<"a">`) still type-checks. */
+  links?: readonly FooterLink<NoInfer<C>>[];
   /** Router link to render, e.g. `next/link`. `linkProps` on each link are typed from it. */
   linkComponent?: C;
   fixed?: boolean;

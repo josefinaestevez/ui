@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { LinkProps } from "../types.js";
-import { Header } from "./Header.js";
+import { Header, type HeaderNavItem } from "./Header.js";
 
 function TestLink(props: LinkProps) {
   return <a data-router-link {...props} />;
@@ -190,5 +190,14 @@ describe("Header", () => {
       />
     );
     expect(screen.getByRole("link", { name: "Journal" })).toBe(journal);
+  });
+
+  it("accepts HeaderNavItem[] (typed for a plain <a>) with a custom link component", () => {
+    function PrefetchLink({ prefetch, ...props }: LinkProps & { prefetch?: boolean }) {
+      return <a data-prefetch={String(prefetch)} {...props} />;
+    }
+    const list: HeaderNavItem[] = [{ href: "/privacy", label: "Privacy" }];
+    render(<Header brand="Veyra" linkComponent={PrefetchLink} items={list} />);
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("data-prefetch");
   });
 });

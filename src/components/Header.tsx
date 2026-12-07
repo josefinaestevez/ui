@@ -16,7 +16,8 @@ export interface HeaderProps<C extends LinkComponent = "a"> {
   brand: ReactNode;
   brandHref?: string;
   brandLabel?: string;
-  items?: HeaderNavItem<C>[];
+  /** Inferred from `linkComponent` only, so a `HeaderNavItem[]` (`<"a">`) still type-checks. */
+  items?: HeaderNavItem<NoInfer<C>>[];
   navLabel?: string;
   actions?: ReactNode;
   linkComponent?: C;

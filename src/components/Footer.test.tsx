@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { LinkProps } from "../types.js";
-import { Footer } from "./Footer.js";
+import { Footer, type FooterLink } from "./Footer.js";
 
 function TestLink(props: LinkProps) {
   return <a data-router-link {...props} />;
@@ -125,5 +125,14 @@ describe("Footer", () => {
     expect(screen.getAllByRole("link")).toHaveLength(2);
     expect(error).not.toHaveBeenCalled();
     error.mockRestore();
+  });
+
+  it("accepts FooterLink[] (typed for a plain <a>) with a custom link component", () => {
+    function PrefetchLink({ prefetch, ...props }: LinkProps & { prefetch?: boolean }) {
+      return <a data-prefetch={String(prefetch)} {...props} />;
+    }
+    const list: FooterLink[] = [{ href: "/privacy", label: "Privacy" }];
+    render(<Footer linkComponent={PrefetchLink} links={list} />);
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("data-prefetch");
   });
 });

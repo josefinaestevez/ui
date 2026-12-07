@@ -4,7 +4,9 @@ import { themeTokens } from "../utils/cn.js";
 
 // cn()'s tailwind-merge config must list every custom token in theme.css's @theme blocks, under
 // its theme key, or classes using it are grouped wrongly (an unknown `text-*` or `shadow-*` is
-// taken for a colour). Vitest runs from the package root.
+// taken for a colour).
+// Vitest runs from the package root (as in theme-contrast.test.ts); under jsdom, import.meta.url
+// is not a file URL.
 const css = readFileSync(resolve("src/styles/theme.css"), "utf8");
 
 // Tailwind 4's theme namespaces, which are also tailwind-merge 3's theme keys. Longest first, so
