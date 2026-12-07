@@ -46,7 +46,7 @@ Tailwind does not scan `node_modules`, so the theme registers the package's comp
 
 ### Upgrading an app
 
-Veyra and Phase both consume the package (`^0.4.0` as of December 2026): their `globals.css` imports `theme.css` instead of defining the palette, and their headers, footers, buttons, cards and disclosures come from here. Before upgrading, read `CHANGELOG.md`; 0.5.0 needs no app changes. In app code, keep to what the components assume:
+Veyra and Phase both consume the package (`^0.4.0` as of December 2026): their `globals.css` imports `theme.css` instead of defining the palette, and their headers, footers, buttons, cards and disclosures come from here. Before upgrading, read `CHANGELOG.md`. 0.5.0 needs no code changes unless an app passes its own `aria-current` to an active `NavLink`, which now always gets `"page"`. In app code, keep to what the components assume:
 
 - **No faded text.** Use `text-arcana-muted` instead of `text-arcana-mist/40`–`/70`, and full `text-arcana-accent` instead of `text-arcana-accent/40`–`/80`: the faded versions fail AA contrast (see [Colours](#colours)).
 - **One focus ring.** Use the `focus-ring` utility on the app's own links and controls, not `focus-visible:ring-*`.
