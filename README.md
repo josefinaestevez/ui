@@ -147,7 +147,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 }
 ```
 
-`NavLink` also accepts the link component's own props, so `<NavLink href="/journal" linkComponent={Link} prefetch={false}>` type-checks. Header items pass them through `linkProps`, typed from the `linkComponent` you give the Header.
+`NavLink` also accepts the link component's own props, so `<NavLink href="/journal" linkComponent={Link} prefetch={false}>` type-checks. Header items and Footer links pass them through `linkProps`, typed from the `linkComponent` you give the Header or Footer.
 
 Below the `sm` breakpoint (640px) the Header puts the brand and actions on one row and the nav on a full-width row under them, so the header is about 105px tall instead of 61px when it has nav items (57px without them). With `fixed`, offset the page content by that height on small screens (for example `pt-28 sm:pt-16`). Nav links, footer links, language buttons and disclosure summaries are at least 44px tall.
 

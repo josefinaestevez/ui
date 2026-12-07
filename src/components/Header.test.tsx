@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { LinkProps } from "../types.js";
-import { Header } from "./Header.js";
+import { Header, type HeaderNavItem } from "./Header.js";
 
 function TestLink(props: LinkProps) {
   return <a data-router-link {...props} />;
@@ -159,5 +159,45 @@ describe("Header", () => {
       render(<Header brand="Phase" actions={0} />);
       expect(screen.getByRole("banner")).toHaveTextContent(/^Phase0$/);
     });
+  });
+
+  it("renders two items with the same href without a key warning", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Header
+        brand="Veyra"
+        items={[
+          { href: "/", label: "Home" },
+          { href: "/", label: "Start" },
+        ]}
+      />
+    );
+    expect(screen.getByRole("link", { name: "Start" })).toBeInTheDocument();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("keeps each link's element when an item is added before it", () => {
+    const { rerender } = render(<Header brand="Veyra" items={[{ href: "/journal", label: "Journal" }]} />);
+    const journal = screen.getByRole("link", { name: "Journal" });
+    rerender(
+      <Header
+        brand="Veyra"
+        items={[
+          { href: "/", label: "Home" },
+          { href: "/journal", label: "Journal" },
+        ]}
+      />
+    );
+    expect(screen.getByRole("link", { name: "Journal" })).toBe(journal);
+  });
+
+  it("accepts HeaderNavItem[] (typed for a plain <a>) with a custom link component", () => {
+    function PrefetchLink({ prefetch, ...props }: LinkProps & { prefetch?: boolean }) {
+      return <a data-prefetch={String(prefetch)} {...props} />;
+    }
+    const list: HeaderNavItem[] = [{ href: "/privacy", label: "Privacy" }];
+    render(<Header brand="Veyra" linkComponent={PrefetchLink} items={list} />);
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("data-prefetch");
   });
 });

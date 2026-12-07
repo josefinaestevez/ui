@@ -127,4 +127,13 @@ describe("NavLink", () => {
       "text-arcana-accent"
     );
   });
+
+  it("keeps aria-current on the active link whatever props say", () => {
+    render(
+      <NavLink href="/journal" active aria-current={undefined}>
+        Journal
+      </NavLink>
+    );
+    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("aria-current", "page");
+  });
 });

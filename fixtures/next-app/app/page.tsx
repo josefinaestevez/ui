@@ -11,9 +11,15 @@ import {
   buttonVariants,
   cardVariants,
   inputVariants,
+  type FooterLink,
+  type HeaderNavItem,
 } from "@josefinaestevez/ui";
 import { SignInDialog } from "./dialog";
 import { Languages } from "./languages";
+
+// Typed without a link component, then rendered with next/link: must still type-check.
+const navItems: HeaderNavItem[] = [{ href: "/about", label: "About" }];
+const footerLinks: FooterLink[] = [{ href: "/privacy", label: "Privacy" }];
 
 export default function Page() {
   return (
@@ -62,7 +68,9 @@ export default function Page() {
           Link as card
         </Link>
       </main>
-      <Footer linkComponent={Link} links={[{ href: "/feedback", label: "Feedback" }]} />
+      <Footer linkComponent={Link} links={[{ href: "/feedback", label: "Feedback", linkProps: { prefetch: false } }]} />
+      <Header brand="Typed" linkComponent={Link} items={navItems} />
+      <Footer linkComponent={Link} links={footerLinks} />
     </>
   );
 }
