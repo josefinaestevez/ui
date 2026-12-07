@@ -1,5 +1,15 @@
 # @josefinaestevez/ui
 
+## 0.5.0
+
+### Minor Changes
+
+- 59bc029: `Footer` links accept `linkProps`, passed to the link component and typed from `linkComponent`, as `Header` items do (e.g. `{ prefetch: false }` for `next/link`). `Footer` and `FooterLink` are now generic over the link component. `Header` and `Footer` no longer warn when two links share an `href`. `NavLink` always sets `aria-current="page"` on the active link, even if its props pass another value.
+
+### Patch Changes
+
+- d193c6f: The npm page links to the hosted Storybook (`homepage`).
+
 ## 0.4.0
 
 ### Minor Changes
