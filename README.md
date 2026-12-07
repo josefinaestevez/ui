@@ -14,6 +14,13 @@ What's inside:
 
 The components carry no routing, auth or data logic. Links are rendered through an injectable `linkComponent`, so the package works with Next.js without depending on it. `AUDIT.md` explains how the two apps were reconciled.
 
+## Stack
+
+- React 19 and TypeScript, ESM-only, built with tsup (unbundled, `"use client"` kept per module).
+- Tailwind CSS 4: tokens in a CSS `@theme`, variants with `class-variance-authority`, classes merged with `tailwind-merge`.
+- Storybook 11, Vitest (jsdom for unit tests, Chromium via Playwright for stories, keyboard and screenshot tests), axe.
+- Changesets and npm trusted publishing; Storybook hosted on GitHub Pages.
+
 ## Install
 
 ```sh
@@ -37,19 +44,16 @@ Tailwind does not scan `node_modules`, so the theme registers the package's comp
 @source "../node_modules/@josefinaestevez/ui/dist";
 ```
 
-### Migrating an app
+### Upgrading an app
 
-Veyra and Phase both consume the package already: their `globals.css` imports `theme.css` instead of defining the palette, and their headers, footers, buttons, cards and disclosures come from here. As of December 2026 both are on `0.1.0`. When upgrading, read `CHANGELOG.md`; these are the changes that need work in the apps:
+Veyra and Phase both consume the package (`^0.4.0` as of December 2026): their `globals.css` imports `theme.css` instead of defining the palette, and their headers, footers, buttons, cards and disclosures come from here. Before upgrading, read `CHANGELOG.md`. 0.5.0 needs no code changes unless an app passes its own `aria-current` to an active `NavLink`, which now always gets `"page"`. In app code, keep to what the components assume:
 
-- **Header on phones (0.2.0).** The Header lays itself out below `sm`, so remove the app's `max-sm:` overrides of its internals (Veyra's `max-sm:[&>div]:gap-3 max-sm:[&_ul]:gap-3` in `src/components/ui/Header.tsx`, Phase's `max-sm:flex-col … [&>div>nav_a]:whitespace-nowrap` in `components/SiteHeader.tsx`). With nav items it is about 105px tall below `sm`, so a `fixed` header needs a matching offset: Veyra's `HeaderLayout` goes from `pt-16` to `pt-28 sm:pt-16`.
-- **Footer height (0.2.0).** Links are 44px touch targets and the padding is `py-2`, so a one-row footer is about 60px tall. Check Veyra's sticky footer and its `max-sm:px-3 max-sm:py-3` override.
-- **Faded text (0.2.0).** Replace `text-arcana-mist/40`–`/70` with `text-arcana-muted` and faded accent text (`text-arcana-accent/40`–`/80`) with full `text-arcana-accent`; both apps still use these for captions and eyebrows, and they fail AA contrast (see [Colours](#colours)).
-- **Focus ring (0.2.0).** Use the `focus-ring` utility on the app's own links and controls (e.g. Veyra's Sign in button, which still uses `focus-visible:ring-arcana-accent/60`).
-- **Reduced motion (0.2.0).** `motion-reduce:animate-none` on the theme animations is no longer needed. On `Spinner` it now stops the reduced-motion pulse too (Phase's `LoadingSpinner` and `PlaceSearch`); remove it to keep the pulse.
-- **Class overrides (0.2.0).** A `className` now replaces the conflicting base classes, so workarounds such as Phase's `size={null}` on the search `Button` can become a plain `className`. Check the app visually: overrides that used to do nothing now apply.
-- **Accessible names (0.2.0).** `LanguageSwitcher` buttons are named "EN English"; tests that query them by the language name alone must update.
-- **Global transition.** Phase's `globals.css` still sets `transition` on `*`; `AUDIT.md` explains why the package dropped it. Remove it.
-- **Footer "More by Josefina" (0.3.0).** `MORE_BY_JOSEFINA`, `moreBy` and `moreByLabel` are removed. Neither app uses them.
+- **No faded text.** Use `text-arcana-muted` instead of `text-arcana-mist/40`–`/70`, and full `text-arcana-accent` instead of `text-arcana-accent/40`–`/80`: the faded versions fail AA contrast (see [Colours](#colours)).
+- **One focus ring.** Use the `focus-ring` utility on the app's own links and controls, not `focus-visible:ring-*`.
+- **No `motion-reduce:` overrides** for the theme animations or `Spinner`: they already respect reduced motion (see [Usage with Next.js](#usage-with-nextjs)).
+- **No global `transition` on `*`.** `AUDIT.md` explains why the package dropped it.
+- **Plain `className` overrides.** A `className` replaces the conflicting base classes (see [Overriding styles](#overriding-styles)), so no `max-sm:[&>div]:…` reaching into a component's internals or `size={null}` workarounds.
+- **Tests query `LanguageSwitcher` buttons by their full name**, the label followed by the language name ("EN English").
 
 An app that still defines its own palette (with the accent called `arcana-gold`; in this package it is `arcana-accent` because the colour is purple) must rename those utilities before removing its `@theme` block. Tailwind silently skips utilities it doesn't know, so `bg-arcana-gold` and friends would render unstyled with no build error:
 
@@ -297,6 +301,8 @@ import { cn } from "@josefinaestevez/ui";
 
 ## Development
 
+Node 26 (`.nvmrc`; CI reads it too). No environment variables.
+
 ```sh
 npm install
 npm run storybook        # http://localhost:6006
@@ -305,6 +311,7 @@ npm run test:coverage    # unit tests with v8 coverage; fails below the threshol
 npm run test:stories     # every story in Chromium with axe, plus real-keyboard tests
 npm run test:visual:docker  # screenshot of every story compared with the baselines (needs Docker)
 npm run lint
+npm run format:check     # Prettier (npm run format to fix)
 npm run typecheck
 npm run build            # dist/ with .d.ts, "use client" preserved
 npm run build-storybook
@@ -335,6 +342,26 @@ Fonts render differently on each OS, so the committed baselines are Linux render
   Commit the changed PNGs in the PR. **Reviewers approve a visual change by reviewing those images in the PR diff** (GitHub shows a side-by-side, swipe and onion-skin view); CI stays red until they are committed.
 
 A new story needs no extra code: its baseline is missing, so the `visual` job fails until you add it the same way. Tag a story (or a whole component's meta) with `tags: ["motion"]` to add the animation frames. A story's `play` function doesn't run here; to capture a state it would reach, set `parameters: { visual: { args: { … } } }` (rendered with those args) and, for content in the top layer like a modal, `page: true` (screenshot of the whole viewport). `Dialog` uses both to be captured open, backdrop included.
+
+### Project structure
+
+```
+src/components/    one component per file, with its tests and stories next to it
+src/styles/        theme.css (tokens, base styles) and fonts.css, copied to dist/
+src/utils/         cn() and its tailwind-merge token list, small helpers
+src/docs/          the Introduction/Tokens Storybook pages
+src/test/          theme tests; browser/ (real keyboard) and visual/ (screenshots and baselines)
+fixtures/next-app/ Next.js + Tailwind 4 app built against the packed package by check:package
+scripts/           check-package.sh, visual-docker.sh
+```
+
+## Technical decisions
+
+- **Injectable `linkComponent` instead of a Next.js dependency.** Links render through whatever component the app passes, and `linkProps` are typed from it, so `prefetch` type-checks with `next/link` while the package stays framework-free. The cost is a bit of generic typing in `Header`, `Footer` and `NavLink`.
+- **Native elements before JavaScript.** `Dialog` is a `<dialog>` opened with `showModal()` (the browser handles inertness, the top layer and focus) and `Disclosure` is `<details>`/`<summary>` (works without JavaScript). The trade-off is browser-level quirks, documented above: Safari's and Firefox's (macOS) click focus, exclusive accordions only in current browsers.
+- **Overrides that win.** Every `className` is merged with tailwind-merge, configured with the theme's tokens (`themeTokens` in `src/utils/cn.ts`), so apps override instead of fighting specificity. A test fails if a token in `theme.css` is missing from that list, since an unknown `text-*` token would be taken for a colour.
+- **Every story is a test.** Stories run in Chromium with axe (any violation fails, unless that story disables the rule with a comment linking a follow-up issue), and each one is a screenshot compared with Linux baselines from the Playwright Docker image. Visual changes are reviewed as PNG diffs in the PR; the cost is Docker for local runs and baselines to commit.
+- **Checked as the apps install it.** `check:package` builds a Next.js app against the packed tarball, so a lost `"use client"`, a missing entry point or type declaration, or theme utilities missing from the compiled CSS (an unscanned `dist/`) fail before a release.
 
 ## Releasing
 
