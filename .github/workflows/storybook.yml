@@ -1,0 +1,67 @@
+name: Storybook
+
+# Publishes the Storybook of main to GitHub Pages:
+# https://josefinaestevez.github.io/ui/
+#
+# Its own workflow, not a job in release.yml: npm trusted publishing trusts any job
+# of release.yml that can mint an OIDC token, and deploying to Pages needs one.
+# Building runs third-party code, so it happens in a read-only job; only the deploy
+# job (official Pages actions, no npm code) gets pages and id-token permissions.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - ".storybook/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/storybook.yml"
+  # A change to this workflow builds (not deploys) on its PR.
+  pull_request:
+    paths:
+      - ".github/workflows/storybook.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per ref at a time; a newer push replaces a waiting one, never a running deploy.
+concurrency:
+  group: storybook-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Same exact npm as ci.yml and release.yml; bump them together.
+      - run: npm install -g npm@11.21.3
+      # No dependency install scripts, as in release.yml (see the comment there).
+      - run: npm ci --ignore-scripts
+      - run: npm run build-storybook
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: storybook-static
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
