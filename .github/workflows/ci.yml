@@ -25,9 +25,7 @@ jobs:
           cache: npm
       # Same exact npm as the Release workflow, so installs match.
       - run: npm install -g npm@11.21.3
-      # --ignore-scripts: no dependency install script runs (none is needed; esbuild's
-      # binary comes as an optional dependency). In release.yml it would run next to the
-      # publish and write tokens.
+      # No dependency install scripts, as in release.yml (see the comment there).
       - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm run format:check
