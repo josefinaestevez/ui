@@ -38,7 +38,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      # Same exact npm as ci.yml and release.yml; bump them together.
+      # Same exact npm as ci.yml, release.yml, storybook.yml and scripts/visual-docker.sh; bump them together.
       - run: npm install -g npm@11.21.3
       # No dependency install scripts, as in release.yml (see the comment there).
       - run: npm ci --ignore-scripts

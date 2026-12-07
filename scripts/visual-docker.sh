@@ -6,7 +6,7 @@
 # The image tag follows the Playwright version in package-lock.json; CI's visual job pins the same.
 set -euo pipefail
 
-# Same npm as CI (.github/workflows/ci.yml); bump them together.
+# Same npm as .github/workflows/ (ci.yml, release.yml, storybook.yml); bump them together.
 npm_version="11.21.3"
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
