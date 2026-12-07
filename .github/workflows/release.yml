@@ -57,7 +57,7 @@ jobs:
           cache: npm
           registry-url: https://registry.npmjs.org
       # Trusted publishing needs npm 11.5.1 or newer. Pinned to an exact version
-      # (also in ci.yml), whatever npm comes with Node; bump them together.
+      # whatever npm comes with Node. Same pin in ci.yml, release.yml, storybook.yml and scripts/visual-docker.sh; bump them together.
       - run: npm install -g npm@11.21.3
       # --ignore-scripts: this job holds id-token and contents: write, so no dependency's
       # install script may run here. Only esbuild and fsevents (macOS only) declare one,

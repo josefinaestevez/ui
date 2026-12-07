@@ -23,7 +23,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      # Same exact npm as the Release workflow, so installs match.
+      # Same exact npm as ci.yml, release.yml, storybook.yml and scripts/visual-docker.sh, so installs match.
       - run: npm install -g npm@11.21.3
       # No dependency install scripts, as in release.yml (see the comment there).
       - run: npm ci --ignore-scripts
@@ -68,7 +68,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Same npm as the ci job and scripts/visual-docker.sh; bump them together.
+      # Same npm as ci.yml, release.yml, storybook.yml and scripts/visual-docker.sh; bump them together.
       - run: npm install -g npm@11.21.3
       - run: npm ci --ignore-scripts
       # The image's browsers belong to its Playwright version; fail clearly if the lockfile moved on.

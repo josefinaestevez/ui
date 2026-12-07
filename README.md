@@ -4,7 +4,7 @@ The shared design system behind [Veyra](https://veyra-one.vercel.app) and [Phase
 
 ![Header, cards, a disclosure, buttons and the footer from the Storybook stories, on the ink background](docs/images/components.png)
 
-The components as rendered in Storybook (`npm run storybook`; there is no hosted Storybook yet). The image only shows on GitHub, not on npm.
+The components as rendered in Storybook. **[Browse the Storybook](https://josefinaestevez.github.io/ui/)** (built from `main`, so it can be ahead of the latest npm release), or run it locally with `npm run storybook`. The image only shows on GitHub, not on npm.
 
 What's inside:
 
