@@ -55,7 +55,8 @@ jobs:
   # Screenshot of every story compared with the committed Linux baselines. Runs in the official
   # Playwright image, the same one `npm run test:visual:docker` uses, so baselines generated
   # either way match. Keep the tag equal to the playwright version in package-lock.json: with a
-  # different version the browser at /ms-playwright is not the one Playwright looks for.
+  # different version the browser at /ms-playwright is not the one Playwright looks for. This job
+  # runs on the image's Node, not .nvmrc; rendering doesn't depend on the Node version.
   visual:
     runs-on: ubuntu-latest
     timeout-minutes: 15
