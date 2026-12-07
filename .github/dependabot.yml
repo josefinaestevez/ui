@@ -8,7 +8,8 @@ updates:
     commit-message:
       prefix: "chore"
     # Wait a week before proposing a new version, so a malicious release is likely
-    # pulled first. Security updates are exempt.
+    # pulled first. Security updates are exempt. With the monthly schedule, a version
+    # released in the week before a run waits for the next month's run.
     cooldown:
       default-days: 7
 
@@ -21,7 +22,8 @@ updates:
     commit-message:
       prefix: "chore"
     # Wait a week before proposing a new version, so a malicious release is likely
-    # pulled first. Security updates are exempt.
+    # pulled first. Security updates are exempt. With the monthly schedule, a version
+    # released in the week before a run waits for the next month's run.
     cooldown:
       default-days: 7
     # @types/node follows the Node major in .nvmrc and engines; bump them together.

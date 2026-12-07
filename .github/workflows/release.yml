@@ -60,8 +60,9 @@ jobs:
       # (also in ci.yml), whatever npm comes with Node; bump them together.
       - run: npm install -g npm@11.21.3
       # --ignore-scripts: this job holds id-token and contents: write, so no dependency's
-      # install script may run here. None is needed: esbuild's binary comes as an
-      # optional @esbuild/<platform> package (if it went missing, the build would fail).
+      # install script may run here. Only esbuild and fsevents (macOS only) declare one,
+      # and neither is needed: esbuild's binary comes as an optional @esbuild/<platform>
+      # package (if it went missing, the build would fail).
       - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm run typecheck
