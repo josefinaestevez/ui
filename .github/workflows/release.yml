@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       # Same exact npm in every job (see the release job below).
       - run: npm install -g npm@11.21.3
@@ -53,11 +53,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
           registry-url: https://registry.npmjs.org
-      # Trusted publishing needs npm 11.5.1 or newer; Node 22 ships npm 10.
-      # Pinned to an exact version (also in ci.yml); bump them together.
+      # Trusted publishing needs npm 11.5.1 or newer. Pinned to an exact version
+      # (also in ci.yml), whatever npm comes with Node; bump them together.
       - run: npm install -g npm@11.21.3
       - run: npm ci
       - run: npm run lint
