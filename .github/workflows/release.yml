@@ -32,7 +32,7 @@ jobs:
           cache: npm
       # Same exact npm in every job (see the release job below).
       - run: npm install -g npm@11.21.3
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       # Blocks publishing if the packed package is broken (exports, CSS files, types).
       - run: npm run check:package
       # Blocks publishing on a story that fails to render, its play function or axe.
@@ -59,7 +59,11 @@ jobs:
       # Trusted publishing needs npm 11.5.1 or newer. Pinned to an exact version
       # (also in ci.yml), whatever npm comes with Node; bump them together.
       - run: npm install -g npm@11.21.3
-      - run: npm ci
+      # --ignore-scripts: this job holds id-token and contents: write, so no dependency's
+      # install script may run here. Only esbuild and fsevents (macOS only) declare one,
+      # and neither is needed: esbuild's binary comes as an optional @esbuild/<platform>
+      # package (if it went missing, the build would fail).
+      - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
