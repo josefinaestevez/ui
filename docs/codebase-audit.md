@@ -1,162 +1,106 @@
-# Codebase audit: `@josefinaestevez/ui` v0.1.0
+# Codebase audit: `@josefinaestevez/ui` v0.4.0
 
-2026-12-05, commit `2f97c89` (source is the same as `origin/main`; the branch adds commands and docs). Analysis only.
+2026-12-07, `main` at `3583790`, with the updated `/codebase-audit` (security and scalability). Analysis only. Replaces the 2026-12-05 report: its 13 findings are fixed (#65).
 
 ## 1. Snapshot
 
-React 19, TypeScript (strict, `noUncheckedIndexedAccess`), Tailwind 4 theme, `cva` + `clsx`, tsup, Vitest, Storybook 10, Changesets. Eight components of 30–75 lines each, plus the theme. Lint, type check, 47 tests and build pass. `npm audit`: 0 in production dependencies, 2 moderate in dev.
+React 19, TypeScript 6 (strict), Tailwind CSS 4 theme, `cva` + `cn()` (clsx + tailwind-merge), tsup (unbundled ESM), Storybook 11, Vitest in four projects (jsdom, stories, real-browser keyboard tests, screenshots), Changesets with npm trusted publishing. 11 components, 165 unit tests at 98.6% statements / 97.3% branches, every story checked by axe and screenshotted. Lint, typecheck and tests pass on Node 26; `npm audit`: 0 vulnerabilities.
 
-The package is small, readable and well documented. Its weak spot is the contract with the apps: they can't reliably restyle components, and both had to work around that.
+This is the strongest repo of the set. Since the last audit every finding was fixed with tests, and `Dialog` and `TextField` were added with unusual care (focus return, `<Activity>`, Strict Mode, backdrop drags). What's left is around the edges: the release job's exposure to install scripts, a manual sync between the theme and `cn()`, two small API gaps, and nothing an interviewer can click without cloning.
 
 An interviewer would notice:
 
-- 👍 Deliberate component APIs: injectable `linkComponent`, typed `linkProps`, a loading button that keeps focus.
-- 👍 Real release engineering: Changesets, npm trusted publishing, SHA-pinned release actions.
-- 👎 `className` overrides that silently do nothing (U1).
+- 👍 Testing depth: stories as tests with axe, real-key browser tests, pixel-exact visual baselines in the Playwright image.
+- 👍 Release engineering: Changesets, trusted publishing, SHA-pinned actions, a stale-run gate, a packed-tarball check against a real Next.js app.
+- 👎 No hosted Storybook: the components can only be seen by cloning (F6).
 
 ## 2. Findings
 
-| ID  | Area                       | Finding                                                                            | Location                                                                            | Severity | Effort |
-| --- | -------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- | ------ |
-| U1  | Correctness                | `className` overrides can silently lose to base classes                            | `Button.tsx:65`, `Card.tsx:56`, others                                              | High     | S      |
-| U2  | Responsive                 | `Header` has no small-screen behaviour                                             | `Header.tsx:39-68`                                                                  | High     | M      |
-| U3  | Accessibility              | Language buttons' accessible name omits the visible text                           | `LanguageSwitcher.tsx:36-47`                                                        | Med      | S      |
-| U4  | Accessibility              | Small touch targets                                                                | `NavLink.tsx:25`, `Disclosure.tsx:9,53`, `Footer.tsx:27`, `LanguageSwitcher.tsx:43` | Med      | S      |
-| U5  | Accessibility              | Animations ignore reduced motion unless each app opts out                          | `Spinner.tsx:22`, `theme.css:9-11`                                                  | Med      | S      |
-| U6  | Design tokens              | No accessible muted-text token                                                     | `theme.css`, `Tokens.stories.tsx:28,49`                                             | Med      | M      |
-| U7  | Architecture               | Dialog and text field are missing, so each app rebuilds them                       | `src/components/`                                                                   | Med      | L      |
-| U8  | Dead code                  | `MORE_BY_JOSEFINA` and `moreBy` are used by neither app                            | `Footer.tsx:10-14,49-62`                                                            | Med      | S      |
-| U9  | Accessibility, duplication | Focus ring repeated per component and missing on the brand link                    | `Header.tsx:49` and five others                                                     | Low      | S      |
-| U10 | Tokens                     | `danger` uses hard-coded reds, against `CLAUDE.md`                                 | `Button.tsx:13`                                                                     | Low      | S      |
-| U11 | Correctness                | `aria-disabled` without `isLoading` still allows keyboard activation               | `Button.tsx:62-64`                                                                  | Low      | S      |
-| U12 | Docs                       | README and AUDIT are partly out of date; nothing visual to show                    | `README.md`, `AUDIT.md`                                                             | Low      | S      |
-| U13 | CI                         | CI actions unpinned (release ones are pinned); `npm@11` floating; 2 dev advisories | `ci.yml:19-20`, `release.yml:29`                                                    | Low      | S      |
+| ID  | Issue | Area         | Finding                                                                                 | Location                                  | Severity | Effort |
+| --- | ----- | ------------ | --------------------------------------------------------------------------------------- | ----------------------------------------- | -------- | ------ |
+| F1  | #71   | Security     | The release job runs dependency install scripts while it holds publish and write tokens | `.github/workflows/release.yml:62`        | Med      | S      |
+| F2  | #72   | Security     | Dependabot can propose a version published minutes earlier (no cooldown)                | `.github/dependabot.yml`                  | Low      | S      |
+| F3  | #73   | Scalability  | The tailwind-merge token list is kept in sync with `theme.css` by hand                  | `src/utils/cn.ts:11-20`, `theme.css:3-17` | Med      | S      |
+| F4  | #74   | Correctness  | `Header` and `Footer` key links by `href`, so two links to the same URL collide         | `Header.tsx:63`, `Footer.tsx:33`          | Low      | S      |
+| F5  | #75   | API          | `Footer` can't pass router props (`prefetch`…) the way `Header` can                     | `Footer.tsx:5-16`                         | Low      | S      |
+| F6  | #76   | Presentation | No hosted Storybook                                                                     | `README.md:7`                             | Med      | M      |
 
 ## 3. Details
 
-### U1. Overrides silently lose
+### F1. Install scripts in the release job
 
-`clsx` only concatenates, so Tailwind's stylesheet order decides. Compiling with Tailwind 4.3.5 emits `.p-0` before `.p-5`, and `.px-4` before `.px-6`. So `<Card className="p-0">` keeps `p-5`, and `<Button className="px-4">` keeps `px-6`. Phase writes `<Card className="p-0 sm:p-0">` (`JournalView.tsx:117`) and `p-4 sm:p-4` (`MyDataView.tsx:99`), which by this ordering have no effect; it uses `size={null}` in `PlaceSearch.tsx`; Veyra uses `p-3!` and arbitrary selectors.
+The `release` job has `contents: write` and `id-token: write` (npm trusted publishing) and runs a plain `npm ci`, so any dependency's `preinstall`/`postinstall` runs with those credentials in reach. Today only `esbuild` and `fsevents` declare install scripts, but a compromised release of any of the 544 packages in the lockfile could add one, and Dependabot's monthly group merges many at once. The `check-package` job already avoids this for the fixture (`--ignore-scripts`).
+
+```yaml
+- run: npm ci --ignore-scripts
+```
+
+`esbuild` (used by tsup) ships its binary as a platform optional dependency, so the build works without its postinstall; confirm with `npm ci --ignore-scripts && npm run build` before merging. Do the same in `ci.yml` for symmetry.
+
+### F2. Dependabot cooldown
+
+A malicious version is usually caught and pulled within days. A cooldown makes Dependabot wait before proposing a new version (security updates are exempt):
+
+```yaml
+cooldown:
+  default-days: 7
+```
+
+Add it to both ecosystems. It belongs in project-template's `core/.github/dependabot.yml` too, so every repo gets it.
+
+### F3. Theme tokens and `cn()`
+
+`cn()` only resolves conflicts for tokens listed in `extendTailwindMerge`; an unlisted `--text-*` or `--shadow-*` token is taken for a colour and silently removes the real text or shadow colour. `CLAUDE.md` asks to keep the two in sync, and the list is right today, but nothing checks it as tokens are added. A unit test can read `theme.css` and compare:
 
 ```ts
-// src/cn.ts
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
-export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
-
-// Card.tsx
-className={cn(cardVariants({ variant }), className)}
+const css = readFileSync("src/styles/theme.css", "utf8");
+const colours = [...css.matchAll(/--color-(arcana-[\w-]+):/g)].map((m) => m[1]);
+const animations = [...css.matchAll(/^\s*--animate-([\w-]+):/gm)].map((m) => m[1]);
+// export the theme lists from cn.ts (or read twMerge's config) and assert they contain these
 ```
 
-This adds a dependency, which is justified: overriding is part of the public API. `buttonVariants` and `cardVariants` called with `className` need the same wrapper. Add a test that `p-0` removes `p-5`. Check both apps visually after upgrading, because overrides that did nothing will start working.
+### F4. Keys by `href`
 
-### U2. Header on phones
+`key={item.href}` and `key={link.href}` warn and can mis-reconcile when two links share a URL (e.g. "Home" and the brand both to `/`, or the same page under two labels). Use the index as a tie-break: `key={`${item.href}-${i}`}`, or the index alone, since the lists are static.
 
-One non-wrapping row with `gap-6` and `px-6`. Phase's QA saw "Birth chart" break onto two lines at 375 px when signed in (phase#38); Veyra patches it with `max-sm:[&>div]:gap-3 max-sm:[&_ul]:gap-3`, which depends on internal markup.
+### F5. `Footer` link props
 
-```tsx
-"... gap-3 px-4 py-4 sm:gap-6 sm:px-6"          // header
-<div className="flex items-center gap-3 sm:gap-6">  // and the <ul>
-"whitespace-nowrap ..."                           // NavLink
-```
+`Header` is generic over the link component and accepts `linkProps` per item; `Footer`'s `linkComponent` is a plain `LinkComponent` and its links take only `href` and `label`. An app that wants `prefetch={false}` on footer links (legal pages) has to wrap the component. Mirror `Header`: `Footer<C>` with `FooterLink<C>` carrying `linkProps`.
 
-Add a 320 px story with three items and an action. Very long navs may later need a menu; don't build that yet.
+### F6. Hosted Storybook
 
-### U3. Language button names
+The README's screenshot is the only way to see the components without cloning. `build-storybook` already runs in CI; publishing `storybook-static/` to GitHub Pages from the Release workflow (on publish, so it matches npm) gives a link for the README, the npm page and a portfolio. Keep it out of the publishing job: a separate job with `pages: write` and `id-token: write` only.
 
-Visible "EN", name "English": axe reports `label-content-name-mismatch` on every page of both apps, and voice-control users can't say what they see.
+## 4. Security summary
 
-```tsx
-aria-label={`${short} – ${name}`}
-```
+| Point                          | Status | Note                                                                                                        |
+| ------------------------------ | ------ | ----------------------------------------------------------------------------------------------------------- |
+| Secrets & config               | 🟢     | No secrets; trusted publishing (no npm token); `.env*` ignored; secret scanning and push protection on      |
+| Dependencies & Actions         | 🟡     | F1, F2. `npm audit` 0; actions pinned by SHA; checkouts don't keep the token; CodeQL on                     |
+| Authentication & authorization | ➖     | By design: no auth or data logic in components (`CLAUDE.md`)                                                |
+| Untrusted input                | 🟢     | No `dangerouslySetInnerHTML` or `innerHTML`; links render through React 19, which blocks `javascript:` URLs |
+| Browser hardening              | ➖     | A library: headers and CSP belong to the apps. Components need no inline scripts or `eval`                  |
+| Errors & data exposure         | ➖     | No network, storage or logging                                                                              |
 
-Tests that query by the exact name need updating.
+Provenance: #44 already tracks it; releases since #47 should carry an attestation, but 0.4.0 (published before #47) has none, so the README's "Releases carry a provenance attestation" isn't visible on npm yet.
 
-### U4. Touch targets
+## 5. Quick wins
 
-Phase's QA measured 15 px header links, 16 px language buttons and 20 px disclosure summaries. Pad the interactive element, not its wrapper: in the `card` disclosure the padding is on `<details>`, so only the text row is clickable.
+1. F1 (one flag, verify the build) · 2. F2 · 3. F4 · 4. F3
 
-```ts
-// NavLink, Footer links, language buttons
-"inline-flex min-h-11 items-center"
-// Disclosure: move px-5 py-4 from the card variant onto <summary> and the content
-```
+## 6. Strengths
 
-### U5. Reduced motion
+- Every finding of the last audit fixed with a test that pins the behaviour (override contract, touch targets, reduced motion, contrast).
+- `Dialog` handles the hard cases most libraries skip: refusing a close, `<form method="dialog">`, Chrome's uncancellable Escape, `<Activity>`, focus return after unmount, backdrop drags.
+- `TextField` and `inputVariants` share one style, including the error state through `aria-invalid`.
+- Contrast is tested (`theme-contrast.test.ts`), not only documented.
+- The package is checked as the apps install it: packed tarball, publint, attw, `"use client"` survival, a Next.js build, and the compiled CSS.
+- Comments explain decisions in place (why `open:flex`, why `||` for ids, why the error comes before the hint).
 
-The README asks consumers to add `motion-reduce:animate-none`; Phase does, per use. Make safe the default.
+## 7. Proposed plan
 
-```tsx
-className={clsx("motion-safe:animate-spin", className)}
-```
-
-For `float-down` and `pulse-glow`, disable them in a `prefers-reduced-motion: reduce` block in `theme.css`. A static spinner is acceptable because apps announce loading in text.
-
-### U6. Muted text
-
-The apps dim `mist` with opacity (`/30` to `/60`) and fail AA: 1.69:1 in Phase (phase#37), 2.11:1 in Veyra (veyra#28). The token story does the same with `/60`. Add a documented `--color-arcana-muted` that passes 4.5:1 on ink, state that text must not go below it, and use it in the stories.
-
-### U7. Missing primitives
-
-Veyra's sign-in window has no dialog semantics or Escape (veyra#27); Phase builds its own `<dialog>` twice and repeats long input class strings across several files. Add `Dialog` (on native `<dialog>`, as Phase does) and `TextField` (label, hint, error with `aria-describedby`). This also supports the shared-auth work in veyra#7. Do them one at a time.
-
-### U8. Unused "More by Josefina"
-
-Both apps removed it (phase#13, veyra#12), and it puts personal portfolio data in a design system. Remove the constant, `moreBy`, `moreByLabel`, their tests, stories and the README example. It is a breaking change: release as a minor while below 1.0.
-
-### U9. Focus ring
-
-```ts
-export const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60";
-```
-
-Use it everywhere, including the brand link, which currently relies on the browser default.
-
-### U10. Danger colour
-
-Add `--color-arcana-danger` to the theme and use `border-arcana-danger/40 text-arcana-danger`.
-
-### U11. `aria-disabled`
-
-```tsx
-const inert = isLoading || props["aria-disabled"] === true || props["aria-disabled"] === "true";
-onClick={inert ? blockWhileLoading : onClick}   // rename to blockActivation
-```
-
-### U12. Docs
-
-Drop the "Migrating an app" section (both apps have migrated) and AUDIT's resolved "Open decisions"; correct "Phase has neither". Add a screenshot of the components and, ideally, a hosted Storybook link.
-
-### U13. CI hygiene
-
-Pin the CI actions as the release workflow does, pin an exact npm version, run `npm audit fix`.
-
-## 4. Quick wins
-
-1. U1 · 2. U3 · 3. U5 · 4. U9 · 5. U4 · 6. U8
-
-## 5. Strengths
-
-- No app logic in components; `linkComponent` keeps the package free of Next.js.
-- `Button` loading state stays focusable and blocks form submission, with tests for it.
-- Native `<details>` for `Disclosure`; works without JavaScript and in Server Components.
-- `Card` labels landmarks from the title without overriding a caller's label.
-- Unbundled ESM build keeps `"use client"`; clean `exports` map.
-- `AUDIT.md` explains each reconciliation decision: good interview material.
-- Testing gaps are already tracked (#10–#13), so they aren't repeated here.
-
-## GitHub issues
-
-#14 U1 · #15 U2, U4 · #16 U3, U5, U9, U11 · #17 U6, U10 · #18 U7 · #19 U8, U12, U13
-
-## 6. Proposed plan
-
-| Batch                     | Findings        | Release                 |
-| ------------------------- | --------------- | ----------------------- |
-| 1. Overridable styles     | U1              | patch (check both apps) |
-| 2. Accessibility defaults | U3, U5, U9, U11 | patch                   |
-| 3. Mobile                 | U2, U4          | minor                   |
-| 4. Tokens                 | U6, U10         | minor                   |
-| 5. Cleanup                | U8, U12, U13    | minor                   |
-| 6. New primitives         | U7              | minor, one per PR       |
+| Batch                  | Findings   | Release                |
+| ---------------------- | ---------- | ---------------------- |
+| 1. Supply chain        | F1, F2     | none (CI only)         |
+| 2. Guard rails and API | F3, F4, F5 | patch (F4), minor (F5) |
+| 3. Hosted Storybook    | F6         | none (CI and README)   |
