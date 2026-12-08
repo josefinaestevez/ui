@@ -375,7 +375,7 @@ Publishing uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishe
 
 The workflow uses `changesets/action` v2, which needs Changesets CLI v3: it reads the published packages from the `CHANGESETS_OUTPUT` file to push the `vX.Y.Z` tag and create the release, so a custom `publish-script` must pass that variable through to `changeset publish` (`npm run release` does).
 
-The Version Packages PR is opened with the workflow's own token, so GitHub doesn't run CI on it; the Release workflow runs lint, typecheck, unit tests, story tests and `npm run check:package` before publishing instead, so a broken package is never published.
+The Version Packages PR is opened with the workflow's own token, so GitHub doesn't run CI on it; the Release workflow runs lint, typecheck, unit tests, story tests and `npm run check:package` before publishing instead, so a broken package is never published. They run in a separate read-only job, so the code they load never runs next to the publishing job's tokens.
 
 Release runs on `main` share a concurrency group: one runs, one waits, and a newer push cancels the waiting one. So a run checks before versioning (opening or updating the Version Packages PR):
 

@@ -17,8 +17,10 @@ permissions:
   contents: read
 
 jobs:
-  # Runs in its own job with read-only permissions: it installs and builds the
-  # third-party fixture app and a browser, which must not see the release job's tokens.
+  # Every check runs here, in its own job with read-only permissions: linting, testing and
+  # building the fixture app load third-party code (ESLint plugins, Vitest, jsdom, Next.js,
+  # a browser), which must not see the release job's tokens. The release job needs this one,
+  # so a failed check blocks versioning and publishing; don't add checks there.
   check-package:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -33,6 +35,9 @@ jobs:
       # Same exact npm in every job (see the release job below).
       - run: npm install -g npm@11.21.3
       - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
       # Blocks publishing if the packed package is broken (exports, CSS files, types).
       - run: npm run check:package
       # Blocks publishing on a story that fails to render, its play function or axe.
@@ -64,9 +69,6 @@ jobs:
       # and neither is needed: esbuild's binary comes as an optional @esbuild/<platform>
       # package (if it went missing, the build would fail).
       - run: npm ci --ignore-scripts
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
       # Main's runs share one concurrency group: one runs, one waits, and a
       # newer push cancels the waiting one. A run can therefore reach this
       # point after main moved on. If its commit still has pending changesets,
