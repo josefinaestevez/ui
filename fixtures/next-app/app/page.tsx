@@ -1,6 +1,8 @@
 import Link from "next/link";
 import {
   Button,
+  JsonLd,
+  breadcrumbs,
   Card,
   Disclosure,
   Footer,
@@ -39,6 +41,7 @@ export default function Page() {
         actions={<Languages />}
       />
       <main className="mx-auto max-w-2xl space-y-6 p-6">
+        <JsonLd data={breadcrumbs([["Home", "https://example.com/"]])} />
         <Card as="article" eyebrow="Fixture" title="Packed package">
           <p className="text-sm text-arcana-mist">Rendered from the npm pack tarball.</p>
           <Disclosure summary="Details" className="mt-4">
