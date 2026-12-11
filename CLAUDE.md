@@ -54,7 +54,7 @@ fixtures/next-app Next.js + Tailwind 4 app built against the packed package (not
 - Styling: Tailwind utilities with `arcana-*` tokens only; no hard-coded colours. Merge a caller's `className` with `cn()` (last), never `clsx`, so overrides win; the one exception is `NavLink`'s active colour, merged after it so the active state stays visible. When adding a theme token to `theme.css`, add it under its matching key in `themeTokens` in `src/utils/cn.ts` (an unlisted `--text-*` or `--shadow-*` token is mistaken for a colour); `src/test/theme-tokens.test.ts` fails until you do. Change the shared look here, not in the apps.
 - No routing, auth or data logic in components. Links go through an injectable `linkComponent`.
 - Relative imports use `.js` extensions (ESM).
-- Formatting is Prettier (`.prettierrc`, `.prettierignore`; Node version in `.nvmrc`, which CI reads): double quotes, semicolons, es5 trailing commas, 2 spaces, 120 columns. The template's single-quote/no-semicolon style is not used here; see "Differences from project-template".
+- Formatting is Prettier (`.prettierrc`, `.prettierignore`; Node version in `.nvmrc`, which CI reads): double quotes, semicolons, es5 trailing commas, 2 spaces, 120 columns.
 - Accessibility is a requirement. Tests query by role with Testing Library and use `user-event` for interactions; every interactive component has keyboard tests (Tab order, Enter/Space) and state tests. Assert classes only for the public variant API, the `className` override contract or styling jsdom can't observe (touch targets, focus ring, motion); otherwise assert behaviour.
 - Coverage (`npm run test:coverage`, `@vitest/coverage-v8`) must stay above the thresholds in `vite.config.ts`; CI fails below them. jsdom doesn't implement `<summary>` keyboard activation, so `Disclosure.test.tsx` emulates it.
 - Every story is a test (`vite.config.ts` has four Vitest projects: `unit` in jsdom, `storybook`, `browser` and `visual` in Chromium). `a11y.test: "error"` in `.storybook/preview.ts` makes any axe violation fail; fix the cause rather than disabling a rule, and if a rule must be disabled, do it for that story only with a comment linking a follow-up issue. Keyboard flows go in a `play` function; when they rely on native behaviour that synthetic events don't trigger (e.g. Enter on `<summary>`), add them to `src/test/browser/`, whose tests press real keys (`vitest/browser`; type-checked by its own `tsconfig.json`, since those matcher types clash with the unit tests').
@@ -63,23 +63,28 @@ fixtures/next-app Next.js + Tailwind 4 app built against the packed package (not
 
 ## Workflow
 
-Claude Code commands live in `.claude/commands/`:
+Claude Code commands live in `.claude/commands/`, except `/code-review`, which is built into Claude Code:
 
 - `/qa-feature <description>`: run before every deploy.
 - `/qa-app`: full QA pass before releases or sharing the project.
 - `/codebase-audit [path]`: periodic review of code quality, security and scalability.
 - `/readme [focus]`: check the README against the code and rewrite it.
+- `/seo-audit [pages]`: check crawlability, metadata, canonical URLs and structured data. The only site here is the hosted Storybook (`npm run build-storybook`, served under `/ui/`; `npm run build` builds the package, not a site), so run it only when that site changes.
+- `/code-review high <PR>`: run after opening a PR, and fix what it finds before calling the PR ready.
 
-Reports are saved in `docs/codebase-audit.md` and `docs/qa/`.
+The commands are the template's, unchanged; copy them from `project-template/core/.claude/commands/` when it changes (`project-template`'s `scripts/check-conformance.sh` fails until they match).
 
-Findings we keep from these commands become GitHub issues labelled `P0` (exploitable now or breaks the app), `P1` or `P2`; fixes close them (`Closes #N`).
+Reports are saved in `docs/codebase-audit.md`, `docs/seo-audit.md` and `docs/qa/`.
+
+Findings we keep from the other commands become GitHub issues labelled `P0` (exploitable now or breaks the app), `P1` or `P2`; fixes close them (`Closes #N`). `/code-review` findings are fixed in the PR itself, not filed as issues.
 
 ## Differences from project-template
 
 This repo follows `project-template` (`core/`) except for:
 
-- Prettier: double quotes and semicolons instead of single quotes and no semicolons (the React/TypeScript default). The template adopts the same style.
 - `.prettierignore` also skips generated files (`dist/`, `coverage/`, `storybook-static/`, lockfiles, `CHANGELOG.md`, `.changeset/`, visual baselines).
-- `/qa-feature` compares against `main` instead of "the default branch".
+- `.gitignore` adds the library's build, Storybook and visual-test output, and leaves out the Next app and Nuxt entries (`/out`, `playwright-report`, `test-results`, `/.nuxt`, ...).
+- `dependabot.yml` and `links.yml` differ from `core/` only in comments.
 - PR template has two extra checks (changeset, visual baselines).
-- CI is not the template's `ci.yml`: the stack is a Storybook, tsup and Changesets library with its own `ci.yml` and `release.yml`. No dev server, so no `dev` script beyond `tsup --watch`.
+- CI is not the template's `ci.yml`: the stack is a Storybook, tsup and Changesets library with its own `ci.yml` (job `ci`, not `check`; the repo requires no checks, since the bot-opened Version Packages PR gets no CI, so its settings are applied with `apply-repo-settings.sh josefinaestevez/ui --checks none --allow-actions-prs`) and `release.yml`. No dev server, so no `dev` script beyond `tsup --watch`.
+- `engines.node` is `>=26`, not the template's `26.x`: it is a published library, so it sets a minimum for the apps that install it rather than pinning a runtime.

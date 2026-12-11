@@ -12,8 +12,14 @@ coverage/
 
 # Claude Code (local settings only; .claude/commands/ is committed)
 .claude/settings.local.json
+.claude/worktrees/
+
 .next/
 next-env.d.ts
+
+# Lighthouse CI (/seo-audit)
+/.lighthouse
+/.lighthouseci
 
 # Visual tests: diff images of failed comparisons, and local (non-Linux) screenshots. Only the
 # Linux baselines are committed (README: "Visual regression tests").
