@@ -8,7 +8,13 @@ export { Header, type HeaderNavItem, type HeaderProps } from "./components/Heade
 export { LanguageSwitcher, type Language, type LanguageSwitcherProps } from "./components/LanguageSwitcher.js";
 export { NavLink, type NavLinkProps } from "./components/NavLink.js";
 export { NotFound, type NotFoundProps } from "./components/NotFound.js";
+export {
+  SegmentedControl,
+  type SegmentedControlOption,
+  type SegmentedControlProps,
+} from "./components/SegmentedControl.js";
 export { Spinner, type SpinnerProps } from "./components/Spinner.js";
+export { TextAreaField, type TextAreaFieldProps } from "./components/TextAreaField.js";
 export { TextField, inputVariants, type TextFieldProps } from "./components/TextField.js";
 export type { LinkComponent, LinkProps } from "./types.js";
 export { cn } from "./utils/cn.js";
