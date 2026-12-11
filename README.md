@@ -10,7 +10,7 @@ What's inside:
 
 - `theme.css`: the `arcana` colour palette, font stacks, animations and base styles as a Tailwind 4 `@theme`, plus the `focus-ring`, `arcana-title` and `arcana-eyebrow` utilities
 - `fonts.css`: self-hosted Cormorant Garamond and Inter (optional)
-- Components: `Button`, `Card`, `Dialog`, `ConfirmDialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`, `NotFound`
+- Components: `Button`, `Card`, `Dialog`, `ConfirmDialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`, `TextAreaField`, `SegmentedControl`, `Alert`, `NotFound`, `ErrorState`
 
 The components carry no routing, auth or data logic. Links are rendered through an injectable `linkComponent`, so the package works with Next.js without depending on it. `AUDIT.md` explains how the two apps were reconciled.
 
@@ -124,7 +124,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField` and `NotFound` have no client-side state and render in Server Components. `Button`, `Dialog`, `ConfirmDialog` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher`, `Dialog` and `ConfirmDialog` need a function (`onChange`, `onOpenChange`, `onConfirm`), so render them from a Client Component. `buttonVariants`, `cardVariants` and `inputVariants` are plain functions, callable in Server Components.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField`, `Alert` and `NotFound` have no client-side state and render in Server Components (`Alert`'s `onDismiss` and `ErrorState`'s `onRetry` are functions, so pass them from a Client Component). `Button`, `Dialog`, `ConfirmDialog`, `LanguageSwitcher`, `SegmentedControl` and `TextAreaField` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher`, `SegmentedControl`, `Dialog` and `ConfirmDialog` need a function (`onChange`, `onOpenChange`, `onConfirm`), so render them from a Client Component. `TextAreaField` keeps its character count in client state but takes only serializable props, so Server Components can render it. `buttonVariants`, `cardVariants` and `inputVariants` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
@@ -327,9 +327,80 @@ Pass the error message itself, and `undefined` (or `""`) when there is none: `er
 
 The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall, with the shared focus ring and a `border-arcana-accent/60` edge (3.24:1 on ink, for WCAG 1.4.11 non-text contrast; the apps' `accent/20` was 1.34:1). Placeholders use `arcana-muted`; don't use a placeholder in place of the label. To make the field shorter, pass `min-h-0` along with the smaller padding (`inputClassName="min-h-0 py-2"`): `py-*` doesn't replace `min-h-11`, and below 44px it is no longer a comfortable touch target.
 
+### TextAreaField
+
+`TextAreaField` is `TextField` for a `<textarea>`: the same `label`, `hideLabel`, `hint`, `error` and ref contract, with `textareaClassName` in place of `inputClassName`. It uses `inputVariants` with `rounded-xl p-4 leading-relaxed` and defaults to `rows={4}`. With `maxLength` and `showCount`, it shows the count under the field ("120/500"); the count is linked with `aria-describedby`, so it is read when the field gets focus rather than announced on every keystroke. `countFormat` translates it (`{count}` and `{max}` are replaced); it is a string, so Server Components can pass it. In an uncontrolled field the count also follows form resets.
+
+```tsx
+<TextAreaField
+  label={t.feedback.message}
+  name="message"
+  maxLength={2000}
+  showCount
+  countFormat="{count} de {max}"
+  required
+/>
+```
+
+### SegmentedControl
+
+A group of toggle buttons where one is selected: `role="group"` named by `label`, one `aria-pressed` button per option, each a Tab stop activated with Enter or Space. `appearance="segmented"` (default) joins equal-width options in one bar, for switching a view; `appearance="chips"` shows separate chips that wrap, for picking a type in a form (it posts nothing: add a hidden input with the value). `onChange` gets the value the reader picked. For tabs that show and hide panels (Veyra's sign-in/sign-up switch), keep a `tablist`.
+
+````tsx
+const [mode, setMode] = useState<"year" | "compare">("year");
+
+<SegmentedControl
+  label={t.compare.view}
+  options={[
+    { value: "year", label: t.compare.thisYear },
+    { value: "compare", label: t.compare.against },
+  ]}
+  value={mode}
+  onChange={setMode}
+/>
+```
+
+### Alert
+
+`Alert` shows an inline message: `tone="danger"` (default) for an error, in a `role="alert"` region, or `tone="info"` for a notice, in a `role="status"` region. The role is on the message only, so an `action` (a Retry `Button`) and the close button aren't read with it. `onDismiss` adds a close button and needs `dismissLabel` (its accessible name, e.g. `"Cerrar"`). To describe a field by the message, point its `aria-describedby` at `messageId`, which sits on the message alone (`id` goes on the wrapper). `appearance="box"` (default) draws a tinted border; `appearance="inline"` is the text colour only, for an error line under a form.
+
+```tsx
+<Alert action={<Button variant="ghost" size="sm" shape="pill" onClick={retry}>{t.retry}</Button>}>
+  {t.loadFailed}
+</Alert>
+<Alert onDismiss={clearError} dismissLabel={t.dismiss}>{t.authError}</Alert>
+````
+
+Screen readers announce a live region when its content changes, so render `Alert` when the error happens, or keep it mounted with empty children (it then shows nothing) and set the message later. An `Alert` present from the first render is read as ordinary text.
+
+### ErrorState
+
+The body of an error page, laid out like `NotFound`: `title` (the only `h1`), `message` in a `role="alert"` region, a retry `Button` (`retryLabel`, `onRetry`) and a link home (`homeHref`, `homeLabel`, `linkComponent`). `children` adds more links. It renders no landmark, and the retry itself stays in the app. Next's `reset` only re-renders on the client; to recover from a server error, pass `unstable_retry` where your Next version has it, or call `router.refresh()` before `reset()`:
+
+```tsx
+"use client";
+
+export default function Error({ reset }: { reset: () => void }) {
+  const { copy, href } = useLanguage();
+  return (
+    <main>
+      <ErrorState
+        title={copy.errorTitle}
+        message={copy.pageError}
+        retryLabel={copy.retryPage}
+        onRetry={reset}
+        homeHref={href("/")}
+        homeLabel={copy.backHome}
+        linkComponent={Link}
+      />
+    </main>
+  );
+}
+```
+
 ### Overriding styles
 
-Every component merges its `className` with [tailwind-merge](https://github.com/dcastil/tailwind-merge), so a utility you pass replaces the conflicting base one: `<Card className="p-0">` drops the card's `p-5`, and `<Button className="px-4">` drops `px-6`. The same applies to a `className` passed to `buttonVariants`, `cardVariants` and `inputVariants`, and to `TextField`'s `inputClassName`. Overrides are per breakpoint and state: `<Card className="p-0">` keeps `sm:p-6`, so pass `p-0 sm:p-0` to remove the padding at every size, and a text colour doesn't replace a `hover:` colour (pass `hover:` too). No `!` (important) modifier is needed. One exception: an active `NavLink` keeps its accent colour over a text colour in `className`; restyle it with `aria-[current=page]:` utilities.
+Every component merges its `className` with [tailwind-merge](https://github.com/dcastil/tailwind-merge), so a utility you pass replaces the conflicting base one: `<Card className="p-0">` drops the card's `p-5`, and `<Button className="px-4">` drops `px-6`. The same applies to a `className` passed to `buttonVariants`, `cardVariants` and `inputVariants`, and to `TextField`'s `inputClassName` and `TextAreaField`'s `textareaClassName`. Overrides are per breakpoint and state: `<Card className="p-0">` keeps `sm:p-6`, so pass `p-0 sm:p-0` to remove the padding at every size, and a text colour doesn't replace a `hover:` colour (pass `hover:` too). No `!` (important) modifier is needed. One exception: an active `NavLink` keeps its accent colour over a text colour in `className`; restyle it with `aria-[current=page]:` utilities.
 
 `cn()` is the helper the components use (`clsx` plus tailwind-merge, configured for the `arcana-*` colours and the theme animations). Use it in the apps to compose classes the same way. It only knows the library's theme: if an app defines its own non-colour tokens such as `--text-hero` or `--shadow-glow`, `cn` takes `text-hero` for a text colour (so it would drop the component's colour, not its size). For those, build an app helper with tailwind-merge's `extendTailwindMerge` and list the tokens under `text` / `shadow`.
 
