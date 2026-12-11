@@ -27,7 +27,7 @@ The components carry no routing, auth or data logic. Links are rendered through 
 npm install @josefinaestevez/ui
 ```
 
-Peer dependencies: `react` and `react-dom` 19, `tailwindcss` 4.
+Peer dependencies: `react` and `react-dom` 19, `tailwindcss` 4. Node 26 or later (`engines`).
 
 ## Tailwind setup
 

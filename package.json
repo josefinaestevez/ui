@@ -9,6 +9,9 @@
   },
   "author": "Josefina Estevez",
   "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
   "sideEffects": [
     "**/*.css"
   ],
