@@ -14,7 +14,7 @@ import {
   type FooterLink,
   type HeaderNavItem,
 } from "@josefinaestevez/ui";
-import { SignInDialog } from "./dialog";
+import { DeleteConfirm, SignInDialog } from "./dialog";
 import { Languages } from "./languages";
 
 // Typed without a link component, then rendered with next/link: must still type-check.
@@ -47,6 +47,7 @@ export default function Page() {
         </Card>
         <Button shape="pill">Primary</Button>
         <SignInDialog />
+        <DeleteConfirm />
         <form>
           <Button type="submit" variant="ghost" aria-disabled>
             Unavailable submit

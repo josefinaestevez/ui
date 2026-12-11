@@ -10,7 +10,7 @@ What's inside:
 
 - `theme.css`: the `arcana` colour palette, font stacks, animations and base styles as a Tailwind 4 `@theme`
 - `fonts.css`: self-hosted Cormorant Garamond and Inter (optional)
-- Components: `Button`, `Card`, `Dialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`, `NotFound`
+- Components: `Button`, `Card`, `Dialog`, `ConfirmDialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`, `NotFound`
 
 The components carry no routing, auth or data logic. Links are rendered through an injectable `linkComponent`, so the package works with Next.js without depending on it. `AUDIT.md` explains how the two apps were reconciled.
 
@@ -113,7 +113,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField` and `NotFound` have no client-side state and render in Server Components. `Button`, `Dialog` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher` and `Dialog` need a function (`onChange`, `onOpenChange`), so render them from a Client Component. `buttonVariants`, `cardVariants` and `inputVariants` are plain functions, callable in Server Components.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField` and `NotFound` have no client-side state and render in Server Components. `Button`, `Dialog`, `ConfirmDialog` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher`, `Dialog` and `ConfirmDialog` need a function (`onChange`, `onOpenChange`, `onConfirm`), so render them from a Client Component. `buttonVariants`, `cardVariants` and `inputVariants` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
@@ -253,6 +253,24 @@ export function SignIn() {
 - It fades and rises in with `animate-dialog-enter`; with reduced motion it only fades.
 - Your own `aria-describedby` is added after the description's id; `aria-labelledby` replaces the title as the name. `onClick` can call `preventDefault()` to stop a backdrop click from closing it.
 - `className` goes on the `<dialog>` (the panel), merged last, so `className="max-w-lg"` widens it. The panel is a flex column only while open (`open:flex`); don't pass a plain display utility such as `flex` or `block`, which would override the browser's `display: none` while it is closed. When the content is taller than the screen, it scrolls under the title, and the close button stays in view.
+
+### ConfirmDialog
+
+`ConfirmDialog` asks before an action, on `Dialog`: `title` (the question, which names the dialog), `body` (its description), and Cancel and confirm buttons (`cancelLabel`, `confirmLabel`). Focus starts on Cancel, the safe choice, and returns to the trigger on close. Cancel, Escape and a backdrop click call `onCancel`; the confirm button calls `onConfirm`. While `busy`, the confirm button shows a spinner and the dialog can't be cancelled, so the parent closes it (or shows an error in `children`) when the action ends. `tone` is `danger` (default) or `primary`. `open` defaults to `true`, so it can be rendered only while asking:
+
+```tsx
+{confirming && (
+  <ConfirmDialog
+    title={t.deleteTitle}
+    body={t.deleteBody}
+    confirmLabel={t.delete}
+    cancelLabel={t.cancel}
+    busy={deleting}
+    onConfirm={deleteReading}
+    onCancel={() => setConfirming(false)}
+  />
+)}
+```
 
 ### TextField
 
