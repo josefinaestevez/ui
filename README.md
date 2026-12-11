@@ -113,7 +113,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField` and `NotFound` have no client-side state and render in Server Components. `Button`, `Dialog`, `LanguageSwitcher`, `SegmentedControl` and `TextAreaField` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher`, `SegmentedControl` and `Dialog` need a function (`onChange`, `onOpenChange`), so render them from a Client Component. `TextAreaField` keeps its character count in client state but takes the same serializable props as `TextField`. `buttonVariants`, `cardVariants` and `inputVariants` are plain functions, callable in Server Components.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField` and `NotFound` have no client-side state and render in Server Components. `Button`, `Dialog`, `LanguageSwitcher`, `SegmentedControl` and `TextAreaField` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher`, `SegmentedControl` and `Dialog` need a function (`onChange`, `onOpenChange`), so render them from a Client Component. `TextAreaField` keeps its character count in client state but takes only serializable props, so Server Components can render it. `buttonVariants`, `cardVariants` and `inputVariants` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
@@ -289,7 +289,7 @@ The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall
 
 ### TextAreaField
 
-`TextAreaField` is `TextField` for a `<textarea>`: the same `label`, `hideLabel`, `hint`, `error` and ref contract, with `textareaClassName` in place of `inputClassName`. It uses `inputVariants` with `rounded-xl p-4 leading-relaxed` and defaults to `rows={4}`. With `maxLength` and `showCount`, it shows the count under the field ("120/500"); the count is linked with `aria-describedby`, so it is read when the field gets focus rather than announced on every keystroke. Pass `formatCount` for the translation.
+`TextAreaField` is `TextField` for a `<textarea>`: the same `label`, `hideLabel`, `hint`, `error` and ref contract, with `textareaClassName` in place of `inputClassName`. It uses `inputVariants` with `rounded-xl p-4 leading-relaxed` and defaults to `rows={4}`. With `maxLength` and `showCount`, it shows the count under the field ("120/500"); the count is linked with `aria-describedby`, so it is read when the field gets focus rather than announced on every keystroke. `countFormat` translates it (`{count}` and `{max}` are replaced); it is a string, so Server Components can pass it. In an uncontrolled field the count also follows form resets.
 
 ```tsx
 <TextAreaField
@@ -297,7 +297,7 @@ The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall
   name="message"
   maxLength={2000}
   showCount
-  formatCount={(count, max) => `${count} de ${max}`}
+  countFormat="{count} de {max}"
   required
 />
 ```

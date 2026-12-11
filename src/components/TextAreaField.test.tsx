@@ -53,7 +53,7 @@ describe("TextAreaField", () => {
           onChange={(event) => setValue(event.target.value)}
           maxLength={10}
           showCount
-          formatCount={(count, max) => `${count} de ${max}`}
+          countFormat="{count} de {max}"
         />
       );
     }
@@ -92,5 +92,26 @@ describe("TextAreaField", () => {
     const textarea = screen.getByRole("textbox", { name: "Message" });
     expect(textarea).toHaveClass("p-3", "min-h-40");
     expect(textarea).not.toHaveClass("p-4", "min-h-11");
+  });
+  it("updates the count when its form is reset", async () => {
+    const user = userEvent.setup();
+    render(
+      <form>
+        <TextAreaField label="Message" maxLength={100} showCount />
+        <button type="reset">Clear</button>
+      </form>
+    );
+    await user.type(screen.getByRole("textbox", { name: "Message" }), "Hello");
+    expect(screen.getByText("5/100")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    expect(await screen.findByText("0/100")).toBeInTheDocument();
+  });
+
+  it("calls a function ref and an object ref with the textarea", () => {
+    const fn = vi.fn();
+    const { unmount } = render(<TextAreaField ref={fn} label="Message" />);
+    expect(fn).toHaveBeenCalledWith(expect.any(HTMLTextAreaElement));
+    unmount();
+    expect(fn).toHaveBeenLastCalledWith(null);
   });
 });
