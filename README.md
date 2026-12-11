@@ -10,7 +10,7 @@ What's inside:
 
 - `theme.css`: the `arcana` colour palette, font stacks, animations and base styles as a Tailwind 4 `@theme`, plus the `focus-ring`, `arcana-title` and `arcana-eyebrow` utilities
 - `fonts.css`: self-hosted Cormorant Garamond and Inter (optional)
-- Components: `Button`, `Card`, `Dialog`, `ConfirmDialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`, `TextAreaField`, `SegmentedControl`, `Alert`, `NotFound`, `ErrorState`
+- Components: `Button`, `Card`, `Dialog`, `ConfirmDialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`, `TextAreaField`, `SegmentedControl`, `Alert`, `NotFound`, `ErrorState`, `JsonLd`
 
 The components carry no routing, auth or data logic. Links are rendered through an injectable `linkComponent`, so the package works with Next.js without depending on it. `AUDIT.md` explains how the two apps were reconciled.
 
@@ -124,7 +124,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField`, `Alert` and `NotFound` have no client-side state and render in Server Components (`Alert`'s `onDismiss` and `ErrorState`'s `onRetry` are functions, so pass them from a Client Component). `Button`, `Dialog`, `ConfirmDialog`, `LanguageSwitcher`, `SegmentedControl` and `TextAreaField` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher`, `SegmentedControl`, `Dialog` and `ConfirmDialog` need a function (`onChange`, `onOpenChange`, `onConfirm`), so render them from a Client Component. `TextAreaField` keeps its character count in client state but takes only serializable props, so Server Components can render it. `buttonVariants`, `cardVariants` and `inputVariants` are plain functions, callable in Server Components.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField`, `Alert`, `NotFound` and `JsonLd` have no client-side state and render in Server Components (`Alert`'s `onDismiss` and `ErrorState`'s `onRetry` are functions, so pass them from a Client Component). `Button`, `Dialog`, `ConfirmDialog`, `LanguageSwitcher`, `SegmentedControl` and `TextAreaField` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher`, `SegmentedControl`, `Dialog` and `ConfirmDialog` need a function (`onChange`, `onOpenChange`, `onConfirm`), so render them from a Client Component. `TextAreaField` keeps its character count in client state but takes only serializable props, so Server Components can render it. `buttonVariants`, `cardVariants`, `inputVariants` and `breadcrumbs` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
@@ -346,7 +346,7 @@ The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall
 
 A group of toggle buttons where one is selected: `role="group"` named by `label`, one `aria-pressed` button per option, each a Tab stop activated with Enter or Space. `appearance="segmented"` (default) joins equal-width options in one bar, for switching a view; `appearance="chips"` shows separate chips that wrap, for picking a type in a form (it posts nothing: add a hidden input with the value). `onChange` gets the value the reader picked. For tabs that show and hide panels (Veyra's sign-in/sign-up switch), keep a `tablist`.
 
-````tsx
+```tsx
 const [mode, setMode] = useState<"year" | "compare">("year");
 
 <SegmentedControl
@@ -369,7 +369,7 @@ const [mode, setMode] = useState<"year" | "compare">("year");
   {t.loadFailed}
 </Alert>
 <Alert onDismiss={clearError} dismissLabel={t.dismiss}>{t.authError}</Alert>
-````
+```
 
 Screen readers announce a live region when its content changes, so render `Alert` when the error happens, or keep it mounted with empty children (it then shows nothing) and set the message later. An `Alert` present from the first render is read as ordinary text.
 
@@ -377,7 +377,7 @@ Screen readers announce a live region when its content changes, so render `Alert
 
 The body of an error page, laid out like `NotFound`: `title` (the only `h1`), `message` in a `role="alert"` region, a retry `Button` (`retryLabel`, `onRetry`) and a link home (`homeHref`, `homeLabel`, `linkComponent`). `children` adds more links. It renders no landmark, and the retry itself stays in the app. Next's `reset` only re-renders on the client; to recover from a server error, pass `unstable_retry` where your Next version has it, or call `router.refresh()` before `reset()`:
 
-```tsx
+````tsx
 "use client";
 
 export default function Error({ reset }: { reset: () => void }) {
@@ -397,6 +397,19 @@ export default function Error({ reset }: { reset: () => void }) {
   );
 }
 ```
+
+### JsonLd
+
+`JsonLd` writes structured data for search engines as an `application/ld+json` script. Every `<` in the JSON is escaped as `\u003c`, so a value that comes from user content (a journal title, a place name) can't close the tag. It is data, not script, so a nonce-based Content-Security-Policy doesn't need a nonce for it. `breadcrumbs()` builds a schema.org `BreadcrumbList` from `[name, absolute URL]` pairs, and throws on a relative URL.
+
+```tsx
+import { JsonLd, breadcrumbs } from "@josefinaestevez/ui";
+
+<>
+  <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "Phase", url: siteUrl }} />
+  <JsonLd data={breadcrumbs([["Home", `${siteUrl}/`], ["Glossary", `${siteUrl}/glossary`]])} />
+</>
+````
 
 ### Overriding styles
 
