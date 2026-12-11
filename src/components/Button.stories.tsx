@@ -8,8 +8,9 @@ const meta = {
   argTypes: {
     variant: {
       control: "inline-radio",
-      options: ["primary", "ghost", "danger"],
+      options: ["primary", "ghost", "danger", "link"],
     },
+    tone: { control: "inline-radio", options: ["accent", "muted", "danger"] },
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
     shape: { control: "inline-radio", options: ["rounded", "pill"] },
   },
@@ -63,6 +64,30 @@ export const Shapes: Story = {
       </Button>
       <Button {...args} shape="pill" variant="ghost">
         Try again
+      </Button>
+    </div>
+  ),
+};
+
+/** A button that reads as a text link. `tone` sets its colour; it keeps the 44px touch target. */
+export const Link: Story = {
+  args: { variant: "link", children: "Edit birth details" },
+};
+
+export const LinkTones: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-6">
+      <Button {...args} variant="link" tone="accent">
+        Show more
+      </Button>
+      <Button {...args} variant="link" tone="muted">
+        Cancel
+      </Button>
+      <Button {...args} variant="link" tone="danger">
+        Delete
+      </Button>
+      <Button {...args} variant="link" tone="muted" className="uppercase tracking-widest hover:no-underline">
+        Sign in
       </Button>
     </div>
   ),
