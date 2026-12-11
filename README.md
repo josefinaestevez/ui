@@ -10,7 +10,7 @@ What's inside:
 
 - `theme.css`: the `arcana` colour palette, font stacks, animations and base styles as a Tailwind 4 `@theme`
 - `fonts.css`: self-hosted Cormorant Garamond and Inter (optional)
-- Components: `Button`, `Card`, `Dialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`, `NotFound`
+- Components: `Button`, `Card`, `Dialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`, `Alert`, `NotFound`, `ErrorState`
 
 The components carry no routing, auth or data logic. Links are rendered through an injectable `linkComponent`, so the package works with Next.js without depending on it. `AUDIT.md` explains how the two apps were reconciled.
 
@@ -113,7 +113,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField` and `NotFound` have no client-side state and render in Server Components. `Button`, `Dialog` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher` and `Dialog` need a function (`onChange`, `onOpenChange`), so render them from a Client Component. `buttonVariants`, `cardVariants` and `inputVariants` are plain functions, callable in Server Components.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField`, `Alert` and `NotFound` have no client-side state and render in Server Components (`Alert`'s `onDismiss` and `ErrorState`'s `onRetry` are functions, so pass them from a Client Component). `Button`, `Dialog` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher` and `Dialog` need a function (`onChange`, `onOpenChange`), so render them from a Client Component. `buttonVariants`, `cardVariants` and `inputVariants` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
@@ -286,6 +286,44 @@ Every other prop (`type`, `name`, `autoComplete`, `value`/`defaultValue`, `onCha
 Pass the error message itself, and `undefined` (or `""`) when there is none: `error={true}`, or a component that can render nothing (like a form library's `<ErrorMessage>`), still marks the field invalid. Join several messages into one string. The error is not a live region: when a submit fails, move focus to the first invalid field, and its error is read with it. To style an input `TextField` doesn't render (a combobox, a `select`), use `inputVariants`; set `aria-invalid` on it for the error border: `<input aria-invalid={invalid} className={inputVariants({ className: "pr-10" })} />`.
 
 The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall, with the shared focus ring and a `border-arcana-accent/60` edge (3.24:1 on ink, for WCAG 1.4.11 non-text contrast; the apps' `accent/20` was 1.34:1). Placeholders use `arcana-muted`; don't use a placeholder in place of the label. To make the field shorter, pass `min-h-0` along with the smaller padding (`inputClassName="min-h-0 py-2"`): `py-*` doesn't replace `min-h-11`, and below 44px it is no longer a comfortable touch target.
+
+### Alert
+
+`Alert` shows an inline message: `tone="danger"` (default) for an error, in a `role="alert"` region, or `tone="info"` for a notice, in a `role="status"` region. The role is on the message only, so an `action` (a Retry `Button`) and the close button aren't read with it. `onDismiss` adds a close button and needs `dismissLabel` (its accessible name, e.g. `"Cerrar"`). `appearance="box"` (default) draws a tinted border; `appearance="inline"` is the text colour only, for an error line under a form.
+
+```tsx
+<Alert action={<Button variant="ghost" size="sm" shape="pill" onClick={retry}>{t.retry}</Button>}>
+  {t.loadFailed}
+</Alert>
+<Alert onDismiss={clearError} dismissLabel={t.dismiss}>{t.authError}</Alert>
+```
+
+Screen readers announce a live region when its content changes, so render `Alert` when the error happens, or keep it mounted and change its children. An `Alert` present from the first render is read as ordinary text.
+
+### ErrorState
+
+The body of an error page, laid out like `NotFound`: `title` (the only `h1`), `message` in a `role="alert"` region, a retry `Button` (`retryLabel`, `onRetry`) and a link home (`homeHref`, `homeLabel`, `linkComponent`). `children` adds more links. It renders no landmark, and the retry itself (`reset`, `unstable_retry`, `router.refresh()`) stays in the app:
+
+```tsx
+"use client";
+
+export default function Error({ reset }: { reset: () => void }) {
+  const { copy, href } = useLanguage();
+  return (
+    <main>
+      <ErrorState
+        title={copy.errorTitle}
+        message={copy.pageError}
+        retryLabel={copy.retryPage}
+        onRetry={reset}
+        homeHref={href("/")}
+        homeLabel={copy.backHome}
+        linkComponent={Link}
+      />
+    </main>
+  );
+}
+```
 
 ### Overriding styles
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  Alert,
   Button,
   Card,
   Disclosure,
@@ -52,6 +53,7 @@ export default function Page() {
             Unavailable submit
           </Button>
         </form>
+        <Alert tone="info">Rendered in a Server Component.</Alert>
         <form className="space-y-4">
           <TextField label="Email" type="email" name="email" autoComplete="email" required hint="Hint" error="Error" />
           <select aria-label="Profile" className={inputVariants()}>
