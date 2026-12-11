@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "../utils/cn.js";
-import { isPresent } from "../utils/isPresent.js";
+import { FieldLabel, FieldMessages, useFieldIds } from "../utils/field.js";
 
 // The resting border is accent/60 (3.24:1 on ink), so the field's edge meets WCAG 1.4.11
 // non-text contrast (3:1); the apps' accent/20 was 1.34:1. `aria-invalid` switches it to danger,
@@ -55,49 +55,27 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   { label, hideLabel = false, hint, error, className, inputClassName, id, required, ...props },
   ref
 ) {
-  const generatedId = useId();
-  // `||`, not `??`: an empty id would break the label link and the hint and error ids.
-  const inputId = id || generatedId;
-  // Generated, not built from a caller's id, which may contain spaces (aria-describedby is a list).
-  const hintId = `${generatedId}-hint`;
-  const errorId = `${generatedId}-error`;
-  const hasHint = isPresent(hint);
-  const hasError = isPresent(error);
-  // The error comes first (also on screen) so it is announced before the hint; a caller's ids are kept.
-  const describedBy =
-    [hasError && errorId, hasHint && hintId, props["aria-describedby"]].filter(Boolean).join(" ") || undefined;
+  const { controlId, hintId, errorId, hasError, ariaDescribedBy } = useFieldIds({
+    id,
+    hint,
+    error,
+    describedBy: props["aria-describedby"],
+  });
   return (
     <div className={className}>
-      <label htmlFor={inputId} className={hideLabel ? "sr-only" : "mb-1.5 block font-sans text-sm text-arcana-mist"}>
+      <FieldLabel htmlFor={controlId} hidden={hideLabel} required={required}>
         {label}
-        {required && (
-          // Decorative: the native `required` already tells assistive tech.
-          <span aria-hidden="true" className="ml-1 text-arcana-accent">
-            *
-          </span>
-        )}
-      </label>
+      </FieldLabel>
       <input
         {...props}
         ref={ref}
-        id={inputId}
+        id={controlId}
         required={required}
         aria-invalid={hasError || props["aria-invalid"] || undefined}
-        aria-describedby={describedBy}
+        aria-describedby={ariaDescribedBy}
         className={inputVariants({ className: inputClassName })}
       />
-      {/* divs, not p, so a hint or error can contain block elements. The error comes first,
-          matching the aria-describedby order. */}
-      {hasError && (
-        <div id={errorId} className="mt-1.5 font-sans text-sm text-arcana-danger">
-          {error}
-        </div>
-      )}
-      {hasHint && (
-        <div id={hintId} className="mt-1.5 font-sans text-xs text-arcana-muted">
-          {hint}
-        </div>
-      )}
+      <FieldMessages hint={hint} error={error} hintId={hintId} errorId={errorId} />
     </div>
   );
 });
