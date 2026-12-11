@@ -285,7 +285,15 @@ describe("Button", () => {
       </Button>
     );
     const button = screen.getByRole("button", { name: "Show more" });
-    expect(button).toHaveClass("p-0", "min-h-11", "text-xs", "text-arcana-accent", "hover:underline", "focus-ring");
+    expect(button).toHaveClass(
+      "p-0",
+      "min-h-11",
+      "min-w-11",
+      "text-xs",
+      "text-arcana-accent",
+      "hover:underline",
+      "focus-ring"
+    );
     expect(button).not.toHaveClass("px-4", "py-2", "bg-arcana-accent", "border");
     await userEvent.tab();
     expect(button).toHaveFocus();
@@ -312,8 +320,9 @@ describe("Button", () => {
   });
 
   it('lets className drop the touch target of variant="link" in running text', () => {
-    const classes = buttonVariants({ variant: "link", className: "min-h-0" }).split(" ");
-    expect(classes).toContain("min-h-0");
+    const classes = buttonVariants({ variant: "link", className: "min-h-0 min-w-0 underline" }).split(" ");
+    expect(classes).toEqual(expect.arrayContaining(["min-h-0", "min-w-0", "underline"]));
     expect(classes).not.toContain("min-h-11");
+    expect(classes).not.toContain("min-w-11");
   });
 });

@@ -89,7 +89,7 @@ Every text colour meets WCAG AA (4.5:1) on ink and on the card surfaces; `AUDIT.
 | `arcana-title`   | `font-serif text-3xl text-arcana-parchment`                                  | Page and section titles           |
 | `arcana-eyebrow` | `font-sans text-xs font-medium uppercase tracking-widest text-arcana-accent` | Small uppercase labels above them |
 
-Add a utility next to them to change one part: `<h1 className="arcana-title sm:text-4xl">`, `<p className="arcana-eyebrow text-arcana-muted">`. Tailwind puts single-property utilities after these, so the override wins without `!`.
+Add a utility next to them to change one part: `<h1 className="arcana-title sm:text-4xl">`, `<p className="arcana-eyebrow text-arcana-muted">`. Tailwind puts single-property utilities after these, so the override wins without `!`. Use them on your own elements rather than in a component's `className`: tailwind-merge doesn't know what they set, so a component's own `text-*` or `font-*` class would still win over them.
 
 ## Fonts
 
@@ -205,9 +205,9 @@ For a fully rounded button, pass `shape="pill"` (to `Button` or `buttonVariants`
 <Button shape="pill">Calculate my transits</Button>
 ```
 
-Every size is at least 44px tall (`min-h-11`), so small buttons keep a usable touch target; pass `className="min-h-0"` where a button sits in running text.
+Every size is at least 44px tall (`min-h-11`), so small buttons keep a usable touch target; pass `className="min-h-0"` where a button must be shorter.
 
-For a button that reads as a text link (Show more, Cancel, Edit), use `variant="link"`: no border, background or padding, underlined on hover, with the focus ring and the touch target. `tone` sets its colour: `accent` (default), `muted` (hover to mist) or `danger`. Other variants ignore `tone`.
+For a button that reads as a text link (Show more, Cancel, Edit), use `variant="link"`: no border, background or padding, underlined on hover, with the focus ring and a 44px touch target (`min-h-11 min-w-11`). `tone` sets its colour: `accent` (default), `muted` (hover to mist) or `danger`. Other variants ignore `tone`. It is meant to stand on its own; inside a sentence, pass `className="min-h-0 min-w-0 underline"` so it sits on the line and is not told apart from the text by colour alone.
 
 ```tsx
 <Button variant="link" onClick={showMore}>Show more</Button>

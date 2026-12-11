@@ -34,7 +34,8 @@ const buttonStyles = cva(
       },
     },
     compoundVariants: [
-      { variant: "link", className: "p-0" },
+      // No padding, so the width needs its own minimum to keep a 44px target on short labels.
+      { variant: "link", className: "min-w-11 p-0" },
       { variant: "link", tone: "accent", className: "text-arcana-accent" },
       { variant: "link", tone: "muted", className: "text-arcana-muted hover:text-arcana-mist" },
       { variant: "link", tone: "danger", className: "text-arcana-danger" },
@@ -51,7 +52,7 @@ const buttonStyles = cva(
 /**
  * Button classes, e.g. for a link styled as a button. `variant: "link"` styles a button as a text
  * link, coloured by `tone` (`accent`, `muted` or `danger`); it keeps the 44px touch target, so in
- * running text pass `className: "min-h-0"`. A `className` passed here is merged with
+ * running text pass `className: "min-h-0 min-w-0 underline"` (underlined, so it isn't told apart by colour alone). A `className` passed here is merged with
  * tailwind-merge, so it replaces conflicting base classes: `buttonVariants({ className: "px-4" })`.
  */
 export function buttonVariants(props?: Parameters<typeof buttonStyles>[0]) {
