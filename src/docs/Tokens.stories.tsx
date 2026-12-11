@@ -79,6 +79,31 @@ export const Typography: Story = {
   ),
 };
 
+/**
+ * `arcana-title` and `arcana-eyebrow` are utilities in theme.css, usable on any element. Add a size,
+ * colour or weight utility next to them to override that part.
+ */
+export const TextStyles: Story = {
+  render: () => (
+    <div className="max-w-3xl space-y-8">
+      <section>
+        <p className="arcana-eyebrow mb-2">arcana-eyebrow</p>
+        <h2 className="arcana-title">arcana-title</h2>
+      </section>
+      <section>
+        <p className="arcana-eyebrow mb-2 text-arcana-muted">arcana-eyebrow text-arcana-muted</p>
+        <h2 className="arcana-title text-4xl font-light">arcana-title text-4xl font-light</h2>
+      </section>
+      <dl className="grid gap-2 font-sans text-sm text-arcana-mist sm:grid-cols-[auto_1fr] sm:gap-x-6">
+        <dt className="font-medium text-arcana-parchment">arcana-title</dt>
+        <dd>font-serif text-3xl text-arcana-parchment</dd>
+        <dt className="font-medium text-arcana-parchment">arcana-eyebrow</dt>
+        <dd>font-sans text-xs font-medium uppercase tracking-widest text-arcana-accent</dd>
+      </dl>
+    </div>
+  ),
+};
+
 /** Tagged `motion`: the visual tests also capture a frame of it with and without reduced motion. */
 export const Motion: Story = {
   tags: ["motion"],

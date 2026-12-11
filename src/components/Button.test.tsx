@@ -272,4 +272,48 @@ describe("Button", () => {
     expect(classes).not.toContain("px-4");
     expect(classes).not.toContain("text-arcana-ink");
   });
+  it.each(["sm", "md", "lg"] as const)("gives size %s a 44px touch target and a pointer cursor", (size) => {
+    const classes = buttonVariants({ size }).split(" ");
+    expect(classes).toEqual(expect.arrayContaining(["min-h-11", "cursor-pointer", "inline-flex", "items-center"]));
+  });
+
+  it('styles variant="link" as a text link without padding, keeping the touch target', async () => {
+    const onClick = vi.fn();
+    render(
+      <Button variant="link" size="sm" onClick={onClick}>
+        Show more
+      </Button>
+    );
+    const button = screen.getByRole("button", { name: "Show more" });
+    expect(button).toHaveClass("p-0", "min-h-11", "text-xs", "text-arcana-accent", "hover:underline", "focus-ring");
+    expect(button).not.toHaveClass("px-4", "py-2", "bg-arcana-accent", "border");
+    await userEvent.tab();
+    expect(button).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["accent", "text-arcana-accent"],
+    ["muted", "text-arcana-muted"],
+    ["danger", "text-arcana-danger"],
+  ] as const)('colours variant="link" with tone="%s"', (tone, colour) => {
+    render(
+      <Button variant="link" tone={tone}>
+        Link
+      </Button>
+    );
+    expect(screen.getByRole("button", { name: "Link" })).toHaveClass(colour);
+  });
+
+  it("ignores tone on the other variants", () => {
+    expect(buttonVariants({ tone: "danger" })).toBe(buttonVariants());
+    expect(buttonVariants({ variant: "ghost", tone: "muted" })).toBe(buttonVariants({ variant: "ghost" }));
+  });
+
+  it('lets className drop the touch target of variant="link" in running text', () => {
+    const classes = buttonVariants({ variant: "link", className: "min-h-0" }).split(" ");
+    expect(classes).toContain("min-h-0");
+    expect(classes).not.toContain("min-h-11");
+  });
 });
