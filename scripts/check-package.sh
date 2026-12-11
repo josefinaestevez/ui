@@ -61,8 +61,9 @@ css="$(find .next/static -name '*.css' -exec cat {} +)"
 # - bg-arcana-ink is used by the fixture itself (needs theme.css's tokens);
 # - bg-arcana-accent only by Button's primary variant (needs theme.css's @source
 #   to scan the package's dist);
+# - .arcana-title is an @utility in theme.css, used only by NotFound in the package's dist;
 # - @font-face only comes from fonts.css.
-for needle in "bg-arcana-ink" "bg-arcana-accent" "@font-face"; do
+for needle in "bg-arcana-ink" "bg-arcana-accent" ".arcana-title" "@font-face"; do
   if ! grep -qF -- "$needle" <<<"$css"; then
     echo "error: '$needle' is missing from the fixture's compiled CSS" >&2
     exit 1

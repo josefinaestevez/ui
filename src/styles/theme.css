@@ -97,6 +97,20 @@
   @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-arcana-accent focus-visible:ring-offset-2 focus-visible:ring-offset-arcana-ink;
 }
 
+/*
+ * Shared text styles, usable on any element: `arcana-title` for page and section titles,
+ * `arcana-eyebrow` for the small uppercase labels above them. Utilities with several properties
+ * come before single-property ones in Tailwind's output, so a size, colour or weight utility on the
+ * same element overrides them (`className="arcana-title sm:text-4xl"`, `"arcana-eyebrow text-arcana-muted"`).
+ */
+@utility arcana-title {
+  @apply font-serif text-3xl text-arcana-parchment;
+}
+
+@utility arcana-eyebrow {
+  @apply font-sans text-xs font-medium uppercase tracking-widest text-arcana-accent;
+}
+
 @layer base {
   html,
   body {
