@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Children, useEffect, useId, useRef, type ReactNode } from "react";
 import { cn } from "../utils/cn.js";
 import { isPresent } from "../utils/isPresent.js";
 import { Button } from "./Button.js";
@@ -11,7 +11,7 @@ export interface ConfirmDialogProps {
   open?: boolean;
   /** The question, e.g. "Delete this reading?" (the dialog's name). */
   title: ReactNode;
-  /** What happens if the reader confirms (the dialog's description). */
+  /** What happens if the reader confirms (the dialog's description). Can hold block elements, e.g. a list. */
   body?: ReactNode;
   /** The confirm button's text, e.g. "Delete". */
   confirmLabel: ReactNode;
@@ -52,6 +52,15 @@ export function ConfirmDialog({
   children,
   className,
 }: ConfirmDialogProps) {
+  const bodyId = useId();
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  // showModal() focuses the first control, which may be a link in `children`; Cancel is the safe
+  // start. This effect runs after Dialog's (a child's effects run first), so after showModal().
+  useEffect(() => {
+    if (open) cancelRef.current?.focus();
+  }, [open]);
+  const hasBody = isPresent(body);
+  const hasExtra = Children.toArray(children).some((child) => child !== "");
   return (
     <Dialog
       open={open}
@@ -61,14 +70,23 @@ export function ConfirmDialog({
       }}
       showCloseButton={false}
       title={title}
-      description={body}
-      // Long names without spaces (a saved profile's) still wrap.
-      className={cn("max-w-sm wrap-anywhere", className)}
+      // The body goes in the scrolling content, not Dialog's `description` (which doesn't scroll),
+      // so on a short screen a long body scrolls instead of squeezing out the buttons.
+      aria-describedby={hasBody ? bodyId : undefined}
+      // Long names without spaces (a saved profile's) still wrap. An arbitrary property, as
+      // `wrap-anywhere` needs Tailwind 4.1 and the peer range starts at 4.0.
+      className={cn("max-w-sm [overflow-wrap:anywhere]", className)}
     >
-      {children}
-      <div className={cn("flex flex-wrap justify-end gap-2", isPresent(children) && "mt-4")}>
+      {hasBody && (
+        // -mt-1 uses the scroll area's p-1 (kept for focus rings), the most it can move up unclipped.
+        <div id={bodyId} className="-mt-1 text-sm leading-relaxed text-arcana-mist">
+          {body}
+        </div>
+      )}
+      {hasExtra && <div className={cn(hasBody && "mt-4")}>{children}</div>}
+      <div className={cn("flex flex-wrap justify-end gap-2", (hasBody || hasExtra) && "mt-6")}>
         {/* aria-disabled, not disabled, while busy: the button keeps its place in the tab order. */}
-        <Button variant="ghost" size="sm" shape="pill" aria-disabled={busy} onClick={onCancel}>
+        <Button ref={cancelRef} variant="ghost" size="sm" shape="pill" aria-disabled={busy} onClick={onCancel}>
           {cancelLabel}
         </Button>
         <Button variant={tone} size="sm" shape="pill" isLoading={busy} onClick={onConfirm}>

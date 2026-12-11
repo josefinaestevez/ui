@@ -69,6 +69,7 @@ export const Danger: Story = {
   },
 };
 
+/** Left open at the end, so axe checks the open dialog. */
 export const Primary: Story = {
   args: {
     tone: "primary",
@@ -76,9 +77,28 @@ export const Primary: Story = {
     body: "Your saved readings will be recalculated.",
     confirmLabel: "Replace",
   },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Delete reading" }));
+    const dialog = canvas.getByRole("dialog", { name: "Replace your birth details?" });
+    await settled(dialog);
+    await expect(dialog).toHaveAccessibleDescription("Your saved readings will be recalculated.");
+    await expect(canvas.getByRole("button", { name: "Cancel" })).toHaveFocus();
+  },
 };
 
-/** While the action runs: the confirm button shows a spinner and Cancel and Escape do nothing. */
+/** While the action runs: the confirm button shows a spinner, and Cancel and Escape do nothing. */
 export const Busy: Story = {
   args: { busy: true },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Delete reading" }));
+    const dialog = canvas.getByRole("dialog", { name: "Delete this reading?" });
+    await settled(dialog);
+    await userEvent.keyboard("{Escape}");
+    // Cancel has focus; it is aria-disabled (pointer-events: none), so press it with the keyboard.
+    await expect(canvas.getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onCancel).not.toHaveBeenCalled();
+    await expect(dialog).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Delete" })).toHaveAttribute("aria-busy", "true");
+  },
 };

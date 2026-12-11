@@ -92,4 +92,37 @@ describe("ConfirmDialog", () => {
     rerender(<ConfirmDialog {...labels} open={false} onConfirm={() => {}} onCancel={() => {}} />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+  it("starts on Cancel even when children have a control, and reads a block body as the description", () => {
+    render(
+      <ConfirmDialog
+        {...labels}
+        body={
+          <>
+            <p>This removes:</p>
+            <ul>
+              <li>3 readings</li>
+            </ul>
+          </>
+        }
+        onConfirm={() => {}}
+        onCancel={() => {}}
+      >
+        <a href="/help">Contact support</a>
+      </ConfirmDialog>
+    );
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+    expect(screen.getByRole("dialog")).toHaveAccessibleDescription("This removes: 3 readings");
+  });
+
+  it("adds no wrapper or description for empty children and body", () => {
+    render(
+      <ConfirmDialog {...labels} body="" onConfirm={() => {}} onCancel={() => {}}>
+        {null}
+        {false}
+      </ConfirmDialog>
+    );
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).not.toHaveAttribute("aria-describedby");
+    expect(screen.getByRole("button", { name: "Cancel" }).parentElement).not.toHaveClass("mt-6");
+  });
 });
