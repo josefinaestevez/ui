@@ -289,7 +289,7 @@ The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall
 
 ### Alert
 
-`Alert` shows an inline message: `tone="danger"` (default) for an error, in a `role="alert"` region, or `tone="info"` for a notice, in a `role="status"` region. The role is on the message only, so an `action` (a Retry `Button`) and the close button aren't read with it. `onDismiss` adds a close button and needs `dismissLabel` (its accessible name, e.g. `"Cerrar"`). `appearance="box"` (default) draws a tinted border; `appearance="inline"` is the text colour only, for an error line under a form.
+`Alert` shows an inline message: `tone="danger"` (default) for an error, in a `role="alert"` region, or `tone="info"` for a notice, in a `role="status"` region. The role is on the message only, so an `action` (a Retry `Button`) and the close button aren't read with it. `onDismiss` adds a close button and needs `dismissLabel` (its accessible name, e.g. `"Cerrar"`). To describe a field by the message, point its `aria-describedby` at `messageId`, which sits on the message alone (`id` goes on the wrapper). `appearance="box"` (default) draws a tinted border; `appearance="inline"` is the text colour only, for an error line under a form.
 
 ```tsx
 <Alert action={<Button variant="ghost" size="sm" shape="pill" onClick={retry}>{t.retry}</Button>}>
@@ -298,11 +298,11 @@ The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall
 <Alert onDismiss={clearError} dismissLabel={t.dismiss}>{t.authError}</Alert>
 ```
 
-Screen readers announce a live region when its content changes, so render `Alert` when the error happens, or keep it mounted and change its children. An `Alert` present from the first render is read as ordinary text.
+Screen readers announce a live region when its content changes, so render `Alert` when the error happens, or keep it mounted with empty children (it then shows nothing) and set the message later. An `Alert` present from the first render is read as ordinary text.
 
 ### ErrorState
 
-The body of an error page, laid out like `NotFound`: `title` (the only `h1`), `message` in a `role="alert"` region, a retry `Button` (`retryLabel`, `onRetry`) and a link home (`homeHref`, `homeLabel`, `linkComponent`). `children` adds more links. It renders no landmark, and the retry itself (`reset`, `unstable_retry`, `router.refresh()`) stays in the app:
+The body of an error page, laid out like `NotFound`: `title` (the only `h1`), `message` in a `role="alert"` region, a retry `Button` (`retryLabel`, `onRetry`) and a link home (`homeHref`, `homeLabel`, `linkComponent`). `children` adds more links. It renders no landmark, and the retry itself stays in the app. Next's `reset` only re-renders on the client; to recover from a server error, pass `unstable_retry` where your Next version has it, or call `router.refresh()` before `reset()`:
 
 ```tsx
 "use client";

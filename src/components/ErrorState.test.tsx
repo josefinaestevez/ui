@@ -18,8 +18,10 @@ describe("ErrorState", () => {
     expect(container.querySelector("main")).toBeNull();
   });
 
-  it("has no alert region without a message", () => {
-    render(<ErrorState {...base} onRetry={() => {}} />);
+  it("has no alert region without a message, or with an empty one", () => {
+    const { rerender } = render(<ErrorState {...base} onRetry={() => {}} />);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    rerender(<ErrorState {...base} message="" onRetry={() => {}} />);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -31,8 +33,9 @@ describe("ErrorState", () => {
     const retry = screen.getByRole("button", { name: "Try again" });
     expect(retry).toHaveFocus();
     await user.keyboard("{Enter}");
+    await user.keyboard(" ");
     await user.click(retry);
-    expect(onRetry).toHaveBeenCalledTimes(2);
+    expect(onRetry).toHaveBeenCalledTimes(3);
     await user.tab();
     expect(screen.getByRole("link", { name: "Back home" })).toHaveFocus();
   });
