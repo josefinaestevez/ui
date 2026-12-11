@@ -69,10 +69,10 @@ Claude Code commands live in `.claude/commands/`, except `/code-review`, which i
 - `/qa-app`: full QA pass before releases or sharing the project.
 - `/codebase-audit [path]`: periodic review of code quality, security and scalability.
 - `/readme [focus]`: check the README against the code and rewrite it.
-- `/seo-audit [pages]`: check crawlability, metadata, canonical URLs and structured data. The only site here is the hosted Storybook, so run it only when that site changes.
+- `/seo-audit [pages]`: check crawlability, metadata, canonical URLs and structured data. The only site here is the hosted Storybook (`npm run build-storybook`, served under `/ui/`; `npm run build` builds the package, not a site), so run it only when that site changes.
 - `/code-review high <PR>`: run after opening a PR, and fix what it finds before calling the PR ready.
 
-The commands are the template's, unchanged; copy them from `project-template/core/.claude/commands/` when it changes (`scripts/check-conformance.sh` fails until they match).
+The commands are the template's, unchanged; copy them from `project-template/core/.claude/commands/` when it changes (`project-template`'s `scripts/check-conformance.sh` fails until they match).
 
 Reports are saved in `docs/codebase-audit.md`, `docs/seo-audit.md` and `docs/qa/`.
 
@@ -83,7 +83,8 @@ Findings we keep from the other commands become GitHub issues labelled `P0` (exp
 This repo follows `project-template` (`core/`) except for:
 
 - `.prettierignore` also skips generated files (`dist/`, `coverage/`, `storybook-static/`, lockfiles, `CHANGELOG.md`, `.changeset/`, visual baselines).
-- `.gitignore` adds the library's build, Storybook and visual-test output, and leaves out the Nuxt and Lighthouse entries.
+- `.gitignore` adds the library's build, Storybook and visual-test output, and leaves out the Next app and Nuxt entries (`/out`, `playwright-report`, `test-results`, `/.nuxt`, ...).
+- `dependabot.yml` and `links.yml` differ from `core/` only in comments.
 - PR template has two extra checks (changeset, visual baselines).
-- CI is not the template's `ci.yml`: the stack is a Storybook, tsup and Changesets library with its own `ci.yml` (job `ci`, not `check`; the repo requires no checks, since the bot-opened Version Packages PR gets no CI) and `release.yml`. No dev server, so no `dev` script beyond `tsup --watch`.
+- CI is not the template's `ci.yml`: the stack is a Storybook, tsup and Changesets library with its own `ci.yml` (job `ci`, not `check`; the repo requires no checks, since the bot-opened Version Packages PR gets no CI, so its settings are applied with `apply-repo-settings.sh josefinaestevez/ui --checks none --allow-actions-prs`) and `release.yml`. No dev server, so no `dev` script beyond `tsup --watch`.
 - `engines.node` is `>=26`, not the template's `26.x`: it is a published library, so it sets a minimum for the apps that install it rather than pinning a runtime.
