@@ -40,7 +40,7 @@ export function NotFound<C extends LinkComponent = "a">({
           {code}
         </p>
       )}
-      <h1 className="font-serif text-3xl text-arcana-parchment sm:text-4xl">{title}</h1>
+      <h1 className="arcana-title sm:text-4xl">{title}</h1>
       {message != null && message !== false && (
         <p className="font-sans text-base leading-relaxed text-arcana-mist">{message}</p>
       )}
