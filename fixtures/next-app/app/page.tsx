@@ -8,6 +8,7 @@ import {
   Header,
   NavLink,
   Spinner,
+  TextAreaField,
   TextField,
   buttonVariants,
   cardVariants,
@@ -16,6 +17,7 @@ import {
   type HeaderNavItem,
 } from "@josefinaestevez/ui";
 import { SignInDialog } from "./dialog";
+import { FormControls } from "./form-controls";
 import { Languages } from "./languages";
 
 // Typed without a link component, then rendered with next/link: must still type-check.
@@ -59,6 +61,9 @@ export default function Page() {
           <select aria-label="Profile" className={inputVariants()}>
             <option>Me</option>
           </select>
+          {/* A Client Component rendered from a Server Component with serializable props. */}
+          <TextAreaField label="Notes" name="notes" rows={3} hint="Hint" />
+          <FormControls />
         </form>
         <NavLink href="/journal" linkComponent={Link} prefetch={false}>
           Journal
