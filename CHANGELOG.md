@@ -1,5 +1,20 @@
 # @josefinaestevez/ui
 
+## 0.6.0
+
+### Minor Changes
+
+- 80f07a5: New `Alert` for inline messages: `tone="danger"` (`role="alert"`) or `tone="info"` (`role="status"`), with an optional `action` (e.g. Retry) and a close button (`onDismiss` with a required `dismissLabel`). `appearance="inline"` drops the box for an error line under a form. Tokens only, so it replaces hand-styled error paragraphs and notices in the apps.
+- d592e1f: `Button` and `buttonVariants` have a `variant: "link"` for buttons that read as text links: no border, background or padding, underlined on hover, with the shared focus ring and a 44px touch target (`min-h-11 min-w-11`). Inside a sentence, pass `className="min-h-0 min-w-0 underline"`. Its colour comes from the new `tone` prop (`accent`, the default, `muted` or `danger`); the other variants ignore `tone`.
+- d592e1f: Every `Button` size, and `buttonVariants`, now has a 44px touch target (`min-h-11`) and a pointer cursor. `size: "sm"` grows from about 32px to 44px tall, so apps can drop their `min-h-11` and `cursor-pointer` overrides. To keep a shorter button, pass `className="min-h-0"`.
+- d473b6d: New `ConfirmDialog` on `Dialog`: `title`, `body`, `confirmLabel`, `cancelLabel`, `onConfirm`, `onCancel` and `tone` (`danger` default, or `primary`). Focus starts on Cancel. While `busy`, the confirm button shows a spinner and Cancel, Escape and the backdrop do nothing, so the parent closes it when the action ends.
+- abdbe83: `package.json` declares `engines.node` `>=26`, the Node version in `.nvmrc` and the one Veyra and Phase run. On an older Node, npm warns when an app installs it, and Yarn 1, or npm and pnpm with `engine-strict`, refuse, so this is a minor release.
+- 80f07a5: New `ErrorState`, the body of an error page laid out like `NotFound`: a heading, the message in a `role="alert"` region, a retry button (`retryLabel`, `onRetry`) and a link home (`homeHref`, `homeLabel`, `linkComponent`), with `children` for more links. The retry logic stays in the app.
+- b24f47a: New `JsonLd` for structured data: an `application/ld+json` script with `<` escaped, so values can't close the tag. No client code, so it renders in Server Components. `breadcrumbs()` builds a schema.org `BreadcrumbList` from `[name, absolute URL]` pairs and throws on a relative URL.
+- e64a60b: New `SegmentedControl`: a named `role="group"` of `aria-pressed` toggle buttons with one selected, for switching a view (`appearance="segmented"`, the default) or picking a type in a form (`appearance="chips"`). Each option is a Tab stop with a 44px touch target and the shared focus ring.
+- e64a60b: New `TextAreaField`: `TextField`'s contract (`label`, `hideLabel`, `hint`, `error`, ref, `aria-describedby` wiring) for a `<textarea>`, styled with `inputVariants` plus `rounded-xl p-4 leading-relaxed`. With `maxLength` and `showCount` it shows a character count, read with the field rather than on every keystroke; `countFormat` (`"{count} de {max}"`) translates it.
+- d592e1f: `theme.css` adds two text utilities for any element: `arcana-title` (`font-serif text-3xl text-arcana-parchment`) for page and section titles and `arcana-eyebrow` (`font-sans text-xs font-medium uppercase tracking-widest text-arcana-accent`) for the small labels above them. A size, colour or weight utility next to them overrides that part, e.g. `arcana-title sm:text-4xl` or `arcana-eyebrow text-arcana-muted`.
+
 ## 0.5.0
 
 ### Minor Changes
