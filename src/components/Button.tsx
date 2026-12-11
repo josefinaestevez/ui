@@ -20,7 +20,7 @@ function blockActivation(event: MouseEvent<HTMLButtonElement>) {
  * use `buttonVariants` from Server Components.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant, size, shape, isLoading = false, disabled, className, children, type = "button", onClick, ...props },
+  { variant, tone, size, shape, isLoading = false, disabled, className, children, type = "button", onClick, ...props },
   ref
 ) {
   const ariaDisabled = props["aria-disabled"];
@@ -38,7 +38,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-disabled={blocked || undefined}
       aria-busy={isLoading || props["aria-busy"] || undefined}
       onClick={blocked ? blockActivation : onClick}
-      className={buttonVariants({ variant, size, shape, className })}
+      className={buttonVariants({ variant, tone, size, shape, className })}
     >
       {isLoading && <Spinner size={16} aria-hidden />}
       {children}

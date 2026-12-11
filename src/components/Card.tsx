@@ -58,9 +58,7 @@ export const Card = forwardRef<HTMLElement, CardProps>(function Card(
       ref={ref}
       className={cardVariants({ variant, className })}
     >
-      {isPresent(eyebrow) && (
-        <p className="mb-2 font-sans text-xs font-medium uppercase tracking-widest text-arcana-accent">{eyebrow}</p>
-      )}
+      {isPresent(eyebrow) && <p className="mb-2 arcana-eyebrow">{eyebrow}</p>}
       {hasTitle && (
         <Heading id={titleId} className="mb-2 font-serif text-xl text-arcana-parchment">
           {title}
