@@ -45,4 +45,8 @@ describe("breadcrumbs", () => {
       ],
     });
   });
+
+  it("rejects a relative URL", () => {
+    expect(() => breadcrumbs([["Journal", "/journal"]])).toThrow(TypeError);
+  });
 });

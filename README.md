@@ -113,7 +113,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField`, `NotFound` and `JsonLd` have no client-side state and render in Server Components. `Button`, `Dialog` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher` and `Dialog` need a function (`onChange`, `onOpenChange`), so render them from a Client Component. `buttonVariants`, `cardVariants` and `inputVariants` are plain functions, callable in Server Components.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField`, `NotFound` and `JsonLd` have no client-side state and render in Server Components. `Button`, `Dialog` and `LanguageSwitcher` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher` and `Dialog` need a function (`onChange`, `onOpenChange`), so render them from a Client Component. `buttonVariants`, `cardVariants`, `inputVariants` and `breadcrumbs` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
@@ -289,13 +289,15 @@ The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall
 
 ### JsonLd
 
-`JsonLd` writes structured data for search engines as an `application/ld+json` script. Every `<` in the JSON is escaped as `\u003c`, so a value that comes from user content (a journal title, a place name) can't close the tag. It is data, not script, so a nonce-based Content-Security-Policy doesn't need a nonce for it. `breadcrumbs()` builds a schema.org `BreadcrumbList` from `[name, absolute URL]` pairs.
+`JsonLd` writes structured data for search engines as an `application/ld+json` script. Every `<` in the JSON is escaped as `\u003c`, so a value that comes from user content (a journal title, a place name) can't close the tag. It is data, not script, so a nonce-based Content-Security-Policy doesn't need a nonce for it. `breadcrumbs()` builds a schema.org `BreadcrumbList` from `[name, absolute URL]` pairs, and throws on a relative URL.
 
 ```tsx
 import { JsonLd, breadcrumbs } from "@josefinaestevez/ui";
 
-<JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "Phase", url: siteUrl }} />
-<JsonLd data={breadcrumbs([["Home", `${siteUrl}/`], ["Glossary", `${siteUrl}/glossary`]])} />
+<>
+  <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "Phase", url: siteUrl }} />
+  <JsonLd data={breadcrumbs([["Home", `${siteUrl}/`], ["Glossary", `${siteUrl}/glossary`]])} />
+</>
 ```
 
 ### Overriding styles
