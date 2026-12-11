@@ -2,6 +2,7 @@ export { Alert, type AlertProps } from "./components/Alert.js";
 export { Button, type ButtonProps } from "./components/Button.js";
 export { buttonVariants } from "./components/buttonVariants.js";
 export { Card, cardVariants, type CardProps } from "./components/Card.js";
+export { ConfirmDialog, type ConfirmDialogProps } from "./components/ConfirmDialog.js";
 export { Dialog, type DialogProps } from "./components/Dialog.js";
 export { Disclosure, type DisclosureProps } from "./components/Disclosure.js";
 export { ErrorState, type ErrorStateProps } from "./components/ErrorState.js";
