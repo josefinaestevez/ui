@@ -35,17 +35,17 @@
 }
 
 /*
- * Font roles: `font-display` for titles, `font-text` for everything else. Inline, so the face an
- * app sets on <html> or <body> (next/font's `--font-cormorant` / `--font-inter`) resolves where it
- * is used. To change a face, redefine the role in the app's own `@theme inline` block.
- * `font-serif` and `font-sans` keep their old stacks, so older classes keep working (they don't
- * follow a role override: use the role names in new code).
+ * Font roles: `font-display` for titles, `font-text` for everything else (and the page's default
+ * font). Inline, so the face an app sets on <html> or <body> (next/font's `--font-cormorant` /
+ * `--font-inter`) resolves where it is used. To change a face, redefine the role in the app's own
+ * `@theme inline` block. Deprecated: `font-serif` and `font-sans`, which follow the roles
+ * (`--theme()` reads the final value, app overrides included).
  */
 @theme inline {
   --font-display: var(--font-cormorant, "Cormorant Garamond"), Georgia, serif;
   --font-text: var(--font-inter, "Inter Variable"), system-ui, sans-serif;
-  --font-serif: var(--font-cormorant, "Cormorant Garamond"), Georgia, serif;
-  --font-sans: var(--font-inter, "Inter Variable"), system-ui, sans-serif;
+  --font-serif: --theme(--font-display);
+  --font-sans: --theme(--font-text);
 }
 
 @keyframes card-enter {

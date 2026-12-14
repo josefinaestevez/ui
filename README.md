@@ -103,6 +103,8 @@ Every component and the `focus-ring`, `arcana-title` and `arcana-eyebrow` utilit
 }
 ```
 
+Redefine roles in `@theme` rather than on a narrower selector (`.light`, `[data-theme]`): the deprecated `arcana-*` aliases are resolved once at the root, so a role scoped to part of the page restyles role classes and components there but not the app's older `arcana-*` classes. Inputs keep `scheme-dark` (native date pickers, autofill and scrollbars drawn dark), so a light theme also needs `scheme-light` on its fields (`inputClassName`) or on the page.
+
 Override only the roles that change. The contrast checks in this package cover the default palette only, so check new values yourself: every text role at least 4.5:1 on `surface` and on `accent/5` and `accent/10` over it, `surface` at least 4.5:1 on `accent` (primary `Button` text), and `accent/60` and `danger` at least 3:1 on `surface` (field borders).
 
 ## Text styles
@@ -118,7 +120,7 @@ Add a utility next to them to change one part: `<h1 className="arcana-title sm:t
 
 ## Fonts
 
-Two font roles: `font-display` for titles (`arcana-title` uses it) and `font-text` for everything else. By default they read `--font-cormorant` and `--font-inter`, falling back to the family names `"Cormorant Garamond"` and `"Inter Variable"`. `font-serif` and `font-sans` keep those same stacks as deprecated aliases, but don't follow an app that changes a role, so use the role names in new code.
+Two font roles: `font-display` for titles (`arcana-title` uses it) and `font-text` for everything else, including the page's default font. By default they read `--font-cormorant` and `--font-inter`, falling back to the family names `"Cormorant Garamond"` and `"Inter Variable"`. `font-serif` and `font-sans` are deprecated aliases that follow the roles, so an app's older classes pick up its own faces too.
 
 **Next.js (recommended): keep `next/font`.** It preloads and subsets the fonts and avoids layout shift. Use the same variable names:
 
