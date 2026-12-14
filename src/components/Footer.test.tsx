@@ -49,11 +49,11 @@ describe("Footer", () => {
   });
 
   it("lets className replace the conflicting base classes", () => {
-    render(<Footer className="px-4 bg-arcana-ink" />);
+    render(<Footer className="px-4 bg-surface" />);
     const footer = screen.getByRole("contentinfo");
-    expect(footer).toHaveClass("px-4", "py-2", "bg-arcana-ink");
+    expect(footer).toHaveClass("px-4", "py-2", "bg-surface");
     expect(footer).not.toHaveClass("px-6");
-    expect(footer).not.toHaveClass("bg-arcana-ink/80");
+    expect(footer).not.toHaveClass("bg-surface/80");
   });
 
   it("gives every link a 44px touch target", () => {

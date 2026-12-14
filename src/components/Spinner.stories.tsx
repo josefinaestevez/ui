@@ -4,7 +4,7 @@ import { Spinner } from "./Spinner.js";
 const meta = {
   title: "Components/Spinner",
   component: Spinner,
-  args: { className: "text-arcana-accent" },
+  args: { className: "text-accent" },
   // The visual tests also capture a frame of the animation, with and without reduced motion.
   tags: ["motion"],
 } satisfies Meta<typeof Spinner>;

@@ -1,15 +1,15 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// WCAG 2.x contrast checks for the text tokens in theme.css. Surfaces are the ones the
-// components draw text on: the ink page, the accent tints used by Card (accent/5) and the
+// WCAG 2.x contrast checks for the default colour roles in theme.css. Surfaces are the ones the
+// components draw text on: the page surface, the accent tints used by Card (accent/5) and the
 // ghost Button hover (accent/10), and the danger Button hover (danger/10).
 // Vitest runs from the package root.
 const css = readFileSync(resolve(process.cwd(), "src/styles/theme.css"), "utf8");
 
 function token(name: string): string {
-  const match = css.match(new RegExp(`--color-arcana-${name}:\\s*(#[0-9a-f]{6})`, "i"));
-  if (!match?.[1]) throw new Error(`--color-arcana-${name} not found in theme.css`);
+  const match = css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6})`, "i"));
+  if (!match?.[1]) throw new Error(`--color-${name} not found in theme.css`);
   return match[1];
 }
 
@@ -42,19 +42,19 @@ function contrast(a: string, b: string): number {
   return (hi! + 0.05) / (lo! + 0.05);
 }
 
-const ink = token("ink");
+const surface = token("surface");
 const accent = token("accent");
 const danger = token("danger");
 const surfaces = {
-  ink,
-  "accent/5 on ink": mix(accent, ink, 0.05),
-  "accent/10 on ink": mix(accent, ink, 0.1),
-  "danger/10 on ink": mix(danger, ink, 0.1),
+  surface,
+  "accent/5 on surface": mix(accent, surface, 0.05),
+  "accent/10 on surface": mix(accent, surface, 0.1),
+  "danger/10 on surface": mix(danger, surface, 0.1),
 };
 
 describe("theme contrast", () => {
-  it.each(["parchment", "accent", "mist", "muted", "danger"])(
-    "arcana-%s meets WCAG AA (4.5:1) on every surface",
+  it.each(["text", "accent", "text-secondary", "text-muted", "danger"])(
+    "%s meets WCAG AA (4.5:1) on every surface",
     (name) => {
       const color = token(name);
       for (const [surface, background] of Object.entries(surfaces)) {
@@ -63,17 +63,31 @@ describe("theme contrast", () => {
     }
   );
 
-  it("keeps ink readable on the accent (primary Button text)", () => {
-    expect(contrast(token("ink"), accent)).toBeGreaterThanOrEqual(4.5);
+  it("keeps surface readable on the accent (primary Button text)", () => {
+    expect(contrast(surface, accent)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("keeps the TextField border at 3:1 on ink (WCAG 1.4.11 non-text contrast)", () => {
-    // `border-arcana-accent/60` at rest and `border-arcana-danger` when invalid.
-    expect(contrast(mix(accent, ink, 0.6), ink)).toBeGreaterThanOrEqual(3);
-    expect(contrast(danger, ink)).toBeGreaterThanOrEqual(3);
+  it("keeps the TextField border at 3:1 on surface (WCAG 1.4.11 non-text contrast)", () => {
+    // `border-accent/60` at rest and `border-danger` when invalid.
+    expect(contrast(mix(accent, surface, 0.6), surface)).toBeGreaterThanOrEqual(3);
+    expect(contrast(danger, surface)).toBeGreaterThanOrEqual(3);
   });
 
-  it("keeps muted dimmer than mist, so it reads as a step down", () => {
-    expect(luminance(token("muted"))).toBeLessThan(luminance(token("mist")));
+  it("keeps text-muted dimmer than text-secondary, so it reads as a step down", () => {
+    expect(luminance(token("text-muted"))).toBeLessThan(luminance(token("text-secondary")));
+  });
+
+  it("keeps every deprecated arcana name as an alias of its role", () => {
+    const aliases = {
+      ink: "surface",
+      parchment: "text",
+      mist: "text-secondary",
+      muted: "text-muted",
+      accent: "accent",
+      danger: "danger",
+    };
+    for (const [old, role] of Object.entries(aliases)) {
+      expect(css).toMatch(new RegExp(`--color-arcana-${old}:\\s*var\\(--color-${role}\\);`));
+    }
   });
 });

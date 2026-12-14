@@ -1,29 +1,38 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+/**
+ * Colour roles. Components use these names; an app themes the package by redefining them
+ * (README, "Theming an app"). The `arcana-*` names still work as deprecated aliases.
+ */
 const colors = [
   {
-    name: "arcana-accent",
+    name: "accent",
+    alias: "arcana-accent",
     value: "#a78bfa",
     use: "Accent, primary actions, focus rings",
   },
   {
-    name: "arcana-ink",
+    name: "surface",
+    alias: "arcana-ink",
     value: "#0d0d0f",
     use: "Page background, text on accent",
   },
-  { name: "arcana-parchment", value: "#f5ecd7", use: "Body text, headings" },
+  { name: "text", alias: "arcana-parchment", value: "#f5ecd7", use: "Body text, headings" },
   {
-    name: "arcana-mist",
+    name: "text-secondary",
+    alias: "arcana-mist",
     value: "#a89f94",
     use: "Secondary text, hover state of muted text",
   },
   {
-    name: "arcana-muted",
+    name: "text-muted",
+    alias: "arcana-muted",
     value: "#8f877e",
-    use: "Muted text: captions, labels, navigation. Use instead of fading mist with opacity",
+    use: "Muted text: captions, labels, navigation. Use instead of fading text-secondary with opacity",
   },
   {
-    name: "arcana-danger",
+    name: "danger",
+    alias: "arcana-danger",
     value: "#f87171",
     use: "Destructive actions, error text",
   },
@@ -42,15 +51,16 @@ export const Colors: Story = {
   render: () => (
     <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
       {colors.map((color) => (
-        <div key={color.name} className="flex items-center gap-4 rounded-xl border border-arcana-accent/15 p-4">
+        <div key={color.name} className="flex items-center gap-4 rounded-xl border border-accent/15 p-4">
           <div
-            className="size-14 shrink-0 rounded-lg border border-arcana-mist/20"
+            className="size-14 shrink-0 rounded-lg border border-text-secondary/20"
             style={{ background: color.value }}
           />
-          <div className="font-sans text-sm">
-            <p className="font-medium text-arcana-parchment">{color.name}</p>
-            <p className="text-arcana-mist">{color.value}</p>
-            <p className="text-xs text-arcana-muted">{color.use}</p>
+          <div className="font-text text-sm">
+            <p className="font-medium text-text">{color.name}</p>
+            <p className="text-text-secondary">{color.value}</p>
+            <p className="text-xs text-text-muted">Deprecated alias: {color.alias}</p>
+            <p className="text-xs text-text-muted">{color.use}</p>
           </div>
         </div>
       ))}
@@ -62,18 +72,20 @@ export const Typography: Story = {
   render: () => (
     <div className="max-w-3xl space-y-8">
       <section>
-        <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent">
-          font-serif · Cormorant Garamond
+        <p className="mb-2 font-text text-xs uppercase tracking-widest text-accent">
+          font-display · Cormorant Garamond (alias font-serif)
         </p>
-        <p className="font-serif text-5xl font-light text-arcana-parchment">What&apos;s moving in your sky</p>
-        <p className="font-serif text-2xl text-arcana-parchment">Tarot for self-reflection</p>
+        <p className="font-display text-5xl font-light text-text">What&apos;s moving in your sky</p>
+        <p className="font-display text-2xl text-text">Tarot for self-reflection</p>
       </section>
       <section>
-        <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent">font-sans · Inter</p>
-        <p className="font-sans text-lg text-arcana-mist">
+        <p className="mb-2 font-text text-xs uppercase tracking-widest text-accent">
+          font-text · Inter (alias font-sans)
+        </p>
+        <p className="font-text text-lg text-text-secondary">
           Understand the planetary transits active in your life right now, explained in plain language.
         </p>
-        <p className="font-sans text-xs uppercase tracking-widest text-arcana-muted">Navigation · Labels</p>
+        <p className="font-text text-xs uppercase tracking-widest text-text-muted">Navigation · Labels</p>
       </section>
     </div>
   ),
@@ -91,14 +103,14 @@ export const TextStyles: Story = {
         <h2 className="arcana-title">arcana-title</h2>
       </section>
       <section>
-        <p className="arcana-eyebrow mb-2 text-arcana-muted">arcana-eyebrow text-arcana-muted</p>
+        <p className="arcana-eyebrow mb-2 text-text-muted">arcana-eyebrow text-text-muted</p>
         <h2 className="arcana-title text-4xl font-light">arcana-title text-4xl font-light</h2>
       </section>
-      <dl className="grid gap-2 font-sans text-sm text-arcana-mist sm:grid-cols-[auto_1fr] sm:gap-x-6">
-        <dt className="font-medium text-arcana-parchment">arcana-title</dt>
-        <dd>font-serif text-3xl text-arcana-parchment</dd>
-        <dt className="font-medium text-arcana-parchment">arcana-eyebrow</dt>
-        <dd>font-sans text-xs font-medium uppercase tracking-widest text-arcana-accent</dd>
+      <dl className="grid gap-2 font-text text-sm text-text-secondary sm:grid-cols-[auto_1fr] sm:gap-x-6">
+        <dt className="font-medium text-text">arcana-title</dt>
+        <dd>font-display text-3xl text-text</dd>
+        <dt className="font-medium text-text">arcana-eyebrow</dt>
+        <dd>font-text text-xs font-medium uppercase tracking-widest text-accent</dd>
       </dl>
     </div>
   ),
@@ -108,18 +120,18 @@ export const TextStyles: Story = {
 export const Motion: Story = {
   tags: ["motion"],
   render: () => (
-    <div className="flex items-center gap-12 font-sans text-xs text-arcana-mist">
+    <div className="flex items-center gap-12 font-text text-xs text-text-secondary">
       <div className="flex flex-col items-center gap-3">
-        <span className="animate-pulse-glow font-serif text-5xl text-arcana-accent">✦</span>
+        <span className="animate-pulse-glow font-display text-5xl text-accent">✦</span>
         animate-pulse-glow
       </div>
       <div className="flex flex-col items-center gap-3">
-        <div className="animate-card-enter h-20 w-14 rounded-md border border-arcana-accent/40 bg-arcana-accent/10" />
+        <div className="animate-card-enter h-20 w-14 rounded-md border border-accent/40 bg-accent/10" />
         animate-card-enter
       </div>
       <div className="flex flex-col items-center gap-3">
         <div className="relative h-20 w-14 overflow-hidden">
-          <span aria-hidden className="animate-float-down absolute left-1/2 top-0 -translate-x-1/2 text-arcana-accent">
+          <span aria-hidden className="animate-float-down absolute left-1/2 top-0 -translate-x-1/2 text-accent">
             ✦
           </span>
         </div>

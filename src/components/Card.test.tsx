@@ -8,16 +8,16 @@ describe("Card", () => {
     const { container } = render(<Card>Body</Card>);
     const card = container.firstElementChild;
     expect(card?.tagName).toBe("DIV");
-    expect(card).toHaveClass("rounded-xl", "border-arcana-accent/15", "bg-arcana-ink/80", "p-5");
+    expect(card).toHaveClass("rounded-xl", "border-accent/15", "bg-surface/80", "p-5");
     expect(card).not.toHaveAttribute("aria-labelledby");
   });
 
   it("applies the muted and accent variants", () => {
     const { container, rerender } = render(<Card variant="muted">Body</Card>);
-    expect(container.firstElementChild).toHaveClass("border-arcana-accent/10", "bg-arcana-ink/40");
+    expect(container.firstElementChild).toHaveClass("border-accent/10", "bg-surface/40");
     rerender(<Card variant="accent">Body</Card>);
-    expect(container.firstElementChild).toHaveClass("border-arcana-accent/25", "bg-arcana-accent/5");
-    expect(container.firstElementChild).not.toHaveClass("bg-arcana-ink/80");
+    expect(container.firstElementChild).toHaveClass("border-accent/25", "bg-accent/5");
+    expect(container.firstElementChild).not.toHaveClass("bg-surface/80");
   });
 
   it("renders as an article labelled by its title", () => {
@@ -78,7 +78,7 @@ describe("Card", () => {
 
   it("exposes cardVariants for links styled as cards", () => {
     expect(cardVariants({ variant: "muted" }).split(" ")).toEqual(
-      expect.arrayContaining(["rounded-xl", "border-arcana-accent/10"])
+      expect.arrayContaining(["rounded-xl", "border-accent/10"])
     );
   });
 
@@ -103,15 +103,15 @@ describe("Card", () => {
 
   it("lets className replace the conflicting base classes", () => {
     render(
-      <Card as="section" title="Journal" className="p-0 sm:p-0 bg-arcana-accent/5">
+      <Card as="section" title="Journal" className="p-0 sm:p-0 bg-accent/5">
         Body
       </Card>
     );
     const card = screen.getByRole("region", { name: "Journal" });
-    expect(card).toHaveClass("p-0", "sm:p-0", "bg-arcana-accent/5", "border-arcana-accent/15");
+    expect(card).toHaveClass("p-0", "sm:p-0", "bg-accent/5", "border-accent/15");
     expect(card).not.toHaveClass("p-5");
     expect(card).not.toHaveClass("sm:p-6");
-    expect(card).not.toHaveClass("bg-arcana-ink/80");
+    expect(card).not.toHaveClass("bg-surface/80");
   });
 
   it("merges a className passed to cardVariants", () => {

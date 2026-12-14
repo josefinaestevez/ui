@@ -13,7 +13,7 @@ describe("Alert", () => {
     );
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent("Your readings didn't load.");
-    expect(alert).toHaveClass("text-arcana-danger");
+    expect(alert).toHaveClass("text-danger");
     expect(alert).not.toContainElement(screen.getByRole("button", { name: "Retry" }));
     expect(alert).not.toContainElement(screen.getByRole("button", { name: "Dismiss" }));
   });
@@ -26,11 +26,11 @@ describe("Alert", () => {
 
   it("draws a tinted box by default and text only with appearance inline", () => {
     const { container, rerender } = render(<Alert>Error</Alert>);
-    expect(container.firstChild).toHaveClass("border", "border-arcana-danger/40", "bg-arcana-danger/5");
+    expect(container.firstChild).toHaveClass("border", "border-danger/40", "bg-danger/5");
     rerender(<Alert appearance="inline">Error</Alert>);
     expect(container.firstChild).not.toHaveClass("border");
-    expect(container.firstChild).not.toHaveClass("bg-arcana-danger/5");
-    expect(screen.getByRole("alert")).toHaveClass("text-arcana-danger");
+    expect(container.firstChild).not.toHaveClass("bg-danger/5");
+    expect(screen.getByRole("alert")).toHaveClass("text-danger");
   });
 
   it("calls onDismiss from a named close button reached with Tab after the action", async () => {

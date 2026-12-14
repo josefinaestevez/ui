@@ -58,12 +58,13 @@ NEXT_TELEMETRY_DISABLED=1 npm run build
 echo "==> Checking the compiled CSS"
 css="$(find .next/static -name '*.css' -exec cat {} +)"
 # Tailwind skips unknown utilities silently, so look for them in the output:
-# - bg-arcana-ink is used by the fixture itself (needs theme.css's tokens);
-# - bg-arcana-accent only by Button's primary variant (needs theme.css's @source
+# - bg-arcana-ink is used by the fixture itself (a deprecated alias: needs theme.css's tokens);
+# - text-text-secondary is used by the fixture itself (a colour role);
+# - bg-accent only by Button's primary variant (needs theme.css's @source
 #   to scan the package's dist);
 # - .arcana-title is an @utility in theme.css, used only by NotFound in the package's dist;
 # - @font-face only comes from fonts.css.
-for needle in "bg-arcana-ink" "bg-arcana-accent" ".arcana-title" "@font-face"; do
+for needle in "bg-arcana-ink" "text-text-secondary" "bg-accent" ".arcana-title" "@font-face"; do
   if ! grep -qF -- "$needle" <<<"$css"; then
     echo "error: '$needle' is missing from the fixture's compiled CSS" >&2
     exit 1

@@ -7,7 +7,7 @@ const meta = {
   parameters: { layout: "padded" },
   args: {
     children: (
-      <p className="font-sans text-sm leading-relaxed text-arcana-mist">
+      <p className="font-text text-sm leading-relaxed text-text-secondary">
         A period of testing structures and commitments. What holds up is worth keeping.
       </p>
     ),
@@ -62,11 +62,11 @@ export const LinkAsCard: Story = {
     <a
       href="#entry"
       className={cardVariants({
-        className: "block transition-colors hover:border-arcana-accent/30 focus-ring",
+        className: "block transition-colors hover:border-accent/30 focus-ring",
       })}
     >
-      <p className="mb-2 font-sans text-xs uppercase tracking-widest text-arcana-accent">December 2, 2026</p>
-      <p className="font-serif text-xl text-arcana-parchment">The Star, The Moon, The Sun</p>
+      <p className="mb-2 font-text text-xs uppercase tracking-widest text-accent">December 2, 2026</p>
+      <p className="font-display text-xl text-text">The Star, The Moon, The Sun</p>
     </a>
   ),
 };

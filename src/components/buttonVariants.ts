@@ -6,13 +6,13 @@ import { cn } from "../utils/cn.js";
 // Every size is at least 44px tall (`min-h-11`, WCAG 2.5.5 target size), the link variant included.
 // Tailwind 4 gives buttons the default cursor, so the pointer is set here.
 const buttonStyles = cva(
-  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 font-sans font-medium transition-colors focus-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 font-text font-medium transition-colors focus-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
   {
     variants: {
       variant: {
-        primary: "bg-arcana-accent text-arcana-ink hover:bg-arcana-accent/90",
-        ghost: "border border-arcana-accent/40 text-arcana-parchment hover:bg-arcana-accent/10",
-        danger: "border border-arcana-danger/40 text-arcana-danger hover:bg-arcana-danger/10",
+        primary: "bg-accent text-surface hover:bg-accent/90",
+        ghost: "border border-accent/40 text-text hover:bg-accent/10",
+        danger: "border border-danger/40 text-danger hover:bg-danger/10",
         // A button that reads as a text link (underlined on hover): no border or background, and no padding (set in
         // compoundVariants, which come after the size's padding); the size sets the text size.
         link: "underline-offset-4 hover:underline",
@@ -36,9 +36,9 @@ const buttonStyles = cva(
     compoundVariants: [
       // No padding, so the width needs its own minimum to keep a 44px target on short labels.
       { variant: "link", className: "min-w-11 p-0" },
-      { variant: "link", tone: "accent", className: "text-arcana-accent" },
-      { variant: "link", tone: "muted", className: "text-arcana-muted hover:text-arcana-mist" },
-      { variant: "link", tone: "danger", className: "text-arcana-danger" },
+      { variant: "link", tone: "accent", className: "text-accent" },
+      { variant: "link", tone: "muted", className: "text-text-muted hover:text-text-secondary" },
+      { variant: "link", tone: "danger", className: "text-danger" },
     ],
     defaultVariants: {
       variant: "primary",

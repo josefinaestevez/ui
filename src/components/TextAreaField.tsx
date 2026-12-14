@@ -148,7 +148,7 @@ export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>
       />
       <FieldMessages hint={hint} error={error} hintId={hintId} errorId={errorId} />
       {max !== undefined && (
-        <div id={countId} className="mt-1.5 text-right font-sans text-xs text-arcana-muted tabular-nums">
+        <div id={countId} className="mt-1.5 text-right font-text text-xs text-text-muted tabular-nums">
           {formatCount(countFormat, count, max)}
         </div>
       )}

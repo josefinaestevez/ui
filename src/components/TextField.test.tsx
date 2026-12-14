@@ -28,7 +28,7 @@ describe("TextField", () => {
     expect(input).toBeInvalid();
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toHaveAccessibleDescription("Enter a valid email. We never share it.");
-    expect(screen.getByText("Enter a valid email.")).toHaveClass("text-arcana-danger");
+    expect(screen.getByText("Enter a valid email.")).toHaveClass("text-danger");
   });
 
   it("ignores an empty error", () => {
@@ -130,8 +130,8 @@ describe("TextField", () => {
 
   it("exposes inputVariants with a merged className", () => {
     const classes = inputVariants({ className: "pr-10" }).split(" ");
-    expect(classes).toEqual(expect.arrayContaining(["pr-10", "px-4", "aria-invalid:border-arcana-danger"]));
-    expect(inputVariants()).toContain("border-arcana-accent/60");
+    expect(classes).toEqual(expect.arrayContaining(["pr-10", "px-4", "aria-invalid:border-danger"]));
+    expect(inputVariants()).toContain("border-accent/60");
   });
 
   it("renders on the server without client code", () => {

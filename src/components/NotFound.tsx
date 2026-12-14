@@ -36,13 +36,13 @@ export function NotFound<C extends LinkComponent = "a">({
   return (
     <div className={cn("mx-auto flex max-w-xl flex-col items-center gap-6 px-6 py-24 text-center", className)}>
       {code != null && code !== false && (
-        <p aria-hidden="true" className="font-serif text-7xl tracking-wide text-arcana-accent sm:text-8xl">
+        <p aria-hidden="true" className="font-display text-7xl tracking-wide text-accent sm:text-8xl">
           {code}
         </p>
       )}
       <h1 className="arcana-title sm:text-4xl">{title}</h1>
       {message != null && message !== false && (
-        <p className="font-sans text-base leading-relaxed text-arcana-mist">{message}</p>
+        <p className="font-text text-base leading-relaxed text-text-secondary">{message}</p>
       )}
       <Link href={homeHref} className={buttonVariants()}>
         {homeLabel}

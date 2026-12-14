@@ -14,11 +14,11 @@ const meta = {
   },
   // JsonLd renders nothing visible, so the story shows the JSON it writes next to it.
   render: (args) => (
-    <div className="max-w-xl font-sans text-sm text-arcana-mist">
+    <div className="max-w-xl font-text text-sm text-text-secondary">
       <p className="mb-2">
         Renders an invisible <code>application/ld+json</code> script with:
       </p>
-      <pre className="overflow-x-auto rounded-lg border border-arcana-accent/20 p-4 text-xs text-arcana-parchment">
+      <pre className="overflow-x-auto rounded-lg border border-accent/20 p-4 text-xs text-text">
         {JSON.stringify(args.data, null, 2)}
       </pre>
       <JsonLd {...args} />

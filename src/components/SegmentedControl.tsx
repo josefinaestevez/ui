@@ -28,23 +28,23 @@ export interface SegmentedControlProps<T extends string> {
 }
 
 const groupStyles = {
-  segmented: "grid auto-cols-fr grid-flow-col rounded-xl border border-arcana-accent/40",
+  segmented: "grid auto-cols-fr grid-flow-col rounded-xl border border-accent/40",
   chips: "flex flex-wrap gap-2",
 };
 
 const optionBase =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center font-sans text-xs font-medium transition-colors focus-ring hover:text-arcana-parchment disabled:pointer-events-none disabled:opacity-50 aria-pressed:text-arcana-accent";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center font-text text-xs font-medium transition-colors focus-ring hover:text-text disabled:pointer-events-none disabled:opacity-50 aria-pressed:text-accent";
 
 const optionStyles = {
   // The inner radius is the bar's (rounded-xl, 12px) minus its 1px border, so the selected fill
   // follows the corner; focus-visible:z-10 keeps the focus ring above the neighbouring option.
   segmented: cn(
     optionBase,
-    "px-3 py-2 uppercase tracking-wide text-arcana-mist first:rounded-l-[11px] last:rounded-r-[11px] focus-visible:z-10 aria-pressed:bg-arcana-accent/15"
+    "px-3 py-2 uppercase tracking-wide text-text-secondary first:rounded-l-[11px] last:rounded-r-[11px] focus-visible:z-10 aria-pressed:bg-accent/15"
   ),
   chips: cn(
     optionBase,
-    "rounded-full border border-arcana-accent/40 px-4 py-2 text-arcana-mist aria-pressed:border-arcana-accent aria-pressed:bg-arcana-accent/10"
+    "rounded-full border border-accent/40 px-4 py-2 text-text-secondary aria-pressed:border-accent aria-pressed:bg-accent/10"
   ),
 };
 

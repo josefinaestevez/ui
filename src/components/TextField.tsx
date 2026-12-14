@@ -7,7 +7,7 @@ import { FieldLabel, FieldMessages, useFieldIds } from "../utils/field.js";
 // non-text contrast (3:1); the apps' accent/20 was 1.34:1. `aria-invalid` switches it to danger,
 // so an input styled with `inputVariants` and marked invalid by the app gets the error look too.
 const inputStyles = cva(
-  "block min-h-11 w-full rounded-lg border border-arcana-accent/60 bg-arcana-ink px-4 py-3 font-sans text-base text-arcana-parchment scheme-dark transition-colors placeholder:text-arcana-muted hover:border-arcana-accent focus-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-arcana-accent/60 aria-invalid:border-arcana-danger aria-invalid:hover:border-arcana-danger"
+  "block min-h-11 w-full rounded-lg border border-accent/60 bg-surface px-4 py-3 font-text text-base text-text scheme-dark transition-colors placeholder:text-text-muted hover:border-accent focus-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-accent/60 aria-invalid:border-danger aria-invalid:hover:border-danger"
 );
 
 /**

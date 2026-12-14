@@ -46,10 +46,10 @@ describe("Spinner", () => {
   });
 
   it("passes other SVG attributes through", () => {
-    render(<Spinner data-state="loading" className="text-arcana-accent" />);
+    render(<Spinner data-state="loading" className="text-accent" />);
     const spinner = screen.getByRole("img", { name: "Loading" });
     expect(spinner).toHaveAttribute("data-state", "loading");
     // A class that doesn't conflict is added; the animation stays.
-    expect(spinner).toHaveClass("text-arcana-accent", "animate-spin");
+    expect(spinner).toHaveClass("text-accent", "animate-spin");
   });
 });

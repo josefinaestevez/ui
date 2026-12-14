@@ -21,7 +21,7 @@ export interface FooterProps<C extends LinkComponent = "a"> {
 }
 
 const linkClass =
-  "inline-flex min-h-11 items-center rounded-sm font-sans text-xs uppercase tracking-widest transition-colors hover:text-arcana-mist focus-ring";
+  "inline-flex min-h-11 items-center rounded-sm font-text text-xs uppercase tracking-widest transition-colors hover:text-text-secondary focus-ring";
 
 export function Footer<C extends LinkComponent = "a">({
   children,
@@ -35,7 +35,7 @@ export function Footer<C extends LinkComponent = "a">({
   return (
     <footer
       className={cn(
-        "z-50 flex flex-wrap items-center justify-between gap-x-6 border-t border-arcana-accent/10 bg-arcana-ink/80 px-6 py-2 text-arcana-muted backdrop-blur-sm",
+        "z-50 flex flex-wrap items-center justify-between gap-x-6 border-t border-accent/10 bg-surface/80 px-6 py-2 text-text-muted backdrop-blur-sm",
         fixed && "fixed inset-x-0 bottom-0",
         className
       )}

@@ -45,11 +45,11 @@ export function FieldLabel({
   children: ReactNode;
 }) {
   return (
-    <label htmlFor={htmlFor} className={hidden ? "sr-only" : "mb-1.5 block font-sans text-sm text-arcana-mist"}>
+    <label htmlFor={htmlFor} className={hidden ? "sr-only" : "mb-1.5 block font-text text-sm text-text-secondary"}>
       {children}
       {required && (
         // Decorative: the native `required` already tells assistive tech.
-        <span aria-hidden="true" className="ml-1 text-arcana-accent">
+        <span aria-hidden="true" className="ml-1 text-accent">
           *
         </span>
       )}
@@ -73,12 +73,12 @@ export function FieldMessages({
   return (
     <>
       {isPresent(error) && (
-        <div id={errorId} className="mt-1.5 font-sans text-sm text-arcana-danger">
+        <div id={errorId} className="mt-1.5 font-text text-sm text-danger">
           {error}
         </div>
       )}
       {isPresent(hint) && (
-        <div id={hintId} className="mt-1.5 font-sans text-xs text-arcana-muted">
+        <div id={hintId} className="mt-1.5 font-text text-xs text-text-muted">
           {hint}
         </div>
       )}
