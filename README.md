@@ -46,7 +46,7 @@ Tailwind does not scan `node_modules`, so the theme registers the package's comp
 
 ### Upgrading an app
 
-Veyra and Phase both consume the package (`^0.4.0` as of December 2026): their `globals.css` imports `theme.css` instead of defining the palette, and their headers, footers, buttons, cards and disclosures come from here. Before upgrading, read `CHANGELOG.md`. 0.5.0 needs no code changes unless an app passes its own `aria-current` to an active `NavLink`, which now always gets `"page"`. 0.7.0 needs none: it names colours and fonts by role (see [Theming an app](#theming-an-app)), and the `arcana-*`, `font-serif` and `font-sans` classes keep working as deprecated aliases until 0.8.0 removes them (see [Moving off the deprecated names](#moving-off-the-deprecated-names)). In app code, keep to what the components assume:
+Veyra and Phase both consume the package (`^0.6.0` as of December 2026): their `globals.css` imports `theme.css` instead of defining the palette, and their headers, footers, buttons, cards and disclosures come from here. Before upgrading, read `CHANGELOG.md`. 0.5.0 needs no code changes unless an app passes its own `aria-current` to an active `NavLink`, which now always gets `"page"`. 0.7.0 names colours and fonts by role (see [Theming an app](#theming-an-app)), and the `arcana-*`, `font-serif` and `font-sans` classes keep working as deprecated aliases until 0.8.0 removes them (see [Moving off the deprecated names](#moving-off-the-deprecated-names)). It needs no code changes unless the app redefines a deprecated variable (`--color-arcana-*`, `--font-serif`, `--font-sans`) in its own `@theme`, as Phase does for its palette: the aliases follow the roles, not the other way round, so the components (which read the roles) go back to the default palette until those definitions are renamed to the roles (the rename below does it). In app code, keep to what the components assume:
 
 - **No faded text.** Use `text-text-muted` instead of `text-text-secondary/40`–`/70`, and full `text-accent` instead of `text-accent/40`–`/80`: the faded versions fail AA contrast (see [Colours](#colours)).
 - **One focus ring.** Use the `focus-ring` utility on the app's own links and controls, not `focus-visible:ring-*`.
@@ -80,9 +80,9 @@ grep -rn arcana-gold . --include='*.ts*' --include='*.css' --exclude-dir=node_mo
 The rename is the same in every utility (`text-`, `bg-`, `border-`, `ring-`, `from-`…), with or without an opacity modifier, and in the CSS variables. `arcana-title` and `arcana-eyebrow` are text styles, not colours, and are not deprecated. From the app's root (`perl` behaves the same on macOS and Linux, unlike `sed -i`):
 
 ```sh
-grep -rlE 'arcana-(ink|parchment|mist|muted|accent|danger)|font-(serif|sans)' app components lib src e2e --include='*.ts*' --include='*.css' --include='*.md*' 2>/dev/null \
-  | xargs perl -pi -e 's/\barcana-ink\b/surface/g; s/\barcana-parchment\b/text/g; s/\barcana-mist\b/text-secondary/g; s/\barcana-muted\b/text-muted/g; s/\barcana-accent\b/accent/g; s/\barcana-danger\b/danger/g; s/\bfont-serif\b/font-display/g; s/\bfont-sans\b/font-text/g'
-grep -rnE 'arcana-(ink|parchment|mist|muted|accent|danger)|font-(serif|sans)' . --include='*.ts*' --include='*.css' --exclude-dir=node_modules --exclude-dir=.next   # should print nothing
+grep -rlE --null 'arcana-(ink|parchment|mist|muted|accent|danger)|font-(serif|sans)' app components lib src e2e --include='*.ts*' --include='*.js*' --include='*.css' --include='*.md*' 2>/dev/null \
+  | xargs -0 perl -pi -e 's/\barcana-ink\b/surface/g; s/\barcana-parchment\b/text/g; s/\barcana-mist\b/text-secondary/g; s/\barcana-muted\b/text-muted/g; s/\barcana-accent\b/accent/g; s/\barcana-danger\b/danger/g; s/\bfont-serif\b/font-display/g; s/\bfont-sans\b/font-text/g'
+grep -rnE 'arcana-(ink|parchment|mist|muted|accent|danger)|font-(serif|sans)' . --include='*.ts*' --include='*.js*' --include='*.css' --exclude-dir=node_modules --exclude-dir=.next   # should print nothing
 ```
 
 Run the app's tests and look at a few pages afterwards: on 0.8.0 nothing fails the build if a name is missed. Tailwind silently skips an `arcana-*` utility it doesn't know, so the element renders unstyled, and `font-serif` and `font-sans` still exist but fall back to Tailwind's default stacks instead of the theme's faces.

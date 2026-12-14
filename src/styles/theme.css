@@ -41,7 +41,9 @@
  * `--font-inter`) resolves where it is used. To change a face, redefine the role in the app's own
  * `@theme inline` block. @deprecated since 0.7.0, removed in 0.8.0: `font-serif` and `font-sans`,
  * which follow the roles (`--theme()` reads the final value, app overrides included). After 0.8.0
- * they fall back to Tailwind's default serif and sans stacks.
+ * they fall back to Tailwind's default serif and sans stacks. The page's default font follows
+ * `font-text` only through `--font-sans` (Tailwind's `--default-font-family`), so the removal must
+ * add `--default-font-family: --theme(--font-text);` here.
  */
 @theme inline {
   --font-display: var(--font-cormorant, "Cormorant Garamond"), Georgia, serif;
