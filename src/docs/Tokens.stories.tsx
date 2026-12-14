@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 
 /**
  * Colour roles. Components use these names; an app themes the package by redefining them
- * (README, "Theming an app"). The `arcana-*` names still work as deprecated aliases.
+ * (README, "Theming an app"). The `arcana-*` names still work as deprecated aliases until 0.8.0.
  */
 const colors = [
   {

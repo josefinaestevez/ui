@@ -10,8 +10,8 @@ import { extendTailwindMerge } from "tailwind-merge";
  * fails when a token in `theme.css` is missing here. Not part of the public API.
  */
 export const themeTokens = {
-  // `--color-*` roles and their deprecated `arcana-*` aliases: bg-, text-, border-, ring-… colours
-  // (with or without an opacity modifier).
+  // `--color-*` roles and their deprecated `arcana-*` aliases (removed in 0.8.0; drop them here
+  // too): bg-, text-, border-, ring-… colours (with or without an opacity modifier).
   color: [
     "surface",
     "text",
