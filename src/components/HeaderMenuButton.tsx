@@ -11,8 +11,9 @@ export interface HeaderMenuButtonProps {
 /**
  * The phone menu button of `Header`, its only client code, so `Header` still renders in Server
  * Components (with `next/link` passed from one). It sets `data-menu-open` on the enclosing
- * `<header>`, whose nav shows itself through `group-data-[menu-open]/header:` utilities. Escape,
- * a click outside the header or a click on one of the nav's links closes it.
+ * `<header>`, whose nav shows itself through `group-data-[menu-open]/header:` utilities. Escape
+ * inside the header, a click or focus moving outside it, a click on any of its links, Back/Forward
+ * and widening past `sm` close it.
  */
 export function HeaderMenuButton({ label, controls }: HeaderMenuButtonProps) {
   const [open, setOpen] = useState(false);
@@ -20,29 +21,45 @@ export function HeaderMenuButton({ label, controls }: HeaderMenuButtonProps) {
 
   useEffect(() => {
     const header = ref.current?.closest("header");
-    header?.toggleAttribute("data-menu-open", open);
     if (!open || !header) return;
+    header.setAttribute("data-menu-open", "");
+    const close = () => setOpen(false);
     function onPointer(event: PointerEvent) {
-      if (!header!.contains(event.target as Node)) setOpen(false);
+      if (!header!.contains(event.target as Node)) close();
+    }
+    function onFocusOut(event: FocusEvent) {
+      // Tab (or a click) moving focus out of the header closes it; focus leaving the page doesn't.
+      if (event.relatedTarget && !header!.contains(event.relatedTarget as Node)) close();
     }
     function onKey(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      setOpen(false);
+      // Only an Escape inside the header that nothing has handled yet (on document, so it runs after
+      // React's own handlers, which listen on the app's root).
+      if (event.key !== "Escape" || event.defaultPrevented || !header!.contains(event.target as Node)) return;
+      close();
       ref.current?.focus();
     }
     function onClick(event: MouseEvent) {
-      // A client-side route change can keep the header mounted, so a chosen link closes the menu.
-      if ((event.target as Element).closest(`#${CSS.escape(controls)} a`)) setOpen(false);
+      // A client-side route change can keep the header mounted, so any link in it closes the menu.
+      if ((event.target as Element).closest("a")) close();
     }
+    // From `sm` up the button is hidden and the nav always shows, so nothing is left to close it.
+    const wide = window.matchMedia?.("(width >= 40rem)");
     document.addEventListener("pointerdown", onPointer);
+    header.addEventListener("focusout", onFocusOut);
     document.addEventListener("keydown", onKey);
     header.addEventListener("click", onClick);
+    window.addEventListener("popstate", close);
+    wide?.addEventListener("change", close);
     return () => {
+      header.removeAttribute("data-menu-open");
       document.removeEventListener("pointerdown", onPointer);
+      header.removeEventListener("focusout", onFocusOut);
       document.removeEventListener("keydown", onKey);
       header.removeEventListener("click", onClick);
+      window.removeEventListener("popstate", close);
+      wide?.removeEventListener("change", close);
     };
-  }, [open, controls]);
+  }, [open]);
 
   return (
     <button
