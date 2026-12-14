@@ -80,7 +80,8 @@ export default function Page() {
         </Link>
       </main>
       <Footer linkComponent={Link} links={[{ href: "/feedback", label: "Feedback", linkProps: { prefetch: false } }]} />
-      <Header brand="Typed" linkComponent={Link} items={navItems} />
+      {/* A Server Component page passing next/link to a Header with the client menu button. */}
+      <Header brand="Typed" linkComponent={Link} items={navItems} menuLabel="Menu" />
       <Footer linkComponent={Link} links={footerLinks} />
     </>
   );
