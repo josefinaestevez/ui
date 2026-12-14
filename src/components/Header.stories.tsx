@@ -123,3 +123,37 @@ function NarrowLanguageSwitcher() {
     />
   );
 }
+
+/**
+ * Four items and an action on a small phone, with `menuLabel`: below `sm` the nav collapses
+ * behind a menu button at the end of the row and opens as a list under it.
+ */
+export const NarrowScreenMenu: Story = {
+  name: "Narrow screen (menu)",
+  args: {
+    items: [
+      { href: "#transits", label: "Transits", active: true },
+      { href: "#chart", label: "Birth chart" },
+      { href: "#solar-return", label: "Solar return" },
+      { href: "#synastry", label: "Synastry" },
+    ],
+    menuLabel: "Menu",
+    actions: (
+      <Button variant="ghost" size="sm">
+        Sign in
+      </Button>
+    ),
+  },
+  parameters: { viewport: { options: narrowViewports } },
+  globals: { viewport: { value: "mobile320", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    const menu = canvas.getByRole("button", { name: "Menu" });
+    await expect(canvas.queryByRole("link", { name: "Synastry" })).not.toBeInTheDocument();
+    await userEvent.click(menu);
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+    await expect(canvas.getByRole("link", { name: "Synastry" })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+    await expect(menu).toHaveFocus();
+  },
+};

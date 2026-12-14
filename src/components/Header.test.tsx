@@ -149,6 +149,11 @@ describe("Header", () => {
       expect(screen.getByRole("link", { name: "Phase" })).toHaveClass("min-h-11", "shrink-0");
     });
 
+    it("has no menu button without menuLabel", () => {
+      render(<Header brand="Phase" items={threeItems} />);
+      expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    });
+
     it("renders no actions wrapper when there are no actions", () => {
       render(<Header brand="Phase" items={threeItems} actions={false} />);
       // Only the brand link and the nav: no empty wrapper adding a flex gap.
@@ -158,6 +163,166 @@ describe("Header", () => {
     it("still renders a 0 action, like React would", () => {
       render(<Header brand="Phase" actions={0} />);
       expect(screen.getByRole("banner")).toHaveTextContent(/^Phase0$/);
+    });
+  });
+
+  describe("with menuLabel", () => {
+    const threeItems = [
+      { href: "/transits", label: "Transits" },
+      { href: "/chart", label: "Birth chart", active: true },
+      { href: "/journal", label: "Journal" },
+    ];
+    function renderMenu() {
+      return render(
+        <Header
+          brand="Phase"
+          brandLabel="Phase — home"
+          items={threeItems}
+          menuLabel="Menu"
+          actions={<button type="button">Sign in</button>}
+        />
+      );
+    }
+
+    it("collapses the nav below sm behind a closed menu button, shown inline from sm", () => {
+      renderMenu();
+      const button = screen.getByRole("button", { name: "Menu" });
+      expect(button).toHaveAttribute("aria-expanded", "false");
+      expect(button).toHaveClass("sm:hidden", "size-11");
+      const nav = screen.getByRole("navigation", { name: "Main", hidden: true });
+      expect(button).toHaveAttribute("aria-controls", nav.id);
+      expect(nav).toHaveClass("hidden", "sm:block");
+    });
+
+    it("opens and closes with the button", async () => {
+      const user = userEvent.setup();
+      renderMenu();
+      const button = screen.getByRole("button", { name: "Menu" });
+      await user.click(button);
+      expect(button).toHaveAttribute("aria-expanded", "true");
+      // The nav shows through group-data-[menu-open]/header:block (checked in the browser story).
+      const header = screen.getByRole("banner");
+      expect(header).toHaveAttribute("data-menu-open");
+      expect(screen.getByRole("navigation", { name: "Main" })).toHaveClass("group-data-[menu-open]/header:block");
+      await user.click(button);
+      expect(button).toHaveAttribute("aria-expanded", "false");
+      expect(header).not.toHaveAttribute("data-menu-open");
+    });
+
+    it("tabs from the open menu button into the links, then the actions", async () => {
+      const user = userEvent.setup();
+      renderMenu();
+      await user.click(screen.getByRole("button", { name: "Menu" }));
+      const expected = [
+        screen.getByRole("link", { name: "Transits" }),
+        screen.getByRole("link", { name: "Birth chart" }),
+        screen.getByRole("link", { name: "Journal" }),
+        screen.getByRole("button", { name: "Sign in" }),
+      ];
+      for (const element of expected) {
+        await user.tab();
+        expect(element).toHaveFocus();
+      }
+    });
+
+    it("closes on Escape and returns focus to the button", async () => {
+      const user = userEvent.setup();
+      renderMenu();
+      const button = screen.getByRole("button", { name: "Menu" });
+      await user.click(button);
+      await user.tab();
+      expect(screen.getByRole("link", { name: "Transits" })).toHaveFocus();
+      await user.keyboard("{Escape}");
+      expect(button).toHaveAttribute("aria-expanded", "false");
+      expect(button).toHaveFocus();
+    });
+
+    it("closes when a link is chosen or on a click outside the header", async () => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <Header brand="Phase" items={threeItems} menuLabel="Menu" />
+          <p>Page</p>
+        </>
+      );
+      const button = screen.getByRole("button", { name: "Menu" });
+      await user.click(button);
+      await user.click(screen.getByRole("link", { name: "Journal" }));
+      expect(button).toHaveAttribute("aria-expanded", "false");
+      await user.click(button);
+      await user.click(screen.getByText("Page"));
+      expect(button).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("opens and closes with Enter and Space", async () => {
+      const user = userEvent.setup();
+      renderMenu();
+      const button = screen.getByRole("button", { name: "Menu" });
+      await user.tab();
+      await user.tab();
+      expect(button).toHaveFocus();
+      await user.keyboard("{Enter}");
+      expect(button).toHaveAttribute("aria-expanded", "true");
+      await user.keyboard(" ");
+      expect(button).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("closes when any link in the header is chosen, the brand included", async () => {
+      const user = userEvent.setup();
+      renderMenu();
+      const button = screen.getByRole("button", { name: "Menu" });
+      await user.click(button);
+      await user.click(screen.getByRole("link", { name: "Phase — home" }));
+      expect(button).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("closes when focus leaves the header", async () => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <Header brand="Phase" items={threeItems} menuLabel="Menu" />
+          <button type="button">Next</button>
+        </>
+      );
+      const button = screen.getByRole("button", { name: "Menu" });
+      await user.click(button);
+      for (let i = 0; i < 4; i++) await user.tab();
+      expect(screen.getByRole("button", { name: "Next" })).toHaveFocus();
+      expect(button).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("ignores an Escape outside the header or one already handled", async () => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <Header
+            brand="Phase"
+            items={threeItems}
+            menuLabel="Menu"
+            actions={<input aria-label="Search" onKeyDown={(event) => event.preventDefault()} />}
+          />
+          <button type="button">Next</button>
+        </>
+      );
+      const button = screen.getByRole("button", { name: "Menu" });
+      await user.click(button);
+      await user.click(screen.getByRole("textbox", { name: "Search" }));
+      await user.keyboard("{Escape}");
+      expect(button).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByRole("textbox", { name: "Search" })).toHaveFocus();
+    });
+
+    it("clears data-menu-open when the button goes away while open", async () => {
+      const user = userEvent.setup();
+      const { rerender } = renderMenu();
+      await user.click(screen.getByRole("button", { name: "Menu" }));
+      rerender(<Header brand="Phase" items={threeItems} />);
+      expect(screen.getByRole("banner")).not.toHaveAttribute("data-menu-open");
+    });
+
+    it("shows no menu button without items", () => {
+      render(<Header brand="Phase" menuLabel="Menu" />);
+      expect(screen.queryByRole("button", { name: "Menu" })).not.toBeInTheDocument();
     });
   });
 
