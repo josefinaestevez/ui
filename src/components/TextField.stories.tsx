@@ -61,7 +61,7 @@ export const Optional: Story = {
   args: {
     label: (
       <>
-        Name <span className="text-arcana-muted">(optional)</span>
+        Name <span className="text-text-muted">(optional)</span>
       </>
     ),
     type: "text",
@@ -87,10 +87,10 @@ export const SignInForm: Story = {
 export const HiddenLabels: Story = {
   render: () => (
     <form className="space-y-3" aria-labelledby="sign-in" onSubmit={(event) => event.preventDefault()}>
-      <h2 id="sign-in" className="font-serif text-2xl text-arcana-parchment">
+      <h2 id="sign-in" className="font-display text-2xl text-text">
         Sign in
       </h2>
-      <p className="font-sans text-xs text-arcana-muted">Both fields are required.</p>
+      <p className="font-text text-xs text-text-muted">Both fields are required.</p>
       <TextField label="Email" hideLabel placeholder="Email" type="email" name="email" autoComplete="email" required />
       <TextField
         label="Password"
@@ -109,12 +109,12 @@ export const HiddenLabels: Story = {
 export const InputVariants: Story = {
   render: () => (
     <div>
-      <label htmlFor="place" className="mb-1.5 block font-sans text-sm text-arcana-mist">
+      <label htmlFor="place" className="mb-1.5 block font-text text-sm text-text-secondary">
         Birth place
       </label>
       <div className="relative">
         <input id="place" type="search" className={inputVariants({ className: "pr-10" })} />
-        <span aria-hidden="true" className="absolute inset-y-0 right-4 flex items-center text-arcana-accent">
+        <span aria-hidden="true" className="absolute inset-y-0 right-4 flex items-center text-accent">
           ✦
         </span>
       </div>

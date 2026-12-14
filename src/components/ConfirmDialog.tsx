@@ -79,7 +79,7 @@ export function ConfirmDialog({
     >
       {hasBody && (
         // -mt-1 uses the scroll area's p-1 (kept for focus rings), the most it can move up unclipped.
-        <div id={bodyId} className="-mt-1 text-sm leading-relaxed text-arcana-mist">
+        <div id={bodyId} className="-mt-1 text-sm leading-relaxed text-text-secondary">
           {body}
         </div>
       )}

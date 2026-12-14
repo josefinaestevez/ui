@@ -37,13 +37,13 @@ export type AlertProps = Omit<HTMLAttributes<HTMLDivElement>, "role" | "children
   };
 
 const boxStyles: Record<Tone, string> = {
-  danger: "border-arcana-danger/40 bg-arcana-danger/5",
-  info: "border-arcana-accent/40 bg-arcana-accent/5",
+  danger: "border-danger/40 bg-danger/5",
+  info: "border-accent/40 bg-accent/5",
 };
 
 const textStyles: Record<Tone, string> = {
-  danger: "text-arcana-danger",
-  info: "text-arcana-parchment",
+  danger: "text-danger",
+  info: "text-text",
 };
 
 /**
@@ -72,7 +72,7 @@ export function Alert({
     <div
       {...props}
       className={cn(
-        "flex flex-wrap items-center gap-x-4 gap-y-2 font-sans text-sm",
+        "flex flex-wrap items-center gap-x-4 gap-y-2 font-text text-sm",
         boxed && ["rounded-lg border px-4 py-2", boxStyles[tone]],
         className
       )}
@@ -91,7 +91,7 @@ export function Alert({
           aria-label={dismissLabel}
           onClick={onDismiss}
           className={cn(
-            "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-arcana-muted transition-colors hover:text-arcana-parchment focus-ring",
+            "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors hover:text-text focus-ring",
             // Lines the icon up with the box's padding; inline there is no padding to absorb it.
             boxed && "-mr-2"
           )}

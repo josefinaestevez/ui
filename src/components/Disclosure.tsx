@@ -2,13 +2,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { forwardRef, type DetailsHTMLAttributes, type ReactNode } from "react";
 import { cn } from "../utils/cn.js";
 
-const disclosureVariants = cva("font-sans text-sm", {
+const disclosureVariants = cva("font-text text-sm", {
   variants: {
     variant: {
       inline: "",
       // No padding here: it lives on the summary and the content, so the whole summary row
       // (not only its text) is clickable.
-      card: "rounded-xl border border-arcana-accent/10 bg-arcana-ink/40",
+      card: "rounded-xl border border-accent/10 bg-surface/40",
     },
   },
   defaultVariants: {
@@ -53,7 +53,7 @@ export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(functi
     >
       <summary
         className={cn(
-          "flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm font-medium text-arcana-parchment/80 transition-colors hover:text-arcana-parchment focus-ring [&::-webkit-details-marker]:hidden",
+          "flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm font-medium text-text/80 transition-colors hover:text-text focus-ring [&::-webkit-details-marker]:hidden",
           variant === "card" && "rounded-xl px-5 py-4 focus-visible:ring-offset-0"
         )}
       >
@@ -68,12 +68,12 @@ export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(functi
           strokeWidth={1.5}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="shrink-0 text-arcana-accent [details[open]>summary>&]:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
+          className="shrink-0 text-accent [details[open]>summary>&]:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
         >
           <path d="m4 6 4 4 4-4" />
         </svg>
       </summary>
-      <div className={cn("leading-relaxed text-arcana-mist", variant === "card" ? "px-5 pb-4" : "mt-3")}>
+      <div className={cn("leading-relaxed text-text-secondary", variant === "card" ? "px-5 pb-4" : "mt-3")}>
         {children}
       </div>
     </details>

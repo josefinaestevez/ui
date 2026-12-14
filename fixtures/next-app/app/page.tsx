@@ -46,7 +46,7 @@ export default function Page() {
       <main className="mx-auto max-w-2xl space-y-6 p-6">
         <JsonLd data={breadcrumbs([["Home", "https://example.com/"]])} />
         <Card as="article" eyebrow="Fixture" title="Packed package">
-          <p className="text-sm text-arcana-mist">Rendered from the npm pack tarball.</p>
+          <p className="text-sm text-text-secondary">Rendered from the npm pack tarball.</p>
           <Disclosure summary="Details" className="mt-4">
             <Spinner />
           </Disclosure>

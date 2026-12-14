@@ -6,9 +6,9 @@ import { isPresent } from "../utils/isPresent.js";
 const cardStyles = cva("rounded-xl border p-5 sm:p-6", {
   variants: {
     variant: {
-      default: "border-arcana-accent/15 bg-arcana-ink/80",
-      muted: "border-arcana-accent/10 bg-arcana-ink/40",
-      accent: "border-arcana-accent/25 bg-arcana-accent/5",
+      default: "border-accent/15 bg-surface/80",
+      muted: "border-accent/10 bg-surface/40",
+      accent: "border-accent/25 bg-accent/5",
     },
   },
   defaultVariants: {
@@ -60,7 +60,7 @@ export const Card = forwardRef<HTMLElement, CardProps>(function Card(
     >
       {isPresent(eyebrow) && <p className="mb-2 arcana-eyebrow">{eyebrow}</p>}
       {hasTitle && (
-        <Heading id={titleId} className="mb-2 font-serif text-xl text-arcana-parchment">
+        <Heading id={titleId} className="mb-2 font-display text-xl text-text">
           {title}
         </Heading>
       )}

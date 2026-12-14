@@ -25,7 +25,7 @@ describe("NotFound", () => {
 
   it("styles the home link as a button", () => {
     render(<NotFound title="Lost" homeLabel="Back home" />);
-    expect(screen.getByRole("link", { name: "Back home" })).toHaveClass("bg-arcana-accent", "focus-ring");
+    expect(screen.getByRole("link", { name: "Back home" })).toHaveClass("bg-accent", "focus-ring");
   });
 
   it("shows the message", () => {

@@ -1,14 +1,32 @@
 @source "./**/*.js";
 
 @theme {
-  --color-arcana-accent: #a78bfa;
-  --color-arcana-ink: #0d0d0f;
-  --color-arcana-parchment: #f5ecd7;
-  --color-arcana-mist: #a89f94;
-  /* Muted text: mist darkened, at least 4.5:1 on ink and card surfaces (see AUDIT.md). Use it instead of fading mist with opacity. */
-  --color-arcana-muted: #8f877e;
-  /* Destructive actions and error text: 7.02:1 on ink. */
-  --color-arcana-danger: #f87171;
+  /*
+   * Colour roles. Components and the utilities below use these names, so an app themes the
+   * package under its own brand by redefining them in its own `@theme` block after importing
+   * this file (README, "Theming an app"). Defaults are the arcana palette.
+   */
+  --color-surface: #0d0d0f;
+  --color-text: #f5ecd7;
+  /* Secondary text: descriptions, dialog bodies, the hover state of muted text. */
+  --color-text-secondary: #a89f94;
+  /* Muted text: secondary text darkened, at least 4.5:1 on surface and card surfaces (see AUDIT.md). Use it instead of fading secondary text with opacity. */
+  --color-text-muted: #8f877e;
+  /* Accent: primary actions, focus rings, eyebrows. */
+  --color-accent: #a78bfa;
+  /* Destructive actions and error text: 7.02:1 on surface. */
+  --color-danger: #f87171;
+
+  /*
+   * Deprecated: the arcana names, kept as aliases of the roles above so existing `*-arcana-*`
+   * classes keep working and follow an app's role overrides. Use the role names in new code.
+   */
+  --color-arcana-ink: var(--color-surface);
+  --color-arcana-parchment: var(--color-text);
+  --color-arcana-mist: var(--color-text-secondary);
+  --color-arcana-muted: var(--color-text-muted);
+  --color-arcana-accent: var(--color-accent);
+  --color-arcana-danger: var(--color-danger);
 
   --animate-card-enter: card-enter 0.5s ease-out both;
   --animate-float-down: float-down 4s ease-in-out infinite;
@@ -16,7 +34,16 @@
   --animate-dialog-enter: dialog-enter 0.2s ease-out both;
 }
 
+/*
+ * Font roles: `font-display` for titles, `font-text` for everything else. Inline, so the face an
+ * app sets on <html> or <body> (next/font's `--font-cormorant` / `--font-inter`) resolves where it
+ * is used. To change a face, redefine the role in the app's own `@theme inline` block.
+ * `font-serif` and `font-sans` keep their old stacks, so older classes keep working (they don't
+ * follow a role override: use the role names in new code).
+ */
 @theme inline {
+  --font-display: var(--font-cormorant, "Cormorant Garamond"), Georgia, serif;
+  --font-text: var(--font-inter, "Inter Variable"), system-ui, sans-serif;
   --font-serif: var(--font-cormorant, "Cormorant Garamond"), Georgia, serif;
   --font-sans: var(--font-inter, "Inter Variable"), system-ui, sans-serif;
 }
@@ -94,28 +121,28 @@
  * too (`className="focus-ring"`). outline-hidden keeps an outline in forced-colors mode.
  */
 @utility focus-ring {
-  @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-arcana-accent focus-visible:ring-offset-2 focus-visible:ring-offset-arcana-ink;
+  @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface;
 }
 
 /*
  * Shared text styles, usable on any element: `arcana-title` for page and section titles,
  * `arcana-eyebrow` for the small uppercase labels above them. Utilities with several properties
  * come before single-property ones in Tailwind's output, so a size, colour or weight utility on the
- * same element overrides them (`className="arcana-title sm:text-4xl"`, `"arcana-eyebrow text-arcana-muted"`).
+ * same element overrides them (`className="arcana-title sm:text-4xl"`, `"arcana-eyebrow text-text-muted"`).
  */
 @utility arcana-title {
-  @apply font-serif text-3xl text-arcana-parchment;
+  @apply font-display text-3xl text-text;
 }
 
 @utility arcana-eyebrow {
-  @apply font-sans text-xs font-medium uppercase tracking-widest text-arcana-accent;
+  @apply font-text text-xs font-medium uppercase tracking-widest text-accent;
 }
 
 @layer base {
   html,
   body {
-    background-color: var(--color-arcana-ink);
-    color: var(--color-arcana-parchment);
+    background-color: var(--color-surface);
+    color: var(--color-text);
   }
 
   /* Inside the base layer so apps can still override it with utilities like scroll-auto. */

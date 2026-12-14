@@ -24,8 +24,8 @@ describe("NavLink", () => {
     );
     const active = screen.getByRole("link", { name: "Active" });
     expect(active).toHaveAttribute("aria-current", "page");
-    expect(active).not.toHaveClass("hover:text-arcana-mist");
-    expect(screen.getByRole("link", { name: "Inactive" })).toHaveClass("text-arcana-muted", "hover:text-arcana-mist");
+    expect(active).not.toHaveClass("hover:text-text-secondary");
+    expect(screen.getByRole("link", { name: "Inactive" })).toHaveClass("text-text-muted", "hover:text-text-secondary");
   });
 
   it("accepts the link component's own props, like next/link's prefetch", () => {
@@ -40,25 +40,25 @@ describe("NavLink", () => {
 
   it("lets className replace the conflicting base classes", () => {
     render(
-      <NavLink href="/journal" className="text-sm text-arcana-parchment">
+      <NavLink href="/journal" className="text-sm text-text">
         Journal
       </NavLink>
     );
     const link = screen.getByRole("link", { name: "Journal" });
-    expect(link).toHaveClass("text-sm", "text-arcana-parchment", "uppercase");
+    expect(link).toHaveClass("text-sm", "text-text", "uppercase");
     expect(link).not.toHaveClass("text-xs");
-    expect(link).not.toHaveClass("text-arcana-muted");
+    expect(link).not.toHaveClass("text-text-muted");
   });
 
   it("keeps the active colour when className sets a text colour", () => {
     render(
-      <NavLink href="/journal" active className="text-arcana-parchment">
+      <NavLink href="/journal" active className="text-text">
         Journal
       </NavLink>
     );
     const link = screen.getByRole("link", { name: "Journal" });
-    expect(link).toHaveClass("text-arcana-accent");
-    expect(link).not.toHaveClass("text-arcana-parchment");
+    expect(link).toHaveClass("text-accent");
+    expect(link).not.toHaveClass("text-text");
   });
 
   it("has a 44px touch target and never wraps its label", () => {
@@ -124,7 +124,7 @@ describe("NavLink", () => {
     );
     expect(screen.getByRole("link", { name: "Journal", current: "page" })).toHaveClass(
       "aria-[current=page]:underline",
-      "text-arcana-accent"
+      "text-accent"
     );
   });
 

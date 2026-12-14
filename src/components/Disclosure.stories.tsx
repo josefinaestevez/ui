@@ -69,12 +69,12 @@ export const OpenByDefault: Story = {
 export const InCard: Story = {
   render: (args) => (
     <Card as="article" eyebrow="Strong" title="Saturn square natal Sun">
-      <p className="font-sans text-sm leading-relaxed text-arcana-mist">A period of testing structures.</p>
+      <p className="font-text text-sm leading-relaxed text-text-secondary">A period of testing structures.</p>
       <Disclosure {...args} summary="Terms in this card" className="mt-4">
-        <dl className="space-y-2 border-l border-arcana-accent/15 pl-3 text-xs">
+        <dl className="space-y-2 border-l border-accent/15 pl-3 text-xs">
           {terms.map(({ term, definition }) => (
             <div key={term}>
-              <dt className="font-medium text-arcana-parchment/80">{term}</dt>
+              <dt className="font-medium text-text/80">{term}</dt>
               <dd>{definition}</dd>
             </div>
           ))}

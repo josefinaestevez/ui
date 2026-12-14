@@ -39,14 +39,14 @@ describe("ConfirmDialog", () => {
     const onConfirm = vi.fn();
     const { rerender } = render(<ConfirmDialog {...labels} onConfirm={onConfirm} onCancel={() => {}} />);
     const confirm = screen.getByRole("button", { name: "Delete" });
-    expect(confirm).toHaveClass("text-arcana-danger");
+    expect(confirm).toHaveClass("text-danger");
     await user.tab();
     expect(confirm).toHaveFocus();
     await user.keyboard("{Enter}");
     await user.keyboard(" ");
     expect(onConfirm).toHaveBeenCalledTimes(2);
     rerender(<ConfirmDialog {...labels} tone="primary" onConfirm={onConfirm} onCancel={() => {}} />);
-    expect(screen.getByRole("button", { name: "Delete" })).toHaveClass("bg-arcana-accent");
+    expect(screen.getByRole("button", { name: "Delete" })).toHaveClass("bg-accent");
   });
 
   it("cancels with the Cancel button and with Escape, returning focus to the trigger", async () => {

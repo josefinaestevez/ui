@@ -153,7 +153,7 @@ describe("Disclosure", () => {
       </Disclosure>
     );
     expect(ref.current).toBeInstanceOf(HTMLDetailsElement);
-    expect(ref.current).toHaveClass("rounded-xl", "border-arcana-accent/10", "mb-6");
+    expect(ref.current).toHaveClass("rounded-xl", "border-accent/10", "mb-6");
   });
 
   it("renders on the server as plain markup", () => {

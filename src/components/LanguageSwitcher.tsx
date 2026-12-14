@@ -38,7 +38,7 @@ export function LanguageSwitcher<T extends string>({
         return (
           <Fragment key={code}>
             {i > 0 && (
-              <span aria-hidden className="text-xs text-arcana-mist/20">
+              <span aria-hidden className="text-xs text-text-secondary/20">
                 |
               </span>
             )}
@@ -48,8 +48,8 @@ export function LanguageSwitcher<T extends string>({
               aria-pressed={code === value}
               onClick={() => onChange(code)}
               className={cn(
-                "inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm font-sans text-xs tracking-widest transition-colors focus-ring",
-                code === value ? "text-arcana-accent" : "text-arcana-muted hover:text-arcana-mist"
+                "inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm font-text text-xs tracking-widest transition-colors focus-ring",
+                code === value ? "text-accent" : "text-text-muted hover:text-text-secondary"
               )}
             >
               {short}

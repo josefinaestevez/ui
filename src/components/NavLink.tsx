@@ -26,13 +26,13 @@ export function NavLink<C extends LinkComponent = "a">({
       // After the spread, so props can't hide the active link from assistive tech.
       aria-current={active ? "page" : props["aria-current"]}
       className={cn(
-        "inline-flex min-h-11 items-center whitespace-nowrap rounded-sm font-sans text-xs uppercase tracking-widest transition-colors focus-ring",
-        !active && "text-arcana-muted hover:text-arcana-mist",
+        "inline-flex min-h-11 items-center whitespace-nowrap rounded-sm font-text text-xs uppercase tracking-widest transition-colors focus-ring",
+        !active && "text-text-muted hover:text-text-secondary",
         className as string | undefined,
         // After className, so a plain text colour in className doesn't hide which link is active
         // (variant colours like `hover:` still apply). To restyle the active link, use
         // `aria-[current=page]:` utilities in className.
-        active && "text-arcana-accent"
+        active && "text-accent"
       )}
     />
   );

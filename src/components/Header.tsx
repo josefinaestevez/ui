@@ -43,7 +43,7 @@ export function Header<C extends LinkComponent = "a">({
       className={cn(
         // Below `sm` the nav moves to its own full-width row under the brand and actions, so
         // three items and an action fit at 320px without squeezing or wrapping a label.
-        "z-50 flex flex-wrap items-center gap-x-3 border-b border-arcana-accent/10 bg-arcana-ink/80 px-4 py-1.5 backdrop-blur-sm sm:flex-nowrap sm:gap-x-6 sm:px-6",
+        "z-50 flex flex-wrap items-center gap-x-3 border-b border-accent/10 bg-surface/80 px-4 py-1.5 backdrop-blur-sm sm:flex-nowrap sm:gap-x-6 sm:px-6",
         fixed && "fixed inset-x-0 top-0",
         className
       )}
@@ -51,7 +51,7 @@ export function Header<C extends LinkComponent = "a">({
       <Link
         href={brandHref}
         aria-label={brandLabel}
-        className="focus-ring group mr-auto flex min-h-11 shrink-0 items-center gap-2 rounded-sm font-serif text-xl tracking-wide text-arcana-parchment transition-colors hover:text-arcana-accent"
+        className="focus-ring group mr-auto flex min-h-11 shrink-0 items-center gap-2 rounded-sm font-display text-xl tracking-wide text-text transition-colors hover:text-accent"
       >
         {brand}
       </Link>

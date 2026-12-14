@@ -226,18 +226,18 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
       // `open:flex`, not `flex`: a display utility would override the browser's `display: none`
       // while closed. The content scrolls, not the dialog, so the close button stays in view.
       className={cn(
-        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-arcana-accent/20 bg-arcana-ink p-6 text-left font-sans text-arcana-parchment shadow-2xl animate-dialog-enter backdrop:bg-arcana-ink/80 backdrop:backdrop-blur-sm open:flex sm:p-8",
+        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-accent/20 bg-surface p-6 text-left font-text text-text shadow-2xl animate-dialog-enter backdrop:bg-surface/80 backdrop:backdrop-blur-sm open:flex sm:p-8",
         className
       )}
     >
       <h2
         id={titleId}
-        className={cn("shrink-0 font-serif text-2xl font-light text-arcana-parchment", showCloseButton && "pr-10")}
+        className={cn("shrink-0 font-display text-2xl font-light text-text", showCloseButton && "pr-10")}
       >
         {title}
       </h2>
       {hasDescription && (
-        <p id={descriptionId} className="mt-2 shrink-0 text-sm leading-relaxed text-arcana-mist">
+        <p id={descriptionId} className="mt-2 shrink-0 text-sm leading-relaxed text-text-secondary">
           {description}
         </p>
       )}
@@ -251,7 +251,7 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
           type="button"
           aria-label={closeLabel}
           onClick={() => onOpenChange(false)}
-          className="absolute top-3 right-3 flex size-11 cursor-pointer items-center justify-center rounded-md text-arcana-muted transition-colors hover:text-arcana-parchment focus-ring"
+          className="absolute top-3 right-3 flex size-11 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors hover:text-text focus-ring"
         >
           <svg
             aria-hidden

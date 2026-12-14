@@ -81,12 +81,12 @@ export const SignIn: Story = {
       trigger="Sign in"
       renderContent={() => (
         <form className="space-y-3" onSubmit={(event) => event.preventDefault()}>
-          <label className="block text-sm text-arcana-mist">
+          <label className="block text-sm text-text-secondary">
             Email
             <input
               type="email"
               autoComplete="email"
-              className="mt-1.5 block w-full rounded-lg border border-arcana-accent/20 bg-arcana-ink px-4 py-2.5 text-arcana-parchment focus-ring"
+              className="mt-1.5 block w-full rounded-lg border border-accent/20 bg-surface px-4 py-2.5 text-text focus-ring"
             />
           </label>
           <Button type="submit" className="w-full">

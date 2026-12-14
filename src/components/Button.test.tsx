@@ -9,7 +9,7 @@ describe("Button", () => {
     render(<Button>Begin</Button>);
     const button = screen.getByRole("button", { name: "Begin" });
     expect(button).toHaveAttribute("type", "button");
-    expect(button).toHaveClass("bg-arcana-accent", "px-6", "py-3", "rounded-md");
+    expect(button).toHaveClass("bg-accent", "px-6", "py-3", "rounded-md");
     expect(button).not.toHaveClass("rounded-full");
   });
 
@@ -38,7 +38,7 @@ describe("Button", () => {
       </Button>
     );
     const button = screen.getByRole("button", { name: "Delete" });
-    expect(button).toHaveClass("text-arcana-danger", "px-4", "py-2");
+    expect(button).toHaveClass("text-danger", "px-4", "py-2");
     expect(button).not.toHaveClass("px-6");
   });
 
@@ -266,11 +266,11 @@ describe("Button", () => {
   it("merges a className passed to buttonVariants", () => {
     const classes = buttonVariants({
       size: "sm",
-      className: "px-6 text-arcana-parchment",
+      className: "px-6 text-text",
     }).split(" ");
-    expect(classes).toEqual(expect.arrayContaining(["px-6", "py-2", "text-xs", "text-arcana-parchment"]));
+    expect(classes).toEqual(expect.arrayContaining(["px-6", "py-2", "text-xs", "text-text"]));
     expect(classes).not.toContain("px-4");
-    expect(classes).not.toContain("text-arcana-ink");
+    expect(classes).not.toContain("text-surface");
   });
   it.each(["sm", "md", "lg"] as const)("gives size %s a 44px touch target and a pointer cursor", (size) => {
     const classes = buttonVariants({ size }).split(" ");
@@ -290,11 +290,11 @@ describe("Button", () => {
       "min-h-11",
       "min-w-11",
       "text-xs",
-      "text-arcana-accent",
+      "text-accent",
       "hover:underline",
       "focus-ring"
     );
-    expect(button).not.toHaveClass("px-4", "py-2", "bg-arcana-accent", "border");
+    expect(button).not.toHaveClass("px-4", "py-2", "bg-accent", "border");
     await userEvent.tab();
     expect(button).toHaveFocus();
     await userEvent.keyboard("{Enter}");
@@ -302,9 +302,9 @@ describe("Button", () => {
   });
 
   it.each([
-    ["accent", "text-arcana-accent"],
-    ["muted", "text-arcana-muted"],
-    ["danger", "text-arcana-danger"],
+    ["accent", "text-accent"],
+    ["muted", "text-text-muted"],
+    ["danger", "text-danger"],
   ] as const)('colours variant="link" with tone="%s"', (tone, colour) => {
     render(
       <Button variant="link" tone={tone}>

@@ -8,7 +8,7 @@ The components as rendered in Storybook. **[Browse the Storybook](https://josefi
 
 What's inside:
 
-- `theme.css`: the `arcana` colour palette, font stacks, animations and base styles as a Tailwind 4 `@theme`, plus the `focus-ring`, `arcana-title` and `arcana-eyebrow` utilities
+- `theme.css`: colour and font roles (defaulting to the `arcana` palette, Cormorant Garamond and Inter), animations and base styles as a Tailwind 4 `@theme`, plus the `focus-ring`, `arcana-title` and `arcana-eyebrow` utilities. Each app can theme it under its own brand (see [Theming an app](#theming-an-app))
 - `fonts.css`: self-hosted Cormorant Garamond and Inter (optional)
 - Components: `Button`, `Card`, `Dialog`, `ConfirmDialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`, `TextAreaField`, `SegmentedControl`, `Alert`, `NotFound`, `ErrorState`, `JsonLd`
 
@@ -46,9 +46,9 @@ Tailwind does not scan `node_modules`, so the theme registers the package's comp
 
 ### Upgrading an app
 
-Veyra and Phase both consume the package (`^0.4.0` as of December 2026): their `globals.css` imports `theme.css` instead of defining the palette, and their headers, footers, buttons, cards and disclosures come from here. Before upgrading, read `CHANGELOG.md`. 0.5.0 needs no code changes unless an app passes its own `aria-current` to an active `NavLink`, which now always gets `"page"`. In app code, keep to what the components assume:
+Veyra and Phase both consume the package (`^0.4.0` as of December 2026): their `globals.css` imports `theme.css` instead of defining the palette, and their headers, footers, buttons, cards and disclosures come from here. Before upgrading, read `CHANGELOG.md`. 0.5.0 needs no code changes unless an app passes its own `aria-current` to an active `NavLink`, which now always gets `"page"`. 0.7.0 needs none: it names colours and fonts by role (see [Theming an app](#theming-an-app)), and the `arcana-*`, `font-serif` and `font-sans` classes keep working as aliases. In app code, keep to what the components assume:
 
-- **No faded text.** Use `text-arcana-muted` instead of `text-arcana-mist/40`–`/70`, and full `text-arcana-accent` instead of `text-arcana-accent/40`–`/80`: the faded versions fail AA contrast (see [Colours](#colours)).
+- **No faded text.** Use `text-text-muted` instead of `text-text-secondary/40`–`/70`, and full `text-accent` instead of `text-accent/40`–`/80`: the faded versions fail AA contrast (see [Colours](#colours)).
 - **One focus ring.** Use the `focus-ring` utility on the app's own links and controls, not `focus-visible:ring-*`.
 - **No `motion-reduce:` overrides** for the theme animations or `Spinner`: they already respect reduced motion (see [Usage with Next.js](#usage-with-nextjs)).
 - **No global `transition` on `*`.** `AUDIT.md` explains why the package dropped it.
@@ -64,36 +64,61 @@ grep -rn arcana-gold . --include='*.ts*' --include='*.css' --exclude-dir=node_mo
 
 ## Colours
 
-| Token              | Value     | Use                                       |
-| ------------------ | --------- | ----------------------------------------- |
-| `arcana-ink`       | `#0d0d0f` | Page background, text on accent           |
-| `arcana-parchment` | `#f5ecd7` | Body text, headings                       |
-| `arcana-accent`    | `#a78bfa` | Accent, primary actions, focus rings      |
-| `arcana-mist`      | `#a89f94` | Secondary text, hover state of muted text |
-| `arcana-muted`     | `#8f877e` | Muted text: captions, labels, navigation  |
-| `arcana-danger`    | `#f87171` | Destructive actions, error text           |
+Colours are named by role, so an app can give them its own values (see [Theming an app](#theming-an-app)). The defaults are the arcana palette, and the old `arcana-*` names still work as deprecated aliases that follow the roles.
 
-Every text colour meets WCAG AA (4.5:1) on ink and on the card surfaces; `AUDIT.md` lists the ratios. For de-emphasised text use `text-arcana-muted`; **don't fade `mist` with opacity** (`text-arcana-mist/50` is 2.68:1 on ink and fails AA). Opacity modifiers are fine for borders, backgrounds and decorative glyphs hidden from assistive tech.
+| Role             | Deprecated alias   | Default   | Use                                       |
+| ---------------- | ------------------ | --------- | ----------------------------------------- |
+| `surface`        | `arcana-ink`       | `#0d0d0f` | Page background, text on accent           |
+| `text`           | `arcana-parchment` | `#f5ecd7` | Body text, headings                       |
+| `accent`         | `arcana-accent`    | `#a78bfa` | Accent, primary actions, focus rings      |
+| `text-secondary` | `arcana-mist`      | `#a89f94` | Secondary text, hover state of muted text |
+| `text-muted`     | `arcana-muted`     | `#8f877e` | Muted text: captions, labels, navigation  |
+| `danger`         | `arcana-danger`    | `#f87171` | Destructive actions, error text           |
+
+Every default text colour meets WCAG AA (4.5:1) on `surface` and on the card surfaces; `AUDIT.md` lists the ratios. For de-emphasised text use `text-text-muted`; **don't fade `text-secondary` with opacity** (`text-text-secondary/50` is 2.68:1 on the default surface and fails AA). Opacity modifiers are fine for borders, backgrounds and decorative glyphs hidden from assistive tech.
 
 ```diff
-- <p className="text-xs text-arcana-mist/50">Updated daily</p>
-+ <p className="text-xs text-arcana-muted">Updated daily</p>
+- <p className="text-xs text-text-secondary/50">Updated daily</p>
++ <p className="text-xs text-text-muted">Updated daily</p>
 ```
+
+## Theming an app
+
+Every component and the `focus-ring`, `arcana-title` and `arcana-eyebrow` utilities read the colour and font roles, so an app puts the package under its own brand by redefining them after the import, in its own `@theme` blocks (not in `:root`: Tailwind resolves a role's value into some utilities, such as opacity modifiers' fallbacks and the font utilities). The deprecated `arcana-*` colours follow, so the app's own older classes change too:
+
+```css
+@import "tailwindcss";
+@import "@josefinaestevez/ui/theme.css";
+
+@theme {
+  --color-surface: #0a0a0b;
+  --color-text: #eeeae2;
+  --color-text-muted: #9a968f;
+  --color-accent: #9fb7bc;
+}
+
+/* Inline, like the theme's own font roles, so next/font's variable resolves where it is used. */
+@theme inline {
+  --font-display: var(--font-newsreader, "Newsreader"), Georgia, serif;
+}
+```
+
+Override only the roles that change. The contrast checks in this package cover the default palette only, so check new values yourself: every text role at least 4.5:1 on `surface` and on `accent/5` and `accent/10` over it, `surface` at least 4.5:1 on `accent` (primary `Button` text), and `accent/60` and `danger` at least 3:1 on `surface` (field borders).
 
 ## Text styles
 
 `theme.css` defines two text utilities, usable on any element:
 
-| Utility          | Classes                                                                      | Use                               |
-| ---------------- | ---------------------------------------------------------------------------- | --------------------------------- |
-| `arcana-title`   | `font-serif text-3xl text-arcana-parchment`                                  | Page and section titles           |
-| `arcana-eyebrow` | `font-sans text-xs font-medium uppercase tracking-widest text-arcana-accent` | Small uppercase labels above them |
+| Utility          | Classes                                                               | Use                               |
+| ---------------- | --------------------------------------------------------------------- | --------------------------------- |
+| `arcana-title`   | `font-display text-3xl text-text`                                     | Page and section titles           |
+| `arcana-eyebrow` | `font-text text-xs font-medium uppercase tracking-widest text-accent` | Small uppercase labels above them |
 
-Add a utility next to them to change one part: `<h1 className="arcana-title sm:text-4xl">`, `<p className="arcana-eyebrow text-arcana-muted">`. Tailwind puts single-property utilities after these, so the override wins without `!`. Use them on your own elements rather than in a component's `className`: tailwind-merge doesn't know what they set, so a component's own `text-*` or `font-*` class would still win over them.
+Add a utility next to them to change one part: `<h1 className="arcana-title sm:text-4xl">`, `<p className="arcana-eyebrow text-text-muted">`. Tailwind puts single-property utilities after these, so the override wins without `!`. Use them on your own elements rather than in a component's `className`: tailwind-merge doesn't know what they set, so a component's own `text-*` or `font-*` class would still win over them.
 
 ## Fonts
 
-The theme reads `--font-cormorant` and `--font-inter`, falling back to the family names `"Cormorant Garamond"` and `"Inter Variable"`.
+Two font roles: `font-display` for titles (`arcana-title` uses it) and `font-text` for everything else. By default they read `--font-cormorant` and `--font-inter`, falling back to the family names `"Cormorant Garamond"` and `"Inter Variable"`. `font-serif` and `font-sans` keep those same stacks as deprecated aliases, but don't follow an app that changes a role, so use the role names in new code.
 
 **Next.js (recommended): keep `next/font`.** It preloads and subsets the fonts and avoids layout shift. Use the same variable names:
 
@@ -218,7 +243,7 @@ For a button that reads as a text link (Show more, Cancel, Edit), use `variant="
 
 ### Card and Disclosure
 
-`Card` is the bordered surface used for content blocks. `variant` is `default` (ink, the usual card), `muted` (fainter, for secondary panels) or `accent` (tinted, for highlighted content). `as` renders a `div` (default), `section`, `article` or `li`. With a `title`, a `section` or `article` is labelled by it; `headingLevel` sets the heading (default `3`) and `eyebrow` adds a small label above it.
+`Card` is the bordered surface used for content blocks. `variant` is `default` (the page surface, the usual card), `muted` (fainter, for secondary panels) or `accent` (tinted, for highlighted content). `as` renders a `div` (default), `section`, `article` or `li`. With a `title`, a `section` or `article` is labelled by it; `headingLevel` sets the heading (default `3`) and `eyebrow` adds a small label above it.
 
 `Disclosure` is an expand/collapse built on `<details>`/`<summary>`, so it works without JavaScript. `defaultOpen` starts it expanded, and disclosures that share a `name` form an exclusive accordion (supported in current browsers; older ones let several stay open). `variant="card"` gives it the muted card surface.
 
@@ -226,14 +251,14 @@ For a button that reads as a text link (Show more, Cancel, Edit), use `variant="
 import { Card, Disclosure } from "@josefinaestevez/ui";
 
 <Card as="article" eyebrow="Strong" title="Saturn square natal Sun">
-  <p className="text-sm text-arcana-mist">A period of testing structures.</p>
+  <p className="text-sm text-text-secondary">A period of testing structures.</p>
   <Disclosure summary="Terms in this card" className="mt-4">
     <dl>…</dl>
   </Disclosure>
 </Card>
 ```
 
-To make a whole card a link, style the link with `cardVariants`: `<Link href="/journal" className={cardVariants({ className: "focus-ring block hover:border-arcana-accent/30" })}>`.
+To make a whole card a link, style the link with `cardVariants`: `<Link href="/journal" className={cardVariants({ className: "focus-ring block hover:border-accent/30" })}>`.
 
 ### Dialog
 
@@ -313,7 +338,7 @@ Every other prop (`type`, `name`, `autoComplete`, `value`/`defaultValue`, `onCha
   <TextField
     label={
       <>
-        Birth time <span className="text-arcana-muted">(optional)</span>
+        Birth time <span className="text-text-muted">(optional)</span>
       </>
     }
     type="time"
@@ -325,7 +350,7 @@ Every other prop (`type`, `name`, `autoComplete`, `value`/`defaultValue`, `onCha
 
 Pass the error message itself, and `undefined` (or `""`) when there is none: `error={true}`, or a component that can render nothing (like a form library's `<ErrorMessage>`), still marks the field invalid. Join several messages into one string. The error is not a live region: when a submit fails, move focus to the first invalid field, and its error is read with it. To style an input `TextField` doesn't render (a combobox, a `select`), use `inputVariants`; set `aria-invalid` on it for the error border: `<input aria-invalid={invalid} className={inputVariants({ className: "pr-10" })} />`.
 
-The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall, with the shared focus ring and a `border-arcana-accent/60` edge (3.24:1 on ink, for WCAG 1.4.11 non-text contrast; the apps' `accent/20` was 1.34:1). Placeholders use `arcana-muted`; don't use a placeholder in place of the label. To make the field shorter, pass `min-h-0` along with the smaller padding (`inputClassName="min-h-0 py-2"`): `py-*` doesn't replace `min-h-11`, and below 44px it is no longer a comfortable touch target.
+The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall, with the shared focus ring and a `border-accent/60` edge (3.24:1 on the default surface, for WCAG 1.4.11 non-text contrast; the apps' `accent/20` was 1.34:1). Placeholders use `text-muted`; don't use a placeholder in place of the label. To make the field shorter, pass `min-h-0` along with the smaller padding (`inputClassName="min-h-0 py-2"`): `py-*` doesn't replace `min-h-11`, and below 44px it is no longer a comfortable touch target.
 
 ### TextAreaField
 
@@ -415,7 +440,7 @@ import { JsonLd, breadcrumbs } from "@josefinaestevez/ui";
 
 Every component merges its `className` with [tailwind-merge](https://github.com/dcastil/tailwind-merge), so a utility you pass replaces the conflicting base one: `<Card className="p-0">` drops the card's `p-5`, and `<Button className="px-4">` drops `px-6`. The same applies to a `className` passed to `buttonVariants`, `cardVariants` and `inputVariants`, and to `TextField`'s `inputClassName` and `TextAreaField`'s `textareaClassName`. Overrides are per breakpoint and state: `<Card className="p-0">` keeps `sm:p-6`, so pass `p-0 sm:p-0` to remove the padding at every size, and a text colour doesn't replace a `hover:` colour (pass `hover:` too). No `!` (important) modifier is needed. One exception: an active `NavLink` keeps its accent colour over a text colour in `className`; restyle it with `aria-[current=page]:` utilities.
 
-`cn()` is the helper the components use (`clsx` plus tailwind-merge, configured for the `arcana-*` colours and the theme animations). Use it in the apps to compose classes the same way. It only knows the library's theme: if an app defines its own non-colour tokens such as `--text-hero` or `--shadow-glow`, `cn` takes `text-hero` for a text colour (so it would drop the component's colour, not its size). For those, build an app helper with tailwind-merge's `extendTailwindMerge` and list the tokens under `text` / `shadow`.
+`cn()` is the helper the components use (`clsx` plus tailwind-merge, configured for the colour and font roles, their `arcana-*` aliases and the theme animations). Use it in the apps to compose classes the same way. It only knows the library's theme: if an app defines its own non-colour tokens such as `--text-hero` or `--shadow-glow`, `cn` takes `text-hero` for a text colour (so it would drop the component's colour, not its size). For those, build an app helper with tailwind-merge's `extendTailwindMerge` and list the tokens under `text` / `shadow`.
 
 ```tsx
 import { cn } from "@josefinaestevez/ui";
@@ -507,7 +532,7 @@ Release runs on `main` share a concurrency group: one runs, one waits, and a new
 - **Unpublished version:** if `package.json` holds a version that isn't on npm while changesets are pending, the run of that Version Packages merge was cancelled while waiting. The run skips versioning with a warning so nothing bumps past it. Re-run that Version Packages merge's release run: it publishes from the right commit, and the next push versions. (If that commit itself already had a new changeset, publish it by hand from that commit with `npm run release` and create the tag and GitHub release.)
 - A run without pending changesets (the merge of a Version Packages PR) always publishes.
 
-`npm run check:package` packs the package with `npm pack`, lints the tarball with [publint](https://publint.dev) and [Are the Types Wrong?](https://arethetypeswrong.github.io) (`--profile esm-only`, since the package is ESM-only and CommonJS `require` is not supported), then installs it into a temporary copy of `fixtures/next-app`, a minimal Next.js + Tailwind 4 app that imports the components, `theme.css` and `fonts.css`, and type-checks and builds it. It fails on a missing entry point, CSS file or type declaration, a lost `"use client"` directive, or if the `arcana-*` utilities are missing from the compiled CSS.
+`npm run check:package` packs the package with `npm pack`, lints the tarball with [publint](https://publint.dev) and [Are the Types Wrong?](https://arethetypeswrong.github.io) (`--profile esm-only`, since the package is ESM-only and CommonJS `require` is not supported), then installs it into a temporary copy of `fixtures/next-app`, a minimal Next.js + Tailwind 4 app that imports the components, `theme.css` and `fonts.css`, and type-checks and builds it. It fails on a missing entry point, CSS file or type declaration, a lost `"use client"` directive, or if the theme utilities (a role colour, a deprecated `arcana-*` alias, `arcana-title`) are missing from the compiled CSS.
 
 ## Consistency
 
