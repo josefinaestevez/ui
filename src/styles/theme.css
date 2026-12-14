@@ -18,8 +18,9 @@
   --color-danger: #f87171;
 
   /*
-   * Deprecated: the arcana names, kept as aliases of the roles above so existing `*-arcana-*`
-   * classes keep working and follow an app's role overrides. Use the role names in new code.
+   * @deprecated since 0.7.0, removed in 0.8.0: the arcana names, kept as aliases of the roles above
+   * so existing `*-arcana-*` classes keep working and follow an app's role overrides. Use the role
+   * names in new code; README, "Moving off the deprecated names", has the renames.
    */
   --color-arcana-ink: var(--color-surface);
   --color-arcana-parchment: var(--color-text);
@@ -38,8 +39,9 @@
  * Font roles: `font-display` for titles, `font-text` for everything else (and the page's default
  * font). Inline, so the face an app sets on <html> or <body> (next/font's `--font-cormorant` /
  * `--font-inter`) resolves where it is used. To change a face, redefine the role in the app's own
- * `@theme inline` block. Deprecated: `font-serif` and `font-sans`, which follow the roles
- * (`--theme()` reads the final value, app overrides included).
+ * `@theme inline` block. @deprecated since 0.7.0, removed in 0.8.0: `font-serif` and `font-sans`,
+ * which follow the roles (`--theme()` reads the final value, app overrides included). After 0.8.0
+ * they fall back to Tailwind's default serif and sans stacks.
  */
 @theme inline {
   --font-display: var(--font-cormorant, "Cormorant Garamond"), Georgia, serif;
