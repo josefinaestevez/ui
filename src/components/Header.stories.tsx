@@ -136,6 +136,9 @@ export const NarrowScreenMenu: Story = {
       { href: "#chart", label: "Birth chart" },
       { href: "#solar-return", label: "Solar return" },
       { href: "#synastry", label: "Synastry" },
+      // In the footer on wider screens; only in the menu on phones.
+      { href: "#glossary", label: "Glossary", menuOnly: true },
+      { href: "#feedback", label: "Feedback", menuOnly: true },
     ],
     menuLabel: "Menu",
     actions: (
@@ -152,8 +155,19 @@ export const NarrowScreenMenu: Story = {
     await userEvent.click(menu);
     await expect(menu).toHaveAttribute("aria-expanded", "true");
     await expect(canvas.getByRole("link", { name: "Synastry" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Glossary" })).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await expect(menu).toHaveAttribute("aria-expanded", "false");
     await expect(menu).toHaveFocus();
+  },
+};
+
+/** `menuOnly` items (Glossary, Feedback) stay out of the wide nav: here they live in the footer. */
+export const MenuOnlyItemsWide: Story = {
+  name: "Menu-only items (wide)",
+  args: NarrowScreenMenu.args,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Synastry" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Glossary", hidden: true })).not.toBeVisible();
   },
 };

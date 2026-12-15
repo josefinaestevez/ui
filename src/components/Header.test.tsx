@@ -194,6 +194,19 @@ describe("Header", () => {
       expect(nav).toHaveClass("hidden", "sm:block");
     });
 
+    it("shows menuOnly items only below sm", () => {
+      render(
+        <Header
+          brand="Phase"
+          items={[...threeItems, { href: "/glossary", label: "Glossary", menuOnly: true }]}
+          menuLabel="Menu"
+        />
+      );
+      const glossary = screen.getByRole("link", { name: "Glossary", hidden: true }).closest("li");
+      expect(glossary).toHaveClass("sm:hidden");
+      expect(screen.getByRole("link", { name: "Journal", hidden: true }).closest("li")).not.toHaveClass("sm:hidden");
+    });
+
     it("opens and closes with the button", async () => {
       const user = userEvent.setup();
       renderMenu();

@@ -53,27 +53,35 @@ export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(functi
     >
       <summary
         className={cn(
-          "flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm font-medium text-text/80 transition-colors hover:text-text focus-ring [&::-webkit-details-marker]:hidden",
-          variant === "card" && "rounded-xl px-5 py-4 focus-visible:ring-offset-0"
+          "min-h-11 cursor-pointer list-none items-center rounded-sm transition-colors focus-ring [&::-webkit-details-marker]:hidden",
+          // A card is a section: its whole row is the toggle. Inline is a small text toggle in the
+          // accent, as wide as its text, so it reads the same under a paragraph, in a list row or
+          // on its own (#306 in Phase).
+          variant === "card"
+            ? "flex justify-between gap-3 rounded-xl px-5 py-4 font-medium text-text/80 hover:text-text focus-visible:ring-offset-0"
+            : "inline-flex min-w-11 gap-1.5 text-accent hover:text-text"
         )}
       >
         <span>{summary}</span>
         <svg
           aria-hidden
           viewBox="0 0 16 16"
-          width={16}
-          height={16}
+          width={variant === "card" ? 16 : 14}
+          height={variant === "card" ? 16 : 14}
           fill="none"
           stroke="currentColor"
           strokeWidth={1.5}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="shrink-0 text-accent [details[open]>summary>&]:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
+          className={cn(
+            "shrink-0 [details[open]>summary>&]:rotate-180 motion-safe:transition-transform motion-safe:duration-200",
+            variant === "card" && "text-accent"
+          )}
         >
           <path d="m4 6 4 4 4-4" />
         </svg>
       </summary>
-      <div className={cn("leading-relaxed text-text-secondary", variant === "card" ? "px-5 pb-4" : "mt-3")}>
+      <div className={cn("leading-relaxed text-text-secondary", variant === "card" ? "px-5 pb-4" : "mt-1")}>
         {children}
       </div>
     </details>

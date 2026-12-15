@@ -30,6 +30,8 @@ export const themeTokens = {
   font: ["display", "text"],
   // `--animate-*`: without this, `animate-card-enter` would not replace `animate-spin`.
   animate: ["card-enter", "float-down", "pulse-glow", "dialog-enter"],
+  // `--radius-*`: so `shape="pill"` (`rounded-full`) replaces the default `rounded-button`.
+  radius: ["button"],
 };
 
 const twMerge = extendTailwindMerge({ extend: { theme: themeTokens } });

@@ -5,12 +5,19 @@ import { Button } from "./Button.js";
 import { buttonVariants } from "./buttonVariants.js";
 
 describe("Button", () => {
-  it("renders a primary medium button by default", () => {
+  it("renders a primary medium button by default, with the theme's button corners", () => {
     render(<Button>Begin</Button>);
     const button = screen.getByRole("button", { name: "Begin" });
     expect(button).toHaveAttribute("type", "button");
-    expect(button).toHaveClass("bg-accent", "px-6", "py-3", "rounded-md");
-    expect(button).not.toHaveClass("rounded-full");
+    expect(button).toHaveClass("bg-accent", "px-6", "py-3", "rounded-button");
+    expect(button).not.toHaveClass("rounded-full", "rounded-md");
+  });
+
+  it('replaces the theme\'s corners with shape="rounded"', () => {
+    render(<Button shape="rounded">Begin</Button>);
+    const button = screen.getByRole("button", { name: "Begin" });
+    expect(button).toHaveClass("rounded-md");
+    expect(button).not.toHaveClass("rounded-button");
   });
 
   it('renders a pill with shape="pill" without changing the size padding', () => {
@@ -21,14 +28,14 @@ describe("Button", () => {
     );
     const button = screen.getByRole("button", { name: "Try again" });
     expect(button).toHaveClass("rounded-full", "px-6", "py-3");
-    expect(button).not.toHaveClass("rounded-md");
+    expect(button).not.toHaveClass("rounded-md", "rounded-button");
   });
 
   it("exposes the shape on buttonVariants for links styled as buttons", () => {
     const classes = buttonVariants({ shape: "pill", size: "lg" }).split(" ");
     expect(classes).toContain("rounded-full");
-    expect(classes).not.toContain("rounded-md");
-    expect(buttonVariants().split(" ")).toContain("rounded-md");
+    expect(classes).not.toContain("rounded-button");
+    expect(buttonVariants().split(" ")).toContain("rounded-button");
   });
 
   it("applies variant and size classes", () => {

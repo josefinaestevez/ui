@@ -216,7 +216,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
 `NavLink` also accepts the link component's own props, so `<NavLink href="/journal" linkComponent={Link} prefetch={false}>` type-checks. Header items and Footer links pass them through `linkProps`, typed from the `linkComponent` you give the Header or Footer.
 
-Below the `sm` breakpoint (640px) the Header puts the brand and actions on one row and the nav on a full-width row under them, so the header is about 105px tall instead of 61px when it has nav items (57px without them). With `fixed`, offset the page content by that height on small screens (for example `pt-28 sm:pt-16`). When the links don't fit one row on a phone (four or more, or long translated labels), pass `menuLabel` (for example `"Menu"`, or `"Menú"`): below `sm` the nav then collapses behind a menu button at the end of the row, so the header stays one row (61px) and the links open as a list under it; Escape, a click outside the header or a chosen link closes it. From `sm` up nothing changes. Nav links, footer links, language buttons and disclosure summaries are at least 44px tall.
+Below the `sm` breakpoint (640px) the Header puts the brand and actions on one row and the nav on a full-width row under them, so the header is about 105px tall instead of 61px when it has nav items (57px without them). With `fixed`, offset the page content by that height on small screens (for example `pt-28 sm:pt-16`). When the links don't fit one row on a phone (four or more, or long translated labels), pass `menuLabel` (for example `"Menu"`, or `"Menú"`): below `sm` the nav then collapses behind a menu button at the end of the row, so the header stays one row (61px) and the links open as a list under it; Escape, a click outside the header or a chosen link closes it. From `sm` up nothing changes. Nav links, footer links, language buttons and disclosure summaries are at least 44px tall. An item with `menuOnly: true` shows only below `sm`, in that menu (or the nav row without `menuLabel`): use it for links that wider screens show elsewhere, such as Glossary or Feedback in the footer.
 
 Motion respects `prefers-reduced-motion` by default: the floating particles (`animate-float-down`) are hidden, `animate-pulse-glow` stops, `animate-card-enter` fades in without moving, `Spinner` pulses instead of rotating, and smooth scrolling is off. Apps don't need `motion-reduce:` overrides for these. To keep one running anyway, use an arbitrary value (`motion-reduce:animate-[pulse-glow_2s_ease-in-out_infinite]`); a plain `animate-*` class on `Spinner` replaces its spin, and a `motion-reduce:` one replaces its pulse.
 
@@ -251,7 +251,15 @@ export function Languages() {
 
 To style a link as a button, use the exported variants: `<Link href="/transits" className={buttonVariants({ size: "lg" })}>`.
 
-For a fully rounded button, pass `shape="pill"` (to `Button` or `buttonVariants`). It only changes the radius; padding still comes from `size`.
+A button's corners come from the theme's `--radius-button` (6px by default), so an app sets its button shape once, in the same `@theme` block as its palette. Phase makes every button a pill:
+
+```css
+@theme {
+  --radius-button: 9999px;
+}
+```
+
+`shape` overrides it for one button: `shape="pill"` is fully rounded and `shape="rounded"` has 6px corners, whatever the theme says. It only changes the radius; padding still comes from `size`. The `rounded-button` utility gives other controls the same corners.
 
 ```tsx
 <Button shape="pill">Calculate my transits</Button>
@@ -272,7 +280,7 @@ For a button that reads as a text link (Show more, Cancel, Edit), use `variant="
 
 `Card` is the bordered surface used for content blocks. `variant` is `default` (the page surface, the usual card), `muted` (fainter, for secondary panels) or `accent` (tinted, for highlighted content). `as` renders a `div` (default), `section`, `article` or `li`. With a `title`, a `section` or `article` is labelled by it; `headingLevel` sets the heading (default `3`) and `eyebrow` adds a small label above it.
 
-`Disclosure` is an expand/collapse built on `<details>`/`<summary>`, so it works without JavaScript. `defaultOpen` starts it expanded, and disclosures that share a `name` form an exclusive accordion (supported in current browsers; older ones let several stay open). `variant="card"` gives it the muted card surface.
+`Disclosure` is an expand/collapse built on `<details>`/`<summary>`, so it works without JavaScript. `defaultOpen` starts it expanded, and disclosures that share a `name` form an exclusive accordion (supported in current browsers; older ones let several stay open). The default (`variant="inline"`) is a small toggle in the accent colour, as wide as its text, with a chevron after it: use it under a paragraph or in a list row ("What this means", "Read more"). `variant="card"` is a section: the muted card surface, with the whole row as the toggle and the chevron at the far end ("Go deeper"). Keep to these two, so every expand/collapse in an app looks like one of them.
 
 ```tsx
 import { Card, Disclosure } from "@josefinaestevez/ui";
