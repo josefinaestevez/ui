@@ -168,6 +168,6 @@ export const MenuOnlyItemsWide: Story = {
   args: NarrowScreenMenu.args,
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Synastry" })).toBeVisible();
-    await expect(canvas.queryByRole("link", { name: "Glossary" })).not.toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Glossary", hidden: true })).not.toBeVisible();
   },
 };
