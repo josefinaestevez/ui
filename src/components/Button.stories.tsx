@@ -69,6 +69,21 @@ export const Shapes: Story = {
   ),
 };
 
+/** An app that sets `--radius-button: 9999px` in its theme (as Phase does): buttons without a `shape` are pills. */
+export const ThemeShape: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-4" style={{ "--radius-button": "9999px" } as React.CSSProperties}>
+      <Button {...args}>Send feedback</Button>
+      <Button {...args} variant="ghost">
+        Try again
+      </Button>
+      <Button {...args} shape="rounded">
+        Rounded anyway
+      </Button>
+    </div>
+  ),
+};
+
 /** A button that reads as a text link. `tone` sets its colour; it keeps the 44px touch target. */
 export const Link: Story = {
   args: { variant: "link", children: "Edit birth details" },

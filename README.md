@@ -251,7 +251,15 @@ export function Languages() {
 
 To style a link as a button, use the exported variants: `<Link href="/transits" className={buttonVariants({ size: "lg" })}>`.
 
-For a fully rounded button, pass `shape="pill"` (to `Button` or `buttonVariants`). It only changes the radius; padding still comes from `size`.
+A button's corners come from the theme's `--radius-button` (6px by default), so an app sets its button shape once, in the same `@theme` block as its palette. Phase makes every button a pill:
+
+```css
+@theme {
+  --radius-button: 9999px;
+}
+```
+
+`shape` overrides it for one button: `shape="pill"` is fully rounded and `shape="rounded"` has 6px corners, whatever the theme says. It only changes the radius; padding still comes from `size`. The `rounded-button` utility gives other controls the same corners.
 
 ```tsx
 <Button shape="pill">Calculate my transits</Button>
@@ -272,7 +280,7 @@ For a button that reads as a text link (Show more, Cancel, Edit), use `variant="
 
 `Card` is the bordered surface used for content blocks. `variant` is `default` (the page surface, the usual card), `muted` (fainter, for secondary panels) or `accent` (tinted, for highlighted content). `as` renders a `div` (default), `section`, `article` or `li`. With a `title`, a `section` or `article` is labelled by it; `headingLevel` sets the heading (default `3`) and `eyebrow` adds a small label above it.
 
-`Disclosure` is an expand/collapse built on `<details>`/`<summary>`, so it works without JavaScript. `defaultOpen` starts it expanded, and disclosures that share a `name` form an exclusive accordion (supported in current browsers; older ones let several stay open). `variant="card"` gives it the muted card surface.
+`Disclosure` is an expand/collapse built on `<details>`/`<summary>`, so it works without JavaScript. `defaultOpen` starts it expanded, and disclosures that share a `name` form an exclusive accordion (supported in current browsers; older ones let several stay open). The default (`variant="inline"`) is a small toggle in the accent colour, as wide as its text, with a chevron after it: use it under a paragraph or in a list row ("What this means", "Read more"). `variant="card"` is a section: the muted card surface, with the whole row as the toggle and the chevron at the far end ("Go deeper"). Keep to these two, so every expand/collapse in an app looks like one of them.
 
 ```tsx
 import { Card, Disclosure } from "@josefinaestevez/ui";

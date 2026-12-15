@@ -6,7 +6,7 @@ import { cn } from "../utils/cn.js";
 // Every size is at least 44px tall (`min-h-11`, WCAG 2.5.5 target size), the link variant included.
 // Tailwind 4 gives buttons the default cursor, so the pointer is set here.
 const buttonStyles = cva(
-  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 font-text font-medium transition-colors focus-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+  "inline-flex min-h-11 cursor-pointer rounded-button items-center justify-center gap-2 font-text font-medium transition-colors focus-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
   {
     variants: {
       variant: {
@@ -28,6 +28,8 @@ const buttonStyles = cva(
         md: "px-6 py-3 text-sm",
         lg: "px-8 py-4 text-base",
       },
+      // Without a shape, the corners come from the theme's `--radius-button` (6px unless the app sets it), so an
+      // app picks its button shape once in CSS; `rounded` and `pill` override it for one button.
       shape: {
         rounded: "rounded-md",
         pill: "rounded-full",
@@ -44,7 +46,6 @@ const buttonStyles = cva(
       variant: "primary",
       tone: "accent",
       size: "md",
-      shape: "rounded",
     },
   }
 );

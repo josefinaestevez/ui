@@ -145,6 +145,23 @@ describe("Disclosure", () => {
     expect(chevron).not.toHaveClass("transition-transform");
   });
 
+  it("makes inline a text toggle in the accent, as wide as its text, and card a full-width row", () => {
+    render(
+      <>
+        <Disclosure summary="What this means">Body</Disclosure>
+        <Disclosure variant="card" summary="Go deeper">
+          Body
+        </Disclosure>
+      </>
+    );
+    const inline = screen.getByText("What this means").closest("summary");
+    expect(inline).toHaveClass("inline-flex", "text-accent", "min-h-11");
+    expect(inline).not.toHaveClass("flex", "justify-between");
+    const card = screen.getByText("Go deeper").closest("summary");
+    expect(card).toHaveClass("flex", "justify-between", "min-h-11");
+    expect(card).not.toHaveClass("inline-flex", "text-accent");
+  });
+
   it("applies the card variant and forwards refs", () => {
     const ref = createRef<HTMLDetailsElement>();
     render(
