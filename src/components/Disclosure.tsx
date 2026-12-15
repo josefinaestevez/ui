@@ -59,7 +59,7 @@ export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(functi
           // on its own (#306 in Phase).
           variant === "card"
             ? "flex justify-between gap-3 rounded-xl px-5 py-4 font-medium text-text/80 hover:text-text focus-visible:ring-offset-0"
-            : "inline-flex gap-1.5 text-accent hover:text-text"
+            : "inline-flex min-w-11 gap-1.5 text-accent hover:text-text"
         )}
       >
         <span>{summary}</span>

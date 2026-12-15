@@ -155,7 +155,7 @@ describe("Disclosure", () => {
       </>
     );
     const inline = screen.getByText("What this means").closest("summary");
-    expect(inline).toHaveClass("inline-flex", "text-accent", "min-h-11");
+    expect(inline).toHaveClass("inline-flex", "text-accent", "min-h-11", "min-w-11");
     expect(inline).not.toHaveClass("flex", "justify-between");
     const card = screen.getByText("Go deeper").closest("summary");
     expect(card).toHaveClass("flex", "justify-between", "min-h-11");
