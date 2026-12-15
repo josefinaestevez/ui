@@ -9,6 +9,11 @@ export interface HeaderNavItem<C extends LinkComponent = "a"> {
   href: string;
   label: ReactNode;
   active?: boolean;
+  /**
+   * Shown only below `sm` (in the menu, with `menuLabel`): for links that the page shows elsewhere on
+   * wider screens, such as the footer's, but that a phone user would look for in the menu.
+   */
+  menuOnly?: boolean;
   /** Extra props for the link component, e.g. `{ prefetch: false }` for `next/link`. */
   linkProps?: Partial<Omit<ComponentPropsWithoutRef<C>, "href" | "className" | "children" | "key">>;
 }
@@ -90,7 +95,7 @@ export function Header<C extends LinkComponent = "a">({
             )}
           >
             {items.map((item, index) => (
-              <li key={keys[index]} className="shrink-0">
+              <li key={keys[index]} className={cn("shrink-0", item.menuOnly && "sm:hidden")}>
                 <NavLink
                   // className is typed out of linkProps; drop it here too, as Footer does.
                   {...(item.linkProps as Record<string, unknown> | undefined)}
