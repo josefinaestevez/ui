@@ -35,7 +35,9 @@ export interface HeaderProps<C extends LinkComponent = "a"> {
    * Shown only in the phone menu (with `menuLabel`), after the links: for controls that wider screens
    * show in `actions`, such as an account section with the signed-in email, its links and a sign-out
    * button, so a phone has one menu instead of two. Hide the matching control in `actions` below `sm`
-   * yourself (e.g. `hidden sm:block`). With it, the menu button shows even without `items`.
+   * yourself (e.g. `hidden sm:block`). With it, the menu button shows even without `items`. A link in it closes the
+   * menu like the nav links; a button doesn't (so it can show its own result, such as a failed sign-out), so close or
+   * leave the page from its handler.
    */
   menuContent?: ReactNode;
   actions?: ReactNode;
