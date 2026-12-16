@@ -171,3 +171,38 @@ export const MenuOnlyItemsWide: Story = {
     await expect(canvas.getByRole("link", { name: "Glossary", hidden: true })).not.toBeVisible();
   },
 };
+
+/**
+ * Signed in on a phone: `menuContent` puts the account section (email, links, sign out) in the same
+ * menu, after the readings, and the app hides its account control in `actions` below `sm`.
+ */
+export const NarrowScreenMenuWithAccount: Story = {
+  name: "Narrow screen (menu with account)",
+  args: {
+    items: NarrowScreenMenu.args?.items,
+    menuLabel: "Menu",
+    menuContent: (
+      <div>
+        <p className="px-3 py-2 text-xs break-all text-text-secondary">you@example.com</p>
+        <a href="#journal" className="focus-ring flex min-h-11 items-center rounded-sm px-3 text-sm text-text">
+          My journal
+        </a>
+        <a href="#account" className="focus-ring flex min-h-11 items-center rounded-sm px-3 text-sm text-text">
+          Your account
+        </a>
+        <Button variant="link" tone="muted" className="px-3">
+          Sign out
+        </Button>
+      </div>
+    ),
+  },
+  parameters: { viewport: { options: narrowViewports } },
+  globals: { viewport: { value: "mobile320", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    const menu = canvas.getByRole("button", { name: "Menu" });
+    await userEvent.click(menu);
+    await expect(canvas.getByRole("link", { name: "Synastry" })).toBeVisible();
+    await expect(canvas.getByText("you@example.com")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Sign out" })).toBeVisible();
+  },
+};

@@ -3,6 +3,7 @@ import { HeaderMenuButton } from "./HeaderMenuButton.js";
 import type { LinkComponent } from "../types.js";
 import { NavLink } from "./NavLink.js";
 import { cn } from "../utils/cn.js";
+import { isPresent } from "../utils/isPresent.js";
 import { linkKeys } from "../utils/linkKeys.js";
 
 export interface HeaderNavItem<C extends LinkComponent = "a"> {
@@ -30,6 +31,13 @@ export interface HeaderProps<C extends LinkComponent = "a"> {
    * or "Menú" in Spanish). Without it the nav takes its own scrollable row on phones.
    */
   menuLabel?: string;
+  /**
+   * Shown only in the phone menu (with `menuLabel`), after the links: for controls that wider screens
+   * show in `actions`, such as an account section with the signed-in email, its links and a sign-out
+   * button, so a phone has one menu instead of two. Hide the matching control in `actions` below `sm`
+   * yourself (e.g. `hidden sm:block`). With it, the menu button shows even without `items`.
+   */
+  menuContent?: ReactNode;
   actions?: ReactNode;
   linkComponent?: C;
   fixed?: boolean;
@@ -43,6 +51,7 @@ export function Header<C extends LinkComponent = "a">({
   items = [],
   navLabel = "Main",
   menuLabel,
+  menuContent,
   actions,
   linkComponent,
   fixed = false,
@@ -50,7 +59,10 @@ export function Header<C extends LinkComponent = "a">({
 }: HeaderProps<C>) {
   const Link: LinkComponent = linkComponent ?? "a";
   const keys = linkKeys(items.map((item) => item.href));
-  const collapsible = menuLabel != null && items.length > 0;
+  const hasMenuContent = menuLabel != null && isPresent(menuContent) && typeof menuContent !== "boolean";
+  const collapsible = menuLabel != null && (items.length > 0 || hasMenuContent);
+  // Nothing for the wide nav to show when every item is menu-only (or there are none).
+  const wideNavEmpty = items.every((item) => item.menuOnly);
   // useId also runs in Server Components, so Header stays usable there.
   const navId = useId();
 
@@ -73,7 +85,7 @@ export function Header<C extends LinkComponent = "a">({
         {brand}
       </Link>
       {collapsible && <HeaderMenuButton label={menuLabel} controls={navId} />}
-      {items.length > 0 && (
+      {(items.length > 0 || hasMenuContent) && (
         // The DOM (and tab) order stays brand, (menu button,) nav, actions at every width; only
         // the visual row changes below `sm`. Scrolls sideways only as a last resort (e.g. long translated
         // labels), so the page itself never overflows.
@@ -84,31 +96,40 @@ export function Header<C extends LinkComponent = "a">({
             "order-last w-full overflow-x-auto sm:order-none sm:block sm:w-auto",
             // Opened by HeaderMenuButton, which sets data-menu-open on the header.
             collapsible &&
-              "hidden border-t border-accent/10 py-2 group-data-[menu-open]/header:block sm:border-t-0 sm:py-0"
+              "hidden border-t border-accent/10 py-2 group-data-[menu-open]/header:block sm:border-t-0 sm:py-0",
+            // The button closes the menu when the screen widens past sm, so sm:hidden is enough here.
+            collapsible && wideNavEmpty && "sm:hidden"
           )}
         >
           {/* p-1 keeps the links' focus ring (2px offset + 2px ring) inside the scroll container's clip. */}
-          <ul
-            className={cn(
-              "flex items-center gap-5 p-1 sm:gap-6",
-              collapsible && "flex-col items-stretch gap-0 sm:flex-row sm:items-center sm:gap-6"
-            )}
-          >
-            {items.map((item, index) => (
-              <li key={keys[index]} className={cn("shrink-0", item.menuOnly && "sm:hidden")}>
-                <NavLink
-                  // className is typed out of linkProps; drop it here too, as Footer does.
-                  {...(item.linkProps as Record<string, unknown> | undefined)}
-                  className={collapsible ? "w-full sm:w-auto" : undefined}
-                  href={item.href}
-                  active={item.active}
-                  linkComponent={Link}
-                >
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+          {items.length > 0 && (
+            <ul
+              className={cn(
+                "flex items-center gap-5 p-1 sm:gap-6",
+                collapsible && "flex-col items-stretch gap-0 sm:flex-row sm:items-center sm:gap-6"
+              )}
+            >
+              {items.map((item, index) => (
+                <li key={keys[index]} className={cn("shrink-0", item.menuOnly && "sm:hidden")}>
+                  <NavLink
+                    // className is typed out of linkProps; drop it here too, as Footer does.
+                    {...(item.linkProps as Record<string, unknown> | undefined)}
+                    className={collapsible ? "w-full sm:w-auto" : undefined}
+                    href={item.href}
+                    active={item.active}
+                    linkComponent={Link}
+                  >
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          )}
+          {hasMenuContent && (
+            <div className={cn("p-1 sm:hidden", items.length > 0 && "mt-1 border-t border-accent/10 pt-2")}>
+              {menuContent}
+            </div>
+          )}
         </nav>
       )}
       {actions != null && typeof actions !== "boolean" ? (
