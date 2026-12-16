@@ -333,6 +333,78 @@ describe("Header", () => {
       expect(screen.getByRole("banner")).not.toHaveAttribute("data-menu-open");
     });
 
+    describe("with menuContent", () => {
+      const account = (
+        <div>
+          <p>you@example.com</p>
+          <a href="/journal">My journal</a>
+          <button type="button">Sign out</button>
+        </div>
+      );
+
+      it("puts it in the menu after the links, only below sm", async () => {
+        const user = userEvent.setup();
+        render(
+          <Header
+            brand="Phase"
+            items={threeItems}
+            menuLabel="Menu"
+            menuContent={account}
+            actions={<button type="button">Account</button>}
+          />
+        );
+        await user.click(screen.getByRole("button", { name: "Menu" }));
+        const nav = screen.getByRole("navigation", { name: "Main" });
+        const signOut = within(nav).getByRole("button", { name: "Sign out" });
+        expect(signOut.closest("nav > div")).toHaveClass("sm:hidden");
+        expect(nav).toHaveClass("sm:block");
+        const expected = [
+          screen.getByRole("link", { name: "Transits" }),
+          screen.getByRole("link", { name: "Birth chart" }),
+          screen.getByRole("link", { name: "Journal" }),
+          screen.getByRole("link", { name: "My journal" }),
+          signOut,
+          screen.getByRole("button", { name: "Account" }),
+        ];
+        for (const element of expected) {
+          await user.tab();
+          expect(element).toHaveFocus();
+        }
+      });
+
+      it("shows the menu button without items, and hides the nav from sm", async () => {
+        const user = userEvent.setup();
+        render(<Header brand="Phase" menuLabel="Menu" menuContent={account} />);
+        const button = screen.getByRole("button", { name: "Menu" });
+        await user.click(button);
+        const nav = screen.getByRole("navigation", { name: "Main" });
+        expect(button).toHaveAttribute("aria-controls", nav.id);
+        expect(nav).toHaveClass("sm:hidden");
+        expect(within(nav).queryByRole("list")).not.toBeInTheDocument();
+        await user.click(within(nav).getByRole("link", { name: "My journal" }));
+        expect(button).toHaveAttribute("aria-expanded", "false");
+      });
+
+      it("hides the nav from sm when every item is menu-only", () => {
+        render(
+          <Header
+            brand="Phase"
+            items={[{ href: "/glossary", label: "Glossary", menuOnly: true }]}
+            menuLabel="Menu"
+            menuContent={account}
+          />
+        );
+        expect(screen.getByRole("navigation", { name: "Main", hidden: true })).toHaveClass("sm:hidden");
+      });
+
+      it("is ignored without menuLabel, and an empty one adds no menu", () => {
+        const { rerender } = render(<Header brand="Phase" menuContent={account} />);
+        expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+        rerender(<Header brand="Phase" menuLabel="Menu" menuContent={false} />);
+        expect(screen.queryByRole("button", { name: "Menu" })).not.toBeInTheDocument();
+      });
+    });
+
     it("shows no menu button without items", () => {
       render(<Header brand="Phase" menuLabel="Menu" />);
       expect(screen.queryByRole("button", { name: "Menu" })).not.toBeInTheDocument();
