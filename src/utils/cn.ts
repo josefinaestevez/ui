@@ -29,7 +29,7 @@ export const themeTokens = {
   // `--font-*` roles (`serif` and `sans` are Tailwind's own names, which tailwind-merge already knows).
   font: ["display", "text"],
   // `--animate-*`: without this, `animate-card-enter` would not replace `animate-spin`.
-  animate: ["card-enter", "float-down", "pulse-glow", "dialog-enter"],
+  animate: ["card-enter", "float-down", "pulse-glow", "dialog-enter", "toast-enter"],
   // `--radius-*`: so `shape="pill"` (`rounded-full`) replaces the default `rounded-button`.
   radius: ["button"],
 };

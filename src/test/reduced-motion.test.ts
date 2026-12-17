@@ -33,4 +33,8 @@ describe("theme.css under prefers-reduced-motion: reduce", () => {
   it("turns dialog-enter into a fade", () => {
     expect(reducedMotionBlock()).toMatch(/--animate-dialog-enter:\s*card-fade\b/);
   });
+
+  it("turns toast-enter into a fade", () => {
+    expect(reducedMotionBlock()).toMatch(/--animate-toast-enter:\s*card-fade\b/);
+  });
 });

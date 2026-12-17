@@ -71,6 +71,7 @@ describe("theme tokens", () => {
     expect(tokens).toContainEqual(["color", "arcana-ink"]);
     expect(tokens).toContainEqual(["font", "display"]);
     expect(tokens).toContainEqual(["animate", "dialog-enter"]);
+    expect(tokens).toContainEqual(["animate", "toast-enter"]);
   });
 
   it.each(tokens)("lists --%s-%s in cn()'s tailwind-merge config", (namespace, name) => {

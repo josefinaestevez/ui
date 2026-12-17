@@ -33,6 +33,7 @@
   --animate-float-down: float-down 4s ease-in-out infinite;
   --animate-pulse-glow: pulse-glow 2s ease-in-out infinite;
   --animate-dialog-enter: dialog-enter 0.2s ease-out both;
+  --animate-toast-enter: toast-enter 0.25s ease-out both;
 
   /*
    * The corners of a `Button` (or `buttonVariants`) without a `shape`, so each app sets its button
@@ -107,6 +108,17 @@
   }
 }
 
+@keyframes toast-enter {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
 /* Holds an element hidden; used for the floating particles under reduced motion. */
 @keyframes float-down-hidden {
   from,
@@ -165,7 +177,7 @@
 
   /*
    * Reduced motion by default: the floating particles are hidden (the animation holds
-   * `visibility: hidden`), pulse-glow stops and cards and dialogs fade in without moving. This overrides
+   * `visibility: hidden`), pulse-glow stops and cards, dialogs and toasts fade in without moving. This overrides
    * the variables, so `animate-pulse-glow` itself resolves to none; to keep an animation
    * anyway, use an arbitrary value such as
    * `motion-reduce:animate-[pulse-glow_2s_ease-in-out_infinite]`.
@@ -177,6 +189,7 @@
       --animate-float-down: float-down-hidden 1ms both;
       --animate-pulse-glow: none;
       --animate-dialog-enter: card-fade 0.2s ease-out both;
+      --animate-toast-enter: card-fade 0.25s ease-out both;
     }
   }
 }

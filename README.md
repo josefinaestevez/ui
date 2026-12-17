@@ -10,7 +10,7 @@ What's inside:
 
 - `theme.css`: colour and font roles (defaulting to the `arcana` palette, Cormorant Garamond and Inter), animations and base styles as a Tailwind 4 `@theme`, plus the `focus-ring`, `arcana-title` and `arcana-eyebrow` utilities. Each app can theme it under its own brand (see [Theming an app](#theming-an-app))
 - `fonts.css`: self-hosted Cormorant Garamond and Inter (optional)
-- Components: `Button`, `Card`, `Dialog`, `ConfirmDialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`, `TextAreaField`, `SegmentedControl`, `Alert`, `NotFound`, `ErrorState`, `JsonLd`
+- Components: `Button`, `Card`, `Dialog`, `ConfirmDialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`, `TextAreaField`, `SegmentedControl`, `Alert`, `Toast`, `NotFound`, `ErrorState`, `JsonLd`
 
 The components carry no routing, auth or data logic. Links are rendered through an injectable `linkComponent`, so the package works with Next.js without depending on it. `AUDIT.md` explains how the two apps were reconciled.
 
@@ -176,7 +176,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField`, `Alert`, `NotFound` and `JsonLd` have no client-side state and render in Server Components (`Header`'s menu button, with `menuLabel`, is a small client component of its own, so `Header` still takes `next/link` from a Server Component) (`Alert`'s `onDismiss` and `ErrorState`'s `onRetry` are functions, so pass them from a Client Component). `Button`, `Dialog`, `ConfirmDialog`, `LanguageSwitcher`, `SegmentedControl` and `TextAreaField` are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher`, `SegmentedControl`, `Dialog` and `ConfirmDialog` need a function (`onChange`, `onOpenChange`, `onConfirm`), so render them from a Client Component. `TextAreaField` keeps its character count in client state but takes only serializable props, so Server Components can render it. `buttonVariants`, `cardVariants`, `inputVariants` and `breadcrumbs` are plain functions, callable in Server Components.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField`, `Alert`, `NotFound` and `JsonLd` have no client-side state and render in Server Components (`Header`'s menu button, with `menuLabel`, is a small client component of its own, so `Header` still takes `next/link` from a Server Component) (`Alert`'s `onDismiss` and `ErrorState`'s `onRetry` are functions, so pass them from a Client Component). `Button`, `Dialog`, `ConfirmDialog`, `LanguageSwitcher`, `SegmentedControl`, `TextAreaField` and `ToastProvider` (with `useToast`) are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher`, `SegmentedControl`, `Dialog` and `ConfirmDialog` need a function (`onChange`, `onOpenChange`, `onConfirm`), so render them from a Client Component. `TextAreaField` keeps its character count in client state but takes only serializable props, so Server Components can render it. `buttonVariants`, `cardVariants`, `inputVariants` and `breadcrumbs` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
@@ -218,7 +218,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
 Below the `sm` breakpoint (640px) the Header puts the brand and actions on one row and the nav on a full-width row under them, so the header is about 105px tall instead of 61px when it has nav items (57px without them). With `fixed`, offset the page content by that height on small screens (for example `pt-28 sm:pt-16`). When the links don't fit one row on a phone (four or more, or long translated labels), pass `menuLabel` (for example `"Menu"`, or `"Menú"`): below `sm` the nav then collapses behind a menu button at the end of the row, so the header stays one row (61px) and the links open as a list under it; Escape, a click outside the header or a chosen link closes it. From `sm` up nothing changes. Nav links, footer links, language buttons and disclosure summaries are at least 44px tall. An item with `menuOnly: true` shows only below `sm`, in that menu (or the nav row without `menuLabel`): use it for links that wider screens show elsewhere, such as Glossary or Feedback in the footer. `menuContent` adds anything else to that menu, after the links and only below `sm`, so a phone has one menu instead of two: for example an account section with the signed-in email, its links and a sign-out button, whose dropdown in `actions` the app hides below `sm` (`hidden sm:block`). With `menuContent` the menu button shows even without `items` (a home page with only the account), and when every item is `menuOnly` the nav takes no space from `sm` up. A link in `menuContent` closes the menu like the nav links; a button doesn't, so it can show its own result there (a failed sign-out, say).
 
-Motion respects `prefers-reduced-motion` by default: the floating particles (`animate-float-down`) are hidden, `animate-pulse-glow` stops, `animate-card-enter` fades in without moving, `Spinner` pulses instead of rotating, and smooth scrolling is off. Apps don't need `motion-reduce:` overrides for these. To keep one running anyway, use an arbitrary value (`motion-reduce:animate-[pulse-glow_2s_ease-in-out_infinite]`); a plain `animate-*` class on `Spinner` replaces its spin, and a `motion-reduce:` one replaces its pulse.
+Motion respects `prefers-reduced-motion` by default: the floating particles (`animate-float-down`) are hidden, `animate-pulse-glow` stops, `animate-card-enter`, `animate-dialog-enter` and `animate-toast-enter` fade in without moving, `Spinner` pulses instead of rotating, and smooth scrolling is off. Apps don't need `motion-reduce:` overrides for these. To keep one running anyway, use an arbitrary value (`motion-reduce:animate-[pulse-glow_2s_ease-in-out_infinite]`); a plain `animate-*` class on `Spinner` replaces its spin, and a `motion-reduce:` one replaces its pulse.
 
 Every interactive component uses one focus ring, the `focus-ring` utility from the theme. Use it on your own links and controls too: `<Link className="focus-ring rounded-sm">`.
 
@@ -432,6 +432,22 @@ const [mode, setMode] = useState<"year" | "compare">("year");
 ```
 
 Screen readers announce a live region when its content changes, so render `Alert` when the error happens, or keep it mounted with empty children (it then shows nothing) and set the message later. An `Alert` present from the first render is read as ordinary text.
+
+### Toast
+
+`ToastProvider` and `useToast()` show brief confirmations ("Password changed", "Saved to your journal"), one at a time, at the bottom of the screen. Put the provider once near the root (it's a Client Component) and call `toast()` from any Client Component below it. A new toast replaces the one showing. It goes after `duration` ms (5000 by default; per toast or per provider), but not while the pointer is over it or focus is in it. Escape inside it, or its close button, closes it. `action` puts a link or button next to the message.
+
+```tsx
+<ToastProvider label={t.notifications} dismissLabel={t.dismiss}>
+  {children}
+</ToastProvider>
+
+const { toast } = useToast();
+toast(t.passwordChanged);
+toast(t.savedToJournal, { action: <Link href="/journal">{t.open}</Link> });
+```
+
+The message is announced through a polite `role="status"` region that is always mounted, so it is heard as it arrives. The toast area is a `section` named by `label`. It sits above the safe area on phones; lift it above a sticky bottom bar with `className` (e.g. `pb-20`). It rises in with `animate-toast-enter`, and only fades under reduced motion. Toasts are for confirmations only: an error goes next to what failed, in an `Alert`, because a toast leaves on its own.
 
 ### ErrorState
 
