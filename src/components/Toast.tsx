@@ -52,21 +52,41 @@ export function useToast(): ToastContextValue {
  * The message is announced through a polite `role="status"` region that is always mounted, so
  * screen readers hear it when it arrives. The toast stays while the pointer is over it or focus is
  * in it (WCAG 2.2.1), Escape inside it closes it, and the close button and action are reachable
- * with Tab. Under reduced motion it fades in without moving.
+ * with Tab; when it goes, focus returns to where it was before. Under reduced motion it fades in
+ * without moving.
+ *
+ * A modal `Dialog` makes the rest of the page inert, this area included: close the dialog before
+ * calling `toast()`, or the toast is hidden behind it and not announced.
  */
 export function ToastProvider({ children, dismissLabel, label, duration = 5000, className }: ToastProviderProps) {
   const [shown, setShown] = useState<ShownToast | null>(null);
   const [paused, setPaused] = useState({ hover: false, focus: false });
   const nextId = useRef(0);
+  const area = useRef<HTMLElement>(null);
+  // Where focus was before it entered the toast, to put it back when the toast goes.
+  const returnFocus = useRef<HTMLElement | null>(null);
 
+  // A toast that goes while focus is in it would drop focus to the body; send it back instead.
+  const restoreFocus = useCallback(() => {
+    const target = returnFocus.current;
+    returnFocus.current = null;
+    if (area.current?.contains(document.activeElement) && target?.isConnected) target.focus();
+  }, []);
   const dismiss = useCallback(() => {
+    restoreFocus();
     setShown(null);
     setPaused({ hover: false, focus: false });
-  }, []);
-  const toast = useCallback((message: ReactNode, options?: ToastOptions) => {
-    nextId.current += 1;
-    setShown({ id: nextId.current, message, ...options });
-  }, []);
+  }, [restoreFocus]);
+  const toast = useCallback(
+    (message: ReactNode, options?: ToastOptions) => {
+      // The old toast's node is replaced without a blur or pointer leave, so its pause would stick.
+      restoreFocus();
+      nextId.current += 1;
+      setShown({ id: nextId.current, message, ...options });
+      setPaused({ hover: false, focus: false });
+    },
+    [restoreFocus]
+  );
   const value = useMemo(() => ({ toast, dismiss }), [toast, dismiss]);
 
   const isPaused = paused.hover || paused.focus;
@@ -82,6 +102,7 @@ export function ToastProvider({ children, dismissLabel, label, duration = 5000, 
     <ToastContext.Provider value={value}>
       {children}
       <section
+        ref={area}
         aria-label={label}
         className={cn(
           "pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4",
@@ -89,9 +110,10 @@ export function ToastProvider({ children, dismissLabel, label, duration = 5000, 
           className
         )}
       >
-        {/* Always mounted, so a screen reader announces each message as it arrives. */}
+        {/* Always mounted, so a screen reader announces each message as it arrives. Keyed, so the same
+            message twice is a new node and is announced again. */}
         <div role="status" className="sr-only">
-          {shown?.message}
+          {shown && <span key={shown.id}>{shown.message}</span>}
         </div>
         {shown && (
           <div
@@ -100,9 +122,16 @@ export function ToastProvider({ children, dismissLabel, label, duration = 5000, 
               "pointer-events-auto flex w-full max-w-sm animate-toast-enter items-center gap-3 rounded-xl border border-accent/35",
               "bg-surface py-2 pr-1 pl-4 font-text text-sm text-text shadow-[0_8px_30px_rgb(0_0_0/0.45)]"
             )}
-            onMouseEnter={() => setPaused((p) => ({ ...p, hover: true }))}
-            onMouseLeave={() => setPaused((p) => ({ ...p, hover: false }))}
-            onFocus={() => setPaused((p) => ({ ...p, focus: true }))}
+            // Mouse and pen only: a tap sends no leave until the next tap elsewhere, so it would never resume.
+            onPointerEnter={(event) => {
+              if (event.pointerType !== "touch") setPaused((p) => ({ ...p, hover: true }));
+            }}
+            onPointerLeave={() => setPaused((p) => ({ ...p, hover: false }))}
+            onFocus={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+                returnFocus.current = event.relatedTarget instanceof HTMLElement ? event.relatedTarget : null;
+              setPaused((p) => ({ ...p, focus: true }));
+            }}
             onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget as Node | null))
                 setPaused((p) => ({ ...p, focus: false }));

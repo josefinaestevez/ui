@@ -435,7 +435,7 @@ Screen readers announce a live region when its content changes, so render `Alert
 
 ### Toast
 
-`ToastProvider` and `useToast()` show brief confirmations ("Password changed", "Saved to your journal"), one at a time, at the bottom of the screen. Put the provider once near the root (it's a Client Component) and call `toast()` from any Client Component below it. A new toast replaces the one showing. It goes after `duration` ms (5000 by default; per toast or per provider), but not while the pointer is over it or focus is in it. Escape inside it, or its close button, closes it. `action` puts a link or button next to the message.
+`ToastProvider` and `useToast()` show brief confirmations ("Password changed", "Saved to your journal"), one at a time, at the bottom of the screen. Put the provider once near the root (it's a Client Component) and call `toast()` from any Client Component below it. A new toast replaces the one showing. It goes after `duration` ms (5000 by default; per toast or per provider), but not while the pointer is over it or focus is in it. Escape inside it, or its close button, closes it, and focus goes back to where it was before it entered the toast. `action` puts a link or button next to the message.
 
 ```tsx
 <ToastProvider label={t.notifications} dismissLabel={t.dismiss}>
@@ -447,7 +447,7 @@ toast(t.passwordChanged);
 toast(t.savedToJournal, { action: <Link href="/journal">{t.open}</Link> });
 ```
 
-The message is announced through a polite `role="status"` region that is always mounted, so it is heard as it arrives. The toast area is a `section` named by `label`. It sits above the safe area on phones; lift it above a sticky bottom bar with `className` (e.g. `pb-20`). It rises in with `animate-toast-enter`, and only fades under reduced motion. Toasts are for confirmations only: an error goes next to what failed, in an `Alert`, because a toast leaves on its own.
+The message is announced through a polite `role="status"` region that is always mounted, so it is heard as it arrives. The toast area is a `section` named by `label`. It sits above the safe area on phones; lift it above a sticky bottom bar with `className` (e.g. `pb-20`). It rises in with `animate-toast-enter`, and only fades under reduced motion. Toasts are for confirmations only: an error goes next to what failed, in an `Alert`, because a toast leaves on its own. A modal `Dialog` makes the rest of the page inert, the toast area included, so close the dialog before calling `toast()`.
 
 ### ErrorState
 

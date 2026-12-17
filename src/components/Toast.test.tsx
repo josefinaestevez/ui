@@ -113,6 +113,58 @@ describe("Toast", () => {
     expect(screen.queryByRole("button", { name: "Dismiss" })).not.toBeInTheDocument();
   });
 
+  it("announces the same message again as a new node", async () => {
+    const user = setup();
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    const first = screen.getByRole("status").firstChild;
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Password changed.");
+    expect(screen.getByRole("status").firstChild).not.toBe(first);
+  });
+
+  it("returns focus to where it was when a focused toast closes", async () => {
+    const user = setup();
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    await user.tab(); // Hide
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Dismiss" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("button", { name: "Hide" })).toHaveFocus();
+  });
+
+  it("starts the new toast's time when it replaces one that had focus", async () => {
+    function Replacing() {
+      const { toast } = useToast();
+      return (
+        <button type="button" onClick={() => toast("First", { action: <ReplaceButton /> })}>
+          Show
+        </button>
+      );
+    }
+    function ReplaceButton() {
+      const { toast } = useToast();
+      return (
+        <button type="button" onClick={() => toast("Second")}>
+          Undo
+        </button>
+      );
+    }
+    const user = setup(<Replacing />);
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Second");
+    act(() => vi.advanceTimersByTime(5000));
+    expect(screen.queryByRole("button", { name: "Dismiss" })).not.toBeInTheDocument();
+  });
+
+  it("doesn't pause for a touch, which sends no leave", async () => {
+    const user = setup();
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    await user.pointer({ keys: "[TouchA]", target: screen.getByText("Password changed.", { selector: "p" }) });
+    act(() => vi.advanceTimersByTime(5000));
+    expect(screen.queryByRole("button", { name: "Dismiss" })).not.toBeInTheDocument();
+  });
+
   it("closes from the close button and from dismiss()", async () => {
     const user = setup();
     await user.click(screen.getByRole("button", { name: "Show" }));
