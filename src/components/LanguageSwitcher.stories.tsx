@@ -55,3 +55,20 @@ export const ThreeLanguages: Story = {
     value: "es",
   },
 };
+
+/** A globe and the current code; the device's own list opens on tap, for a footer that fits one line on a phone. */
+export const Compact: Story = {
+  args: { variant: "compact", value: "es", label: "Idioma" },
+  render: function Render(args) {
+    const [value, setValue] = useState(args.value);
+    return <LanguageSwitcher {...args} value={value} onChange={setValue} />;
+  },
+  play: async ({ canvas, userEvent }) => {
+    const select = canvas.getByRole("combobox", { name: "Idioma" });
+    await expect(select).toHaveValue("es");
+    select.focus();
+    await userEvent.selectOptions(select, "en");
+    await expect(select).toHaveValue("en");
+    await expect(canvas.getByText("EN")).toBeVisible();
+  },
+};
