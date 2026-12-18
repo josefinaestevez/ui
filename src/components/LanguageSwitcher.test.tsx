@@ -8,10 +8,17 @@ const languages = [
   { code: "es", label: "ES", name: "Español" },
 ] as const;
 
-function ControlledSwitcher({ onChange }: { onChange?: (code: string) => void }) {
+function ControlledSwitcher({
+  onChange,
+  variant,
+}: {
+  onChange?: (code: string) => void;
+  variant?: "buttons" | "compact";
+}) {
   const [value, setValue] = useState("en");
   return (
     <LanguageSwitcher
+      variant={variant}
       languages={languages}
       value={value}
       onChange={(code) => {
@@ -141,5 +148,44 @@ describe("LanguageSwitcher", () => {
     for (const button of screen.getAllByRole("button")) {
       expect(button).toHaveClass("min-h-11", "min-w-11");
     }
+  });
+
+  describe("compact", () => {
+    it("is a select named by the label, showing the current language's code beside a globe", () => {
+      render(
+        <LanguageSwitcher variant="compact" languages={languages} value="es" onChange={() => {}} label="Idioma" />
+      );
+      const select = screen.getByRole("combobox", { name: "Idioma" });
+      expect(select).toHaveValue("es");
+      expect(within(select).getByRole("option", { name: "Español" })).toHaveAttribute("lang", "es");
+      expect(
+        within(select)
+          .getAllByRole("option")
+          .map((option) => option.textContent)
+      ).toEqual(["English", "Español"]);
+      // The code is shown, not read: the select already says which language is chosen.
+      const code = screen.getByText("ES");
+      expect(code).toHaveAttribute("aria-hidden");
+    });
+
+    it("calls onChange with the chosen language, by keyboard too", async () => {
+      const onChange = vi.fn();
+      render(<ControlledSwitcher onChange={onChange} variant="compact" />);
+      const select = screen.getByRole("combobox", { name: "Language" });
+      await userEvent.tab();
+      expect(select).toHaveFocus();
+      await userEvent.selectOptions(select, "es");
+      expect(onChange).toHaveBeenCalledWith("es");
+      expect(select).toHaveValue("es");
+    });
+
+    it("keeps a 44px touch target and merges className", () => {
+      const { container } = render(
+        <LanguageSwitcher variant="compact" languages={languages} value="en" onChange={() => {}} className="ml-2" />
+      );
+      const wrapper = container.firstElementChild!;
+      expect(wrapper).toHaveClass("min-h-11", "min-w-11", "ml-2");
+      expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    });
   });
 });

@@ -14,6 +14,12 @@ export interface LanguageSwitcherProps<T extends string = string> {
   value: T;
   onChange: (code: T) => void;
   label?: string;
+  /**
+   * `buttons` (default): one button per language, side by side.
+   * `compact`: a globe and the current language's `label`, opening the device's own list of language `name`s
+   * (a native `<select>`), for a footer that has to fit one line on a phone.
+   */
+  variant?: "buttons" | "compact";
   className?: string;
 }
 
@@ -27,8 +33,48 @@ export function LanguageSwitcher<T extends string>({
   value,
   onChange,
   label = "Language",
+  variant = "buttons",
   className,
 }: LanguageSwitcherProps<T>) {
+  if (variant === "compact") {
+    const current = languages.find(({ code }) => code === value);
+    return (
+      // The select covers the visible globe and code, transparent, so a tap or click opens the device's own list
+      // and screen readers hear a combo box named by `label` with the current language's name.
+      <div
+        className={cn(
+          // The select is invisible, so the ring goes around the whole control, as the shared focus-ring draws it.
+          "relative inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-sm font-text text-xs tracking-widest text-text-muted transition-colors hover:text-text-secondary has-[select:focus-visible]:ring-2 has-[select:focus-visible]:ring-accent has-[select:focus-visible]:ring-offset-2 has-[select:focus-visible]:ring-offset-surface",
+          className
+        )}
+      >
+        <svg
+          aria-hidden
+          viewBox="0 0 16 16"
+          className="size-4 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        >
+          <circle cx="8" cy="8" r="6.5" />
+          <path d="M1.5 8h13M8 1.5c1.8 1.8 2.7 4 2.7 6.5S9.8 12.7 8 14.5M8 1.5C6.2 3.3 5.3 5.5 5.3 8s.9 4.7 2.7 6.5" />
+        </svg>
+        <span aria-hidden>{current?.label ?? value}</span>
+        <select
+          aria-label={label}
+          value={value}
+          onChange={(event) => onChange(event.target.value as T)}
+          className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0 outline-hidden"
+        >
+          {languages.map(({ code, name }) => (
+            <option key={code} value={code} lang={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </div>
+    );
+  }
   return (
     <div role="group" aria-label={label} className={cn("flex items-center gap-2", className)}>
       {languages.map(({ code, label: short, name }, i) => {

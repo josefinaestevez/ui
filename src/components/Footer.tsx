@@ -20,8 +20,10 @@ export interface FooterProps<C extends LinkComponent = "a"> {
   className?: string;
 }
 
+// A step smaller than the body's text-xs, with less tracking, so the links and a compact language switcher fit one
+// line on a phone.
 const linkClass =
-  "inline-flex min-h-11 items-center rounded-sm font-text text-xs uppercase tracking-widest transition-colors hover:text-text-secondary focus-ring";
+  "inline-flex min-h-11 items-center rounded-sm font-text text-[0.6875rem] uppercase tracking-wider transition-colors hover:text-text-secondary focus-ring";
 
 export function Footer<C extends LinkComponent = "a">({
   children,
@@ -35,13 +37,13 @@ export function Footer<C extends LinkComponent = "a">({
   return (
     <footer
       className={cn(
-        "z-50 flex flex-wrap items-center justify-between gap-x-6 border-t border-accent/10 bg-surface/80 px-6 py-2 text-text-muted backdrop-blur-sm",
+        "z-50 flex flex-wrap items-center justify-between gap-x-4 border-t border-accent/10 bg-surface/80 px-4 py-2 text-text-muted backdrop-blur-sm sm:gap-x-6 sm:px-6",
         fixed && "fixed inset-x-0 bottom-0",
         className
       )}
     >
       <div className="flex min-h-11 items-center gap-6">{children}</div>
-      <div className="flex flex-wrap items-center gap-x-6">
+      <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-6">
         {links.map((link, index) => (
           <Link
             {...(link.linkProps as Record<string, unknown> | undefined)}

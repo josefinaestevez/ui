@@ -249,6 +249,8 @@ export function Languages() {
 }
 ```
 
+Where space is short, as in a footer on a phone, `variant="compact"` shows a globe and the current language's `label` instead, over a native `<select>` named by the switcher's `label` ("Language") that lists each `name`, so a tap opens the device's own list. Tests pick a language with `getByRole("combobox", { name: "Language" })` and `selectOption`.
+
 To style a link as a button, use the exported variants: `<Link href="/transits" className={buttonVariants({ size: "lg" })}>`.
 
 A button's corners come from the theme's `--radius-button` (6px by default), so an app sets its button shape once, in the same `@theme` block as its palette. Phase makes every button a pill:
