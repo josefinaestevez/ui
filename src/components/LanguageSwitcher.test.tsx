@@ -187,5 +187,10 @@ describe("LanguageSwitcher", () => {
       expect(wrapper).toHaveClass("min-h-11", "min-w-11", "ml-2");
       expect(screen.queryByRole("button")).not.toBeInTheDocument();
     });
+
+    it("keeps the select at 16px so iOS doesn't zoom, and themes the list a desktop browser draws", () => {
+      render(<LanguageSwitcher variant="compact" languages={languages} value="en" onChange={() => {}} />);
+      expect(screen.getByRole("combobox")).toHaveClass("text-base", "bg-surface", "text-text");
+    });
   });
 });

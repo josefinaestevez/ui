@@ -43,8 +43,9 @@ export function LanguageSwitcher<T extends string>({
       // and screen readers hear a combo box named by `label` with the current language's name.
       <div
         className={cn(
-          // The select is invisible, so the ring goes around the whole control, as the shared focus-ring draws it.
-          "relative inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-sm font-text text-xs tracking-widest text-text-muted transition-colors hover:text-text-secondary has-[select:focus-visible]:ring-2 has-[select:focus-visible]:ring-accent has-[select:focus-visible]:ring-offset-2 has-[select:focus-visible]:ring-offset-surface",
+          // The select is invisible, so the ring goes around the whole control, as the shared focus-ring draws it,
+          // with its transparent outline for forced-colors mode, where box-shadow rings are dropped.
+          "relative inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-sm font-text text-xs tracking-widest text-text-muted transition-colors hover:text-text-secondary has-[select:focus-visible]:ring-2 has-[select:focus-visible]:ring-accent has-[select:focus-visible]:ring-offset-2 has-[select:focus-visible]:ring-offset-surface has-[select:focus-visible]:outline-hidden",
           className
         )}
       >
@@ -64,7 +65,9 @@ export function LanguageSwitcher<T extends string>({
           aria-label={label}
           value={value}
           onChange={(event) => onChange(event.target.value as T)}
-          className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0 outline-hidden"
+          // 16px so iOS Safari doesn't zoom in on focus; the surface and text colours are for the list a desktop
+          // browser draws from them. None of it shows on the invisible select.
+          className="absolute inset-0 size-full cursor-pointer appearance-none bg-surface text-base text-text opacity-0 outline-hidden"
         >
           {languages.map(({ code, name }) => (
             <option key={code} value={code} lang={code}>

@@ -17,6 +17,7 @@ export interface FooterProps<C extends LinkComponent = "a"> {
   /** Router link to render, e.g. `next/link`. `linkProps` on each link are typed from it. */
   linkComponent?: C;
   fixed?: boolean;
+  /** Merged last. The padding and gap are 16px on phones and 24px from `sm` up, so override both (`px-8 sm:px-8`). */
   className?: string;
 }
 
