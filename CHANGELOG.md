@@ -1,5 +1,12 @@
 # @josefinaestevez/ui
 
+## 0.14.0
+
+### Minor Changes
+
+- 1723c28: Add `Combobox`: a text field with suggestions to pick from (ARIA combobox with a listbox), with the keyboard handled and the searching left to the app.
+- 1723c28: Add `LoadingState` (a spinner with a visible, announced label), `Divider` (a rule, optionally with a label such as "or"), and `Checkbox` and `Radio` (native inputs in a labelled 44px row with an optional hint).
+
 ## 0.13.0
 
 ### Minor Changes
