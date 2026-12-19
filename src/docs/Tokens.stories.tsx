@@ -2,37 +2,32 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 
 /**
  * Colour roles. Components use these names; an app themes the package by redefining them
- * (README, "Theming an app"). The `arcana-*` names still work as deprecated aliases until 0.13.0.
+ * (README, "Theming an app").
  */
 const colors = [
   {
     name: "accent",
-    alias: "arcana-accent",
     value: "#a78bfa",
     use: "Accent, primary actions, focus rings",
   },
   {
     name: "surface",
-    alias: "arcana-ink",
     value: "#0d0d0f",
     use: "Page background, text on accent",
   },
-  { name: "text", alias: "arcana-parchment", value: "#f5ecd7", use: "Body text, headings" },
+  { name: "text", value: "#f5ecd7", use: "Body text, headings" },
   {
     name: "text-secondary",
-    alias: "arcana-mist",
     value: "#a89f94",
     use: "Secondary text, hover state of muted text",
   },
   {
     name: "text-muted",
-    alias: "arcana-muted",
     value: "#8f877e",
     use: "Muted text: captions, labels, navigation. Use instead of fading text-secondary with opacity",
   },
   {
     name: "danger",
-    alias: "arcana-danger",
     value: "#f87171",
     use: "Destructive actions, error text",
   },
@@ -59,7 +54,6 @@ export const Colors: Story = {
           <div className="font-text text-sm">
             <p className="font-medium text-text">{color.name}</p>
             <p className="text-text-secondary">{color.value}</p>
-            <p className="text-xs text-text-muted">Deprecated alias: {color.alias}</p>
             <p className="text-xs text-text-muted">{color.use}</p>
           </div>
         </div>
@@ -73,15 +67,13 @@ export const Typography: Story = {
     <div className="max-w-3xl space-y-8">
       <section>
         <p className="mb-2 font-text text-xs uppercase tracking-widest text-accent">
-          font-display · Cormorant Garamond (alias font-serif)
+          font-display · Cormorant Garamond
         </p>
         <p className="font-display text-5xl font-light text-text">What&apos;s moving in your sky</p>
         <p className="font-display text-2xl text-text">Tarot for self-reflection</p>
       </section>
       <section>
-        <p className="mb-2 font-text text-xs uppercase tracking-widest text-accent">
-          font-text · Inter (alias font-sans)
-        </p>
+        <p className="mb-2 font-text text-xs uppercase tracking-widest text-accent">font-text · Inter</p>
         <p className="font-text text-lg text-text-secondary">
           Understand the planetary transits active in your life right now, explained in plain language.
         </p>
@@ -92,24 +84,24 @@ export const Typography: Story = {
 };
 
 /**
- * `arcana-title` and `arcana-eyebrow` are utilities in theme.css, usable on any element. Add a size,
+ * `display-title` and `eyebrow` are utilities in theme.css, usable on any element. Add a size,
  * colour or weight utility next to them to override that part.
  */
 export const TextStyles: Story = {
   render: () => (
     <div className="max-w-3xl space-y-8">
       <section>
-        <p className="arcana-eyebrow mb-2">arcana-eyebrow</p>
-        <h2 className="arcana-title">arcana-title</h2>
+        <p className="eyebrow mb-2">eyebrow</p>
+        <h2 className="display-title">display-title</h2>
       </section>
       <section>
-        <p className="arcana-eyebrow mb-2 text-text-muted">arcana-eyebrow text-text-muted</p>
-        <h2 className="arcana-title text-4xl font-light">arcana-title text-4xl font-light</h2>
+        <p className="eyebrow mb-2 text-text-muted">eyebrow text-text-muted</p>
+        <h2 className="display-title text-4xl font-light">display-title text-4xl font-light</h2>
       </section>
       <dl className="grid gap-2 font-text text-sm text-text-secondary sm:grid-cols-[auto_1fr] sm:gap-x-6">
-        <dt className="font-medium text-text">arcana-title</dt>
+        <dt className="font-medium text-text">display-title</dt>
         <dd>font-display text-3xl text-text</dd>
-        <dt className="font-medium text-text">arcana-eyebrow</dt>
+        <dt className="font-medium text-text">eyebrow</dt>
         <dd>font-text text-xs font-medium uppercase tracking-widest text-accent</dd>
       </dl>
     </div>

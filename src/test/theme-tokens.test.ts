@@ -68,7 +68,7 @@ describe("theme tokens", () => {
 
   it("finds the tokens in theme.css", () => {
     expect(tokens).toContainEqual(["color", "surface"]);
-    expect(tokens).toContainEqual(["color", "arcana-ink"]);
+    expect(tokens).toContainEqual(["color", "danger"]);
     expect(tokens).toContainEqual(["font", "display"]);
     expect(tokens).toContainEqual(["animate", "dialog-enter"]);
     expect(tokens).toContainEqual(["animate", "toast-enter"]);

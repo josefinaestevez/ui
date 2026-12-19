@@ -11,7 +11,7 @@ export function SignInDialog() {
         Sign in
       </Button>
       <Dialog open={open} onOpenChange={setOpen} title="Welcome back" description="Sign in to access your journal">
-        <p className="text-sm text-arcana-mist">Dialog content.</p>
+        <p className="text-sm text-text-secondary">Dialog content.</p>
       </Dialog>
     </>
   );
