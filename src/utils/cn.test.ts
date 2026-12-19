@@ -24,38 +24,19 @@ describe("cn", () => {
     expect(cn("ring-offset-2 ring-offset-surface", "ring-offset-4")).toBe("ring-offset-surface ring-offset-4");
   });
 
-  it("lets a role colour replace a deprecated arcana colour", () => {
-    expect(cn("text-arcana-mist", "text-text-muted")).toBe("text-text-muted");
-    expect(cn("bg-accent", "bg-arcana-accent/90")).toBe("bg-arcana-accent/90");
-  });
-
   it("keeps a text size and a role text colour together", () => {
     expect(cn("text-xs text-text-muted", "text-sm")).toBe("text-text-muted text-sm");
     expect(cn("text-sm text-text", "text-text-secondary")).toBe("text-sm text-text-secondary");
   });
 
   it("treats the font roles as font families", () => {
-    expect(cn("font-serif", "font-display")).toBe("font-display");
+    expect(cn("font-mono", "font-display")).toBe("font-display");
     expect(cn("font-display font-light", "font-text")).toBe("font-light font-text");
   });
 
-  it("treats arcana colours as colours, with or without an opacity modifier", () => {
-    expect(cn("text-arcana-mist/80", "text-arcana-accent")).toBe("text-arcana-accent");
-    expect(cn("bg-arcana-ink/80", "bg-arcana-accent/5")).toBe("bg-arcana-accent/5");
-    expect(cn("border-arcana-accent/15", "border-arcana-accent/25")).toBe("border-arcana-accent/25");
-    expect(cn("ring-arcana-accent", "ring-arcana-accent/60")).toBe("ring-arcana-accent/60");
-    expect(cn("text-arcana-mist", "text-arcana-muted")).toBe("text-arcana-muted");
-    expect(cn("border-arcana-accent/40", "border-arcana-danger/40")).toBe("border-arcana-danger/40");
-  });
-
-  it("keeps a text size and an arcana text colour together", () => {
-    expect(cn("text-xs text-arcana-accent", "text-sm")).toBe("text-arcana-accent text-sm");
-    expect(cn("text-sm text-arcana-parchment", "text-arcana-mist")).toBe("text-sm text-arcana-mist");
-  });
-
   it("keeps widths, offsets and colours of borders and rings apart", () => {
-    expect(cn("border border-arcana-accent/40", "border-2")).toBe("border-arcana-accent/40 border-2");
-    expect(cn("ring-offset-2 ring-offset-arcana-ink", "ring-offset-4")).toBe("ring-offset-arcana-ink ring-offset-4");
+    expect(cn("border border-accent/40", "border-2")).toBe("border-accent/40 border-2");
+    expect(cn("ring-offset-2 ring-offset-surface", "ring-offset-4")).toBe("ring-offset-surface ring-offset-4");
   });
 
   it("knows the theme animations", () => {
@@ -66,7 +47,7 @@ describe("cn", () => {
   });
 
   it("keeps font family and font weight apart", () => {
-    expect(cn("font-sans font-medium", "font-serif")).toBe("font-medium font-serif");
-    expect(cn("font-serif", "font-light")).toBe("font-serif font-light");
+    expect(cn("font-text font-medium", "font-display")).toBe("font-medium font-display");
+    expect(cn("font-display", "font-light")).toBe("font-display font-light");
   });
 });

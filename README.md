@@ -8,7 +8,7 @@ The components as rendered in Storybook. **[Browse the Storybook](https://josefi
 
 What's inside:
 
-- `theme.css`: colour and font roles (defaulting to the `arcana` palette, Cormorant Garamond and Inter), animations and base styles as a Tailwind 4 `@theme`, plus the `focus-ring`, `arcana-title` and `arcana-eyebrow` utilities. Each app can theme it under its own brand (see [Theming an app](#theming-an-app))
+- `theme.css`: colour and font roles (defaulting to the `arcana` palette, Cormorant Garamond and Inter), animations and base styles as a Tailwind 4 `@theme`, plus the `focus-ring`, `display-title` and `eyebrow` utilities. Each app can theme it under its own brand (see [Theming an app](#theming-an-app))
 - `fonts.css`: self-hosted Cormorant Garamond and Inter (optional)
 - Components: `Button`, `Card`, `Dialog`, `ConfirmDialog`, `Disclosure`, `Header`, `NavLink`, `LanguageSwitcher`, `Footer`, `Spinner`, `TextField`, `TextAreaField`, `SegmentedControl`, `Alert`, `Toast`, `NotFound`, `ErrorState`, `JsonLd`
 
@@ -46,7 +46,7 @@ Tailwind does not scan `node_modules`, so the theme registers the package's comp
 
 ### Upgrading an app
 
-Veyra and Phase both consume the package (each app's `package.json` has its range): their `globals.css` imports `theme.css` instead of defining the palette, and their headers, footers, buttons, cards and disclosures come from here. Before upgrading, read `CHANGELOG.md`. 0.5.0 needs no code changes unless an app passes its own `aria-current` to an active `NavLink`, which now always gets `"page"`. 0.7.0 names colours and fonts by role (see [Theming an app](#theming-an-app)), and the `arcana-*`, `font-serif` and `font-sans` classes keep working as deprecated aliases until 0.13.0 removes them (see [Moving off the deprecated names](#moving-off-the-deprecated-names)). It needs no code changes unless the app redefines a deprecated variable (`--color-arcana-*`, `--font-serif`, `--font-sans`) in its own `@theme`, as Phase does for its palette: the aliases follow the roles, not the other way round, so the components (which read the roles) go back to the default palette until those definitions are renamed to the roles (the rename below does it). In app code, keep to what the components assume:
+Veyra and Phase both consume the package (each app's `package.json` has its range): their `globals.css` imports `theme.css` instead of defining the palette, and their headers, footers, buttons, cards and disclosures come from here. Before upgrading, read `CHANGELOG.md`. 0.5.0 needs no code changes unless an app passes its own `aria-current` to an active `NavLink`, which now always gets `"page"`. 0.7.0 names colours and fonts by role (see [Theming an app](#theming-an-app)), and 0.13.0 removes the old `arcana-*`, `font-serif` and `font-sans` names and renames `arcana-title` and `arcana-eyebrow` (see [Moving off the old names](#moving-off-the-old-names)). An app that sets its palette on the old variables (`--color-arcana-*`, `--font-serif`, `--font-sans`) in its own `@theme` must rename them to the roles from 0.7.0, or the components (which read the roles) go back to the default palette; the rename below does it. In app code, keep to what the components assume:
 
 - **No faded text.** Use `text-text-muted` instead of `text-text-secondary/40`–`/70`, and full `text-accent` instead of `text-accent/40`–`/80`: the faded versions fail AA contrast (see [Colours](#colours)).
 - **One focus ring.** Use the `focus-ring` utility on the app's own links and controls, not `focus-visible:ring-*`.
@@ -55,18 +55,11 @@ Veyra and Phase both consume the package (each app's `package.json` has its rang
 - **Plain `className` overrides.** A `className` replaces the conflicting base classes (see [Overriding styles](#overriding-styles)), so no `max-sm:[&>div]:…` reaching into a component's internals or `size={null}` workarounds.
 - **Tests query `LanguageSwitcher` buttons by their full name**, the label followed by the language name ("EN English").
 
-An app that still defines its own palette (with the accent called `arcana-gold`; in this package it is `arcana-accent` because the colour is purple) must rename those utilities before removing its `@theme` block. Tailwind silently skips utilities it doesn't know, so `bg-arcana-gold` and friends would render unstyled with no build error:
+### Moving off the old names
 
-```sh
-grep -rl arcana-gold src app components lib 2>/dev/null | xargs sed -i '' 's/arcana-gold/arcana-accent/g'   # macOS sed
-grep -rn arcana-gold . --include='*.ts*' --include='*.css' --exclude-dir=node_modules   # should print nothing
-```
+0.7.0 deprecated the old colour and font names, and 0.13.0 removes them and renames the two text styles. Rename them in an app before or as it upgrades to 0.13.0 (on 0.7.x to 0.12.x both colour and font names work):
 
-### Moving off the deprecated names
-
-0.7.0 deprecates the old colour and font names, and 0.13.0 removes them (planned for 0.8.0, and kept until Veyra moves to the role names). Rename them in an app while it is on 0.7.x to 0.12.x, where both names work, and before it upgrades to 0.13.0:
-
-| Deprecated (0.7.0, removed in 0.13.0)                | Use instead                                 |
+| Removed in 0.13.0                                    | Use instead                                 |
 | ---------------------------------------------------- | ------------------------------------------- |
 | `arcana-ink` (`bg-arcana-ink`, `--color-arcana-ink`) | `surface` (`bg-surface`, `--color-surface`) |
 | `arcana-parchment`                                   | `text` (`text-text`)                        |
@@ -76,29 +69,31 @@ grep -rn arcana-gold . --include='*.ts*' --include='*.css' --exclude-dir=node_mo
 | `arcana-danger`                                      | `danger`                                    |
 | `font-serif` (`--font-serif`)                        | `font-display` (`--font-display`)           |
 | `font-sans` (`--font-sans`)                          | `font-text` (`--font-text`)                 |
+| `arcana-title`                                       | `display-title`                             |
+| `arcana-eyebrow`                                     | `eyebrow`                                   |
 
-The rename is the same in every utility (`text-`, `bg-`, `border-`, `ring-`, `from-`…), with or without an opacity modifier, and in the CSS variables. `arcana-title` and `arcana-eyebrow` are text styles, not colours, and are not deprecated. From the app's root (`perl` behaves the same on macOS and Linux, unlike `sed -i`):
+The rename is the same in every utility (`text-`, `bg-`, `border-`, `ring-`, `from-`…), with or without an opacity modifier, and in the CSS variables. From the app's root (`perl` behaves the same on macOS and Linux, unlike `sed -i`):
 
 ```sh
-grep -rlE --null 'arcana-(ink|parchment|mist|muted|accent|danger)|font-(serif|sans)' app components lib src e2e --include='*.ts*' --include='*.js*' --include='*.css' --include='*.md*' 2>/dev/null \
-  | xargs -0 perl -pi -e 's/\barcana-ink\b/surface/g; s/\barcana-parchment\b/text/g; s/\barcana-mist\b/text-secondary/g; s/\barcana-muted\b/text-muted/g; s/\barcana-accent\b/accent/g; s/\barcana-danger\b/danger/g; s/\bfont-serif\b/font-display/g; s/\bfont-sans\b/font-text/g'
-grep -rnE 'arcana-(ink|parchment|mist|muted|accent|danger)|font-(serif|sans)' . --include='*.ts*' --include='*.js*' --include='*.css' --exclude-dir=node_modules --exclude-dir=.next   # should print nothing
+grep -rlE --null 'arcana-(ink|parchment|mist|muted|accent|danger|title|eyebrow)|font-(serif|sans)' app components lib src e2e --include='*.ts*' --include='*.js*' --include='*.css' --include='*.md*' 2>/dev/null \
+  | xargs -0 perl -pi -e 's/\barcana-ink\b/surface/g; s/\barcana-parchment\b/text/g; s/\barcana-mist\b/text-secondary/g; s/\barcana-muted\b/text-muted/g; s/\barcana-accent\b/accent/g; s/\barcana-danger\b/danger/g; s/\bfont-serif\b/font-display/g; s/\bfont-sans\b/font-text/g; s/\barcana-title\b/display-title/g; s/\barcana-eyebrow\b/eyebrow/g'
+grep -rnE 'arcana-(ink|parchment|mist|muted|accent|danger|title|eyebrow)|font-(serif|sans)' . --include='*.ts*' --include='*.js*' --include='*.css' --exclude-dir=node_modules --exclude-dir=.next   # should print nothing
 ```
 
-Run the app's tests and look at a few pages afterwards: on 0.13.0 nothing fails the build if a name is missed. Tailwind silently skips an `arcana-*` utility it doesn't know, so the element renders unstyled, and `font-serif` and `font-sans` still exist but fall back to Tailwind's default stacks instead of the theme's faces.
+Run the app's tests and look at a few pages afterwards: nothing fails the build if a name is missed. Tailwind silently skips an `arcana-*` utility it doesn't know, so the element renders unstyled, and `font-serif` and `font-sans` still exist but use Tailwind's default stacks instead of the theme's faces.
 
 ## Colours
 
-Colours are named by role, so an app can give them its own values (see [Theming an app](#theming-an-app)). The defaults are the arcana palette, and the old `arcana-*` names still work as deprecated aliases that follow the roles, until 0.13.0 removes them.
+Colours are named by role, so an app can give them its own values (see [Theming an app](#theming-an-app)). The defaults are the arcana palette. The old `arcana-*` names were removed in 0.13.0 (see [Moving off the old names](#moving-off-the-old-names)).
 
-| Role             | Deprecated alias   | Default   | Use                                       |
-| ---------------- | ------------------ | --------- | ----------------------------------------- |
-| `surface`        | `arcana-ink`       | `#0d0d0f` | Page background, text on accent           |
-| `text`           | `arcana-parchment` | `#f5ecd7` | Body text, headings                       |
-| `accent`         | `arcana-accent`    | `#a78bfa` | Accent, primary actions, focus rings      |
-| `text-secondary` | `arcana-mist`      | `#a89f94` | Secondary text, hover state of muted text |
-| `text-muted`     | `arcana-muted`     | `#8f877e` | Muted text: captions, labels, navigation  |
-| `danger`         | `arcana-danger`    | `#f87171` | Destructive actions, error text           |
+| Role             | Default   | Use                                       |
+| ---------------- | --------- | ----------------------------------------- |
+| `surface`        | `#0d0d0f` | Page background, text on accent           |
+| `text`           | `#f5ecd7` | Body text, headings                       |
+| `accent`         | `#a78bfa` | Accent, primary actions, focus rings      |
+| `text-secondary` | `#a89f94` | Secondary text, hover state of muted text |
+| `text-muted`     | `#8f877e` | Muted text: captions, labels, navigation  |
+| `danger`         | `#f87171` | Destructive actions, error text           |
 
 Every default text colour meets WCAG AA (4.5:1) on `surface` and on the card surfaces; `AUDIT.md` lists the ratios. For de-emphasised text use `text-text-muted`; **don't fade `text-secondary` with opacity** (`text-text-secondary/50` is 2.68:1 on the default surface and fails AA). Opacity modifiers are fine for borders, backgrounds and decorative glyphs hidden from assistive tech.
 
@@ -109,7 +104,7 @@ Every default text colour meets WCAG AA (4.5:1) on `surface` and on the card sur
 
 ## Theming an app
 
-Every component and the `focus-ring`, `arcana-title` and `arcana-eyebrow` utilities read the colour and font roles, so an app puts the package under its own brand by redefining them after the import, in its own `@theme` blocks (not in `:root`: Tailwind resolves a role's value into some utilities, such as opacity modifiers' fallbacks and the font utilities). The deprecated `arcana-*` colours follow, so the app's own older classes change too:
+Every component and the `focus-ring`, `display-title` and `eyebrow` utilities read the colour and font roles, so an app puts the package under its own brand by redefining them after the import, in its own `@theme` blocks (not in `:root`: Tailwind resolves a role's value into some utilities, such as opacity modifiers' fallbacks and the font utilities).:
 
 ```css
 @import "tailwindcss";
@@ -128,7 +123,7 @@ Every component and the `focus-ring`, `arcana-title` and `arcana-eyebrow` utilit
 }
 ```
 
-Redefine roles in `@theme` rather than on a narrower selector (`.light`, `[data-theme]`): the deprecated `arcana-*` aliases are resolved once at the root, so a role scoped to part of the page restyles role classes and components there but not the app's older `arcana-*` classes. Inputs keep `scheme-dark` (native date pickers, autofill and scrollbars drawn dark), so a light theme also needs `scheme-light` on its fields (`inputClassName`) or on the page.
+Inputs keep `scheme-dark` (native date pickers, autofill and scrollbars drawn dark), so a light theme also needs `scheme-light` on its fields (`inputClassName`) or on the page.
 
 Override only the roles that change. The contrast checks in this package cover the default palette only, so check new values yourself: every text role at least 4.5:1 on `surface` and on `accent/5` and `accent/10` over it, `surface` at least 4.5:1 on `accent` (primary `Button` text), and `accent/60` and `danger` at least 3:1 on `surface` (field borders).
 
@@ -136,16 +131,16 @@ Override only the roles that change. The contrast checks in this package cover t
 
 `theme.css` defines two text utilities, usable on any element:
 
-| Utility          | Classes                                                               | Use                               |
-| ---------------- | --------------------------------------------------------------------- | --------------------------------- |
-| `arcana-title`   | `font-display text-3xl text-text`                                     | Page and section titles           |
-| `arcana-eyebrow` | `font-text text-xs font-medium uppercase tracking-widest text-accent` | Small uppercase labels above them |
+| Utility         | Classes                                                               | Use                               |
+| --------------- | --------------------------------------------------------------------- | --------------------------------- |
+| `display-title` | `font-display text-3xl text-text`                                     | Page and section titles           |
+| `eyebrow`       | `font-text text-xs font-medium uppercase tracking-widest text-accent` | Small uppercase labels above them |
 
-Add a utility next to them to change one part: `<h1 className="arcana-title sm:text-4xl">`, `<p className="arcana-eyebrow text-text-muted">`. Tailwind puts single-property utilities after these, so the override wins without `!`. Use them on your own elements rather than in a component's `className`: tailwind-merge doesn't know what they set, so a component's own `text-*` or `font-*` class would still win over them.
+Add a utility next to them to change one part: `<h1 className="display-title sm:text-4xl">`, `<p className="eyebrow text-text-muted">`. Tailwind puts single-property utilities after these, so the override wins without `!`. Use them on your own elements rather than in a component's `className`: tailwind-merge doesn't know what they set, so a component's own `text-*` or `font-*` class would still win over them.
 
 ## Fonts
 
-Two font roles: `font-display` for titles (`arcana-title` uses it) and `font-text` for everything else, including the page's default font. By default they read `--font-cormorant` and `--font-inter`, falling back to the family names `"Cormorant Garamond"` and `"Inter Variable"`. `font-serif` and `font-sans` are deprecated aliases that follow the roles, so an app's older classes pick up its own faces too.
+Two font roles: `font-display` for titles (`display-title` uses it) and `font-text` for everything else, including the page's default font. By default they read `--font-cormorant` and `--font-inter`, falling back to the family names `"Cormorant Garamond"` and `"Inter Variable"`.
 
 **Next.js (recommended): keep `next/font`.** It preloads and subsets the fonts and avoids layout shift. Use the same variable names:
 
@@ -493,7 +488,7 @@ import { JsonLd, breadcrumbs } from "@josefinaestevez/ui";
 
 Every component merges its `className` with [tailwind-merge](https://github.com/dcastil/tailwind-merge), so a utility you pass replaces the conflicting base one: `<Card className="p-0">` drops the card's `p-5`, and `<Button className="px-4">` drops `px-6`. The same applies to a `className` passed to `buttonVariants`, `cardVariants` and `inputVariants`, and to `TextField`'s `inputClassName` and `TextAreaField`'s `textareaClassName`. Overrides are per breakpoint and state: `<Card className="p-0">` keeps `sm:p-6`, so pass `p-0 sm:p-0` to remove the padding at every size, and a text colour doesn't replace a `hover:` colour (pass `hover:` too). No `!` (important) modifier is needed. One exception: an active `NavLink` keeps its accent colour over a text colour in `className`; restyle it with `aria-[current=page]:` utilities.
 
-`cn()` is the helper the components use (`clsx` plus tailwind-merge, configured for the colour and font roles, their `arcana-*` aliases and the theme animations). Use it in the apps to compose classes the same way. It only knows the library's theme: if an app defines its own non-colour tokens such as `--text-hero` or `--shadow-glow`, `cn` takes `text-hero` for a text colour (so it would drop the component's colour, not its size). For those, build an app helper with tailwind-merge's `extendTailwindMerge` and list the tokens under `text` / `shadow`.
+`cn()` is the helper the components use (`clsx` plus tailwind-merge, configured for the colour and font roles and the theme animations). Use it in the apps to compose classes the same way. It only knows the library's theme: if an app defines its own non-colour tokens such as `--text-hero` or `--shadow-glow`, `cn` takes `text-hero` for a text colour (so it would drop the component's colour, not its size). For those, build an app helper with tailwind-merge's `extendTailwindMerge` and list the tokens under `text` / `shadow`.
 
 ```tsx
 import { cn } from "@josefinaestevez/ui";

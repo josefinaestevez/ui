@@ -41,7 +41,7 @@ export function NotFound<C extends LinkComponent = "a">({
           {code}
         </p>
       )}
-      <h1 className="arcana-title sm:text-4xl">{title}</h1>
+      <h1 className="display-title sm:text-4xl">{title}</h1>
       {isPresent(message) && <p className="font-text text-base leading-relaxed text-text-secondary">{message}</p>}
       <Link href={homeHref} className={buttonVariants()}>
         {homeLabel}

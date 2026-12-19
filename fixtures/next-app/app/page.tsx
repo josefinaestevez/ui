@@ -75,7 +75,7 @@ export default function Page() {
         <Link href="/" className={buttonVariants({ variant: "ghost" })}>
           Link as button
         </Link>
-        <Link href="/" className={cardVariants({ className: "block border-arcana-mist/30" })}>
+        <Link href="/" className={cardVariants({ className: "block border-text-secondary/30" })}>
           Link as card
         </Link>
       </main>

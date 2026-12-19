@@ -45,7 +45,7 @@ export function ErrorState<C extends LinkComponent = "a">({
   const Link: LinkComponent = linkComponent ?? "a";
   return (
     <div className={cn("mx-auto flex max-w-xl flex-col items-center gap-6 px-6 py-24 text-center", className)}>
-      <h1 className="arcana-title sm:text-4xl">{title}</h1>
+      <h1 className="display-title sm:text-4xl">{title}</h1>
       {isPresent(message) && (
         <div role="alert" className="font-text text-base leading-relaxed text-text-secondary">
           {message}

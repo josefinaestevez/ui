@@ -77,17 +77,12 @@ describe("theme contrast", () => {
     expect(luminance(token("text-muted"))).toBeLessThan(luminance(token("text-secondary")));
   });
 
-  it("keeps every deprecated arcana name as an alias of its role", () => {
-    const aliases = {
-      ink: "surface",
-      parchment: "text",
-      mist: "text-secondary",
-      muted: "text-muted",
-      accent: "accent",
-      danger: "danger",
-    };
-    for (const [old, role] of Object.entries(aliases)) {
-      expect(css).toMatch(new RegExp(`--color-arcana-${old}:\\s*var\\(--color-${role}\\);`));
-    }
+  it("has no deprecated arcana colour or serif/sans font names left (removed in 0.13.0)", () => {
+    expect(css).not.toMatch(/--color-arcana-/);
+    expect(css).not.toMatch(/--font-(serif|sans):/);
+  });
+
+  it("makes font-text the page's default font", () => {
+    expect(css).toMatch(/--default-font-family:\s*--theme\(--font-text\);/);
   });
 });

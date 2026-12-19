@@ -10,23 +10,9 @@ import { extendTailwindMerge } from "tailwind-merge";
  * fails when a token in `theme.css` is missing here. Not part of the public API.
  */
 export const themeTokens = {
-  // `--color-*` roles and their deprecated `arcana-*` aliases (removed in 0.13.0; drop them here
-  // too): bg-, text-, border-, ring-… colours (with or without an opacity modifier).
-  color: [
-    "surface",
-    "text",
-    "text-secondary",
-    "text-muted",
-    "accent",
-    "danger",
-    "arcana-ink",
-    "arcana-parchment",
-    "arcana-mist",
-    "arcana-muted",
-    "arcana-accent",
-    "arcana-danger",
-  ],
-  // `--font-*` roles (`serif` and `sans` are Tailwind's own names, which tailwind-merge already knows).
+  // `--color-*` roles: bg-, text-, border-, ring-… colours (with or without an opacity modifier).
+  color: ["surface", "text", "text-secondary", "text-muted", "accent", "danger"],
+  // `--font-*` roles.
   font: ["display", "text"],
   // `--animate-*`: without this, `animate-card-enter` would not replace `animate-spin`.
   animate: ["card-enter", "float-down", "pulse-glow", "dialog-enter", "toast-enter"],
