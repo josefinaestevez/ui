@@ -1,5 +1,20 @@
 # @josefinaestevez/ui
 
+## 0.13.0
+
+### Minor Changes
+
+- 580d358: Removes the names deprecated in 0.7.0 and renames the two text styles, so the package's public names are all by role (README, "Moving off the old names", has the renames and a one-line command):
+  
+  - The `arcana-ink`, `-parchment`, `-mist`, `-muted`, `-accent` and `-danger` colours (classes and `--color-arcana-*` variables) are gone: use `surface`, `text`, `text-secondary`, `text-muted`, `accent` and `danger`. Tailwind skips a class it doesn't know, so a missed one renders unstyled without a build error.
+  - `font-serif` and `font-sans` no longer follow the theme (they are Tailwind's default stacks again): use `font-display` and `font-text`. The page's default font still follows `font-text`.
+  - `arcana-title` is now `display-title`, and `arcana-eyebrow` is now `eyebrow`.
+
+### Patch Changes
+
+- 2b33e01: The deprecated `arcana-*` colours and `font-serif`/`font-sans` are now removed in 0.13.0 instead of 0.8.0, which shipped without removing them; they stay until Veyra uses the role names. Nothing changes in the CSS: only the deprecation notes in `theme.css` and the README.
+- f8c6a7a: `Header`'s phone menu closes when the window widens until the menu button is hidden, so it follows an app's own `--breakpoint-sm` (or anything else that hides the button) instead of assuming 40rem. `NotFound` no longer renders an empty paragraph for an empty `message` or `code`, and `ErrorState`'s title uses the same `arcana-title` style as `NotFound`'s (no visual change). `Dialog`, `Alert` and `Toast` share one close button internally (no visual change).
+
 ## 0.12.0
 
 ### Minor Changes
