@@ -171,7 +171,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `Divider`, `TextField`, `Checkbox`, `Radio`, `Alert`, `NotFound` and `JsonLd` have no client-side state and render in Server Components (`Header`'s menu button, with `menuLabel`, is a small client component of its own, so `Header` still takes `next/link` from a Server Component) (`Alert`'s `onDismiss`, `ErrorState`'s `onRetry` and an `onChange` on `Checkbox` or `Radio` are functions, so pass them from a Client Component). `Button`, `Dialog`, `ConfirmDialog`, `LanguageSwitcher`, `SegmentedControl`, `TextAreaField`, `LoadingState` and `ToastProvider` (with `useToast`) are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher`, `SegmentedControl`, `Dialog` and `ConfirmDialog` need a function (`onChange`, `onOpenChange`, `onConfirm`), so render them from a Client Component. `TextAreaField` keeps its character count in client state and `LoadingState` its announcement, but both take only serializable props, so Server Components can render them. `buttonVariants`, `cardVariants`, `inputVariants` and `breadcrumbs` are plain functions, callable in Server Components.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `Divider`, `TextField`, `Checkbox`, `Radio`, `Alert`, `NotFound` and `JsonLd` have no client-side state and render in Server Components (`Header`'s menu button, with `menuLabel`, is a small client component of its own, so `Header` still takes `next/link` from a Server Component) (`Alert`'s `onDismiss`, `ErrorState`'s `onRetry` and an `onChange` on `Checkbox` or `Radio` are functions, so pass them from a Client Component). `Button`, `Dialog`, `ConfirmDialog`, `LanguageSwitcher`, `SegmentedControl`, `Combobox`, `TextAreaField`, `LoadingState` and `ToastProvider` (with `useToast`) are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher`, `SegmentedControl`, `Combobox`, `Dialog` and `ConfirmDialog` need a function (`onChange`, `onValueChange`, `onOpenChange`, `onConfirm`), so render them from a Client Component. `TextAreaField` keeps its character count in client state and `LoadingState` its announcement, but both take only serializable props, so Server Components can render them. `buttonVariants`, `cardVariants`, `inputVariants` and `breadcrumbs` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
@@ -412,6 +412,30 @@ A native checkbox or radio in a labelled row at least 44px tall, in the accent c
     <Radio key={id} name="house-system" value={id} label={t.houseSystems[id]} checked={system === id} onChange={() => setSystem(id)} />
   ))}
 </fieldset>
+```
+
+### Combobox
+
+A text field with suggestions to pick from (the ARIA combobox pattern with a listbox). The app owns the text (`value`, `onValueChange`) and the suggestions (`options`, each `{ id, label, description? }`), so fetching, debouncing and caching stay in the app; `Combobox` handles the list and the keyboard. New suggestions (other ids) open the list with the first highlighted. Arrow keys move, Enter or a click picks (`onSelect`), Escape closes only the list (not a dialog around it), Tab leaves without picking, and ArrowDown or Enter brings the same suggestions back. `onEnter` runs on Enter when there is no list, e.g. to search straight away; without it Enter submits the form. `loading` shows a spinner in the field and announces `loadingLabel`; `status` shows a message under it ("No places found") in a `role="status"` region; `confirmed` marks a picked value with an accent border and a check mark. Label it with a `<label htmlFor>`; other props and the ref go to the input.
+
+```tsx
+<label htmlFor="birth-place">{copy.birthPlace}</label>
+<Combobox
+  id="birth-place"
+  value={text}
+  onValueChange={(next) => {
+    setText(next);
+    setResults([]);
+  }}
+  options={results.map((place) => ({ id: place.id, label: place.name, description: place.region }))}
+  onSelect={(option) => choose(option.id)}
+  onEnter={searchNow}
+  listLabel={copy.matchingPlaces}
+  loading={searching}
+  loadingLabel={copy.searching}
+  status={message}
+  confirmed={Boolean(chosen)}
+/>
 ```
 
 ### SegmentedControl
