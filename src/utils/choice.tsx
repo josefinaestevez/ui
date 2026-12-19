@@ -46,7 +46,7 @@ export const Choice = forwardRef<HTMLInputElement, ChoiceProps & { type: "checkb
           aria-describedby={describedBy}
           className="mt-0.5 size-4 shrink-0 cursor-[inherit] accent-accent focus-ring"
         />
-        <span className="min-w-0 wrap-anywhere">{label}</span>
+        <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
       </label>
       {hasHint && (
         <div id={hintId} className="-mt-2 pb-2 pl-6 font-text text-xs text-text-muted">
