@@ -171,7 +171,7 @@ The package is ESM-only. Bundlers (Next.js, Vite, Vitest) handle it as is; Jest 
 
 ## Usage with Next.js
 
-`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `TextField`, `Alert`, `NotFound` and `JsonLd` have no client-side state and render in Server Components (`Header`'s menu button, with `menuLabel`, is a small client component of its own, so `Header` still takes `next/link` from a Server Component) (`Alert`'s `onDismiss` and `ErrorState`'s `onRetry` are functions, so pass them from a Client Component). `Button`, `Dialog`, `ConfirmDialog`, `LanguageSwitcher`, `SegmentedControl`, `TextAreaField` and `ToastProvider` (with `useToast`) are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher`, `SegmentedControl`, `Dialog` and `ConfirmDialog` need a function (`onChange`, `onOpenChange`, `onConfirm`), so render them from a Client Component. `TextAreaField` keeps its character count in client state but takes only serializable props, so Server Components can render it. `buttonVariants`, `cardVariants`, `inputVariants` and `breadcrumbs` are plain functions, callable in Server Components.
+`Header`, `NavLink`, `Footer`, `Card`, `Disclosure`, `Spinner`, `LoadingState`, `Divider`, `TextField`, `Checkbox`, `Radio`, `Alert`, `NotFound` and `JsonLd` have no client-side state and render in Server Components (`Header`'s menu button, with `menuLabel`, is a small client component of its own, so `Header` still takes `next/link` from a Server Component) (`Alert`'s `onDismiss`, `ErrorState`'s `onRetry` and an `onChange` on `Checkbox` or `Radio` are functions, so pass them from a Client Component). `Button`, `Dialog`, `ConfirmDialog`, `LanguageSwitcher`, `SegmentedControl`, `TextAreaField` and `ToastProvider` (with `useToast`) are marked `"use client"`. `Button` can be rendered from Server Components (`<Button type="submit" aria-disabled>` included) as long as you don't pass functions such as `onClick` from there; `LanguageSwitcher`, `SegmentedControl`, `Dialog` and `ConfirmDialog` need a function (`onChange`, `onOpenChange`, `onConfirm`), so render them from a Client Component. `TextAreaField` keeps its character count in client state but takes only serializable props, so Server Components can render it. `buttonVariants`, `cardVariants`, `inputVariants` and `breadcrumbs` are plain functions, callable in Server Components.
 
 ```tsx
 import Link from "next/link";
@@ -399,6 +399,21 @@ The input is 16px text (so iOS Safari doesn't zoom on focus), at least 44px tall
 />
 ```
 
+### Checkbox and Radio
+
+A native checkbox or radio in a labelled row at least 44px tall, in the accent colour: `label` names it (the whole row is clickable) and `hint` goes under it, linked with `aria-describedby`. Native props and the ref go to the input; `className` styles the wrapper and `rowClassName` the row (e.g. `rounded-lg px-2 hover:bg-accent/5`). Put radios in a `<fieldset>` with a `<legend>` and one `name`, so the arrow keys move between them; a disabled fieldset dims its rows too. For a few short options shown as buttons, use `SegmentedControl`.
+
+```tsx
+<Checkbox label={copy.keepDetails} hint={copy.storedNote} checked={keep} onChange={(event) => setKeep(event.target.checked)} />
+
+<fieldset>
+  <legend className="eyebrow mb-2">{t.houseSystem}</legend>
+  {systems.map((id) => (
+    <Radio key={id} name="house-system" value={id} label={t.houseSystems[id]} checked={system === id} onChange={() => setSystem(id)} />
+  ))}
+</fieldset>
+```
+
 ### SegmentedControl
 
 A group of toggle buttons where one is selected: `role="group"` named by `label`, one `aria-pressed` button per option, each a Tab stop activated with Enter or Space. `appearance="segmented"` (default) joins equal-width options in one bar, for switching a view; `appearance="chips"` shows separate chips that wrap, for picking a type in a form (it posts nothing: add a hidden input with the value). `onChange` gets the value the reader picked. For tabs that show and hide panels (Veyra's sign-in/sign-up switch), keep a `tablist`.
@@ -445,6 +460,17 @@ toast(t.savedToJournal, { action: <Link href="/journal">{t.open}</Link> });
 ```
 
 The message is announced through a polite `role="status"` region that is always mounted, so it is heard as it arrives. The toast area is a `section` named by `label`. It sits above the safe area on phones; lift it above a sticky bottom bar with `className` (e.g. `pb-20`). It rises in with `animate-toast-enter`, and only fades under reduced motion. Toasts are for confirmations only: an error goes next to what failed, in an `Alert`, because a toast leaves on its own. A modal `Dialog` makes the rest of the page inert, the toast area included, so close the dialog before calling `toast()`.
+
+### LoadingState and Divider
+
+`LoadingState` is a spinner with a visible `label` ("Calculating…") for a page or section that is loading: a `role="status"` region, so the label is announced, with the spinner hidden from assistive tech. `size` sets the spinner (40px by default) and `className` the room around it (`py-16` by default).
+
+`Divider` is a rule. With children it puts a short label in the middle, like the "or" between sign-in options; the label stays ordinary text, since a `separator` role would hide it from screen readers.
+
+```tsx
+{loading ? <LoadingState label={t.calculating} /> : <Chart data={data} />}
+<Divider>{copy.orEmail}</Divider>
+```
 
 ### ErrorState
 
