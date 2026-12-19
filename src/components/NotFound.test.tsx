@@ -33,6 +33,11 @@ describe("NotFound", () => {
     expect(screen.getByText("That page moved.")).toBeInTheDocument();
   });
 
+  it("renders no empty paragraphs for an empty message or code", () => {
+    const { container } = render(<NotFound title="Lost" message="" code="" homeLabel="Home" />);
+    expect(container.querySelectorAll("p")).toHaveLength(0);
+  });
+
   it("shows 404 by default, hidden from assistive technology, and a custom code", () => {
     const { rerender } = render(<NotFound title="Lost" homeLabel="Home" />);
     expect(screen.getByText("404")).toHaveAttribute("aria-hidden", "true");

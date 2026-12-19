@@ -16,6 +16,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { cn } from "../utils/cn.js";
+import { CloseButton } from "./CloseButton.js";
 
 export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, "open" | "title"> {
   /** Whether the dialog is shown (as a modal, with `showModal()`). */
@@ -247,25 +248,7 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
       )}
       {/* Last in the DOM so focus starts on the content's first control; shown top right. */}
       {showCloseButton && (
-        <button
-          type="button"
-          aria-label={closeLabel}
-          onClick={() => onOpenChange(false)}
-          className="absolute top-3 right-3 flex size-11 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors hover:text-text focus-ring"
-        >
-          <svg
-            aria-hidden
-            viewBox="0 0 16 16"
-            width={16}
-            height={16}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.5}
-            strokeLinecap="round"
-          >
-            <path d="m4 4 8 8m0-8-8 8" />
-          </svg>
-        </button>
+        <CloseButton label={closeLabel} onClick={() => onOpenChange(false)} className="absolute top-3 right-3" />
       )}
     </dialog>
   );
