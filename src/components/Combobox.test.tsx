@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { Combobox, type ComboboxOption } from "./Combobox.js";
@@ -163,6 +163,74 @@ describe("Combobox", () => {
     expect(screen.getByText("✓")).toBeInTheDocument();
   });
 
+  it("treats suggestions as stale after an edit: Enter then searches instead of picking", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const onEnter = vi.fn();
+    const { rerender } = render(<Fixed options={places} onSelect={onSelect} onEnter={onEnter} />);
+    await user.click(field());
+    rerender(<Fixed options={places.slice(0, 2)} onSelect={onSelect} onEnter={onEnter} />);
+    expect(field()).toHaveAttribute("aria-expanded", "true");
+    await user.type(field(), "x");
+    expect(field()).toHaveAttribute("aria-expanded", "false");
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(field()).toHaveAttribute("aria-expanded", "false");
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onEnter).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't bring back the suggestions a pick was made from", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const { rerender } = render(<Fixed options={[]} onSelect={onSelect} />);
+    await user.click(field());
+    rerender(<Fixed options={places} onSelect={onSelect} />);
+    await user.keyboard("{Enter}");
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    await user.tab();
+    await user.tab({ shift: true });
+    expect(field()).toHaveAttribute("aria-expanded", "false");
+    await user.keyboard("{Enter}");
+    expect(field()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("holds suggestions that arrive after focus left until the field is focused again", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Fixed options={[]} />);
+    await user.click(field());
+    await user.tab();
+    rerender(<Fixed options={places} />);
+    expect(field()).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("listbox", { hidden: true })).not.toBeVisible();
+    await user.tab({ shift: true });
+    expect(field()).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("option", { name: /Paris/ })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("leaves Enter to an IME composition", () => {
+    const onSelect = vi.fn();
+    const { rerender } = render(<Fixed options={[]} onSelect={onSelect} />);
+    field().focus();
+    rerender(<Fixed options={places} onSelect={onSelect} />);
+    fireEvent.keyDown(field(), { key: "Enter", isComposing: true });
+    expect(onSelect).not.toHaveBeenCalled();
+    fireEvent.keyDown(field(), { key: "Enter" });
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("scrolls the highlighted option into view", async () => {
+    const user = userEvent.setup();
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const { rerender } = render(<Fixed options={[]} />);
+    await user.click(field());
+    rerender(<Fixed options={places} />);
+    await user.keyboard("{ArrowDown}");
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ block: "nearest" });
+    // @ts-expect-error -- jsdom has no scrollIntoView; remove the stub again.
+    delete Element.prototype.scrollIntoView;
+  });
+
   it("passes input props through", () => {
     render(
       <>
@@ -174,6 +242,33 @@ describe("Combobox", () => {
     expect(screen.getByRole("combobox")).toHaveAttribute("autocomplete", "off");
   });
 });
+
+/** A field whose options the test sets directly, as an app's search results. */
+function Fixed({
+  options,
+  onSelect = () => {},
+  onEnter,
+}: {
+  options: ComboboxOption[];
+  onSelect?: (option: ComboboxOption) => void;
+  onEnter?: () => void;
+}) {
+  const [text, setText] = useState("Par");
+  return (
+    <>
+      <Combobox
+        aria-label="Birth place"
+        value={text}
+        onValueChange={setText}
+        options={options}
+        onSelect={onSelect}
+        onEnter={onEnter}
+        listLabel="Matching places"
+      />
+      <button type="button">Next</button>
+    </>
+  );
+}
 
 function PlaceFieldWith(props: { "aria-invalid": boolean; "aria-describedby": string }) {
   return (

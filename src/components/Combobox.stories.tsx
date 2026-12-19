@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { Combobox, type ComboboxOption } from "./Combobox.js";
 
@@ -23,8 +23,11 @@ function PlaceField({ value: initial, suggest, loading, confirmed: initiallyConf
   const [text, setText] = useState(initial);
   const [confirmed, setConfirmed] = useState(Boolean(initiallyConfirmed));
   const [options, setOptions] = useState<ComboboxOption[]>([]);
+  const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!suggest) return;
+    // The list shows while the field has focus.
+    input.current?.focus();
     // As a search's results would: after the field is on the page.
     const timer = setTimeout(() => setOptions(places));
     return () => clearTimeout(timer);
@@ -35,6 +38,7 @@ function PlaceField({ value: initial, suggest, loading, confirmed: initiallyConf
         Birth place
       </label>
       <Combobox
+        ref={input}
         id="birth-place"
         placeholder="City or town"
         value={text}
@@ -86,7 +90,7 @@ export const Default: Story = {
   },
 };
 
-/** The list open on the first suggestion. */
+/** The list open on the first suggestion, as search results arrive while the field has focus. */
 export const Open: Story = { args: { value: "Par", suggest: true } };
 
 export const Loading: Story = { args: { value: "Par", loading: true } };

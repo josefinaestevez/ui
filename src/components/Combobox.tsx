@@ -2,6 +2,7 @@
 
 import {
   forwardRef,
+  useEffect,
   useId,
   useState,
   type ForwardedRef,
@@ -35,7 +36,8 @@ export interface ComboboxProps<O extends ComboboxOption = ComboboxOption> extend
   onValueChange: (value: string) => void;
   /**
    * The suggestions for the current text. New suggestions (other ids) open the list with the first
-   * highlighted; an empty array closes it. Fetching, debouncing and caching stay in the app.
+   * highlighted; an empty array closes it. After an edit or a pick the current ones are stale and
+   * stay hidden until other ids arrive, so clear them on edit and fetch again. Fetching, debouncing and caching stay in the app.
    */
   options: O[];
   /** Called when the reader picks an option with Enter or a click. The list closes. */
@@ -67,7 +69,8 @@ export interface ComboboxProps<O extends ComboboxOption = ComboboxOption> extend
  * and Tab leaves it without picking; ArrowDown or Enter brings the last suggestions back. The app owns
  * the text and the options, so it decides when and how to search. Label the field with a `<label
  * htmlFor>` and the input's `id`; other props (`id`, `placeholder`, `aria-invalid`,
- * `aria-describedby`, `aria-required`…) and the ref go to the input.
+ * `aria-describedby`, `aria-required`…) and the ref go to the input. The list drops down under the
+ * field inside its container, so in a scrolling container (a `Dialog`'s body) leave it room below.
  */
 export const Combobox = forwardRef(function Combobox<O extends ComboboxOption>(
   {
@@ -85,6 +88,7 @@ export const Combobox = forwardRef(function Combobox<O extends ComboboxOption>(
     inputClassName,
     onKeyDown,
     onFocus,
+    onBlur,
     ...props
   }: ComboboxProps<O>,
   ref: ForwardedRef<HTMLInputElement>
@@ -92,18 +96,32 @@ export const Combobox = forwardRef(function Combobox<O extends ComboboxOption>(
   const listId = useId();
   const optionId = (index: number) => `${listId}-option-${index}`;
   const [open, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  // Whether the options still match the text: not after an edit or a pick, until new ones arrive.
+  // Stale options are never shown again, so Enter can't pick one meant for older text.
+  const [fresh, setFresh] = useState(false);
   // New suggestions open the list with the first one highlighted (state adjusted while rendering,
-  // React's pattern for state that follows a prop).
-  // Compared by ids, so an array rebuilt on every render with the same options doesn't reopen the list.
+  // React's pattern for state that follows a prop). Compared by ids, so an array rebuilt on every
+  // render with the same options doesn't reopen the list.
   const optionsKey = options.map((option) => option.id).join("\n");
   const [shownKey, setShownKey] = useState(optionsKey);
   if (optionsKey !== shownKey) {
     setShownKey(optionsKey);
+    setFresh(options.length > 0);
     setOpen(options.length > 0);
     setActiveIndex(options.length > 0 ? 0 : -1);
   }
-  const isOpen = open && options.length > 0;
+  const available = fresh && options.length > 0;
+  // Shown only while the field has focus: suggestions that arrive after the reader moved on wait
+  // until they come back.
+  const isOpen = open && focused && available;
+
+  // Focus stays in the field (aria-activedescendant), so keep the highlighted option in view.
+  useEffect(() => {
+    if (!isOpen || activeIndex < 0) return;
+    document.getElementById(`${listId}-option-${activeIndex}`)?.scrollIntoView?.({ block: "nearest" });
+  }, [isOpen, activeIndex, listId]);
 
   function close() {
     setOpen(false);
@@ -112,6 +130,7 @@ export const Combobox = forwardRef(function Combobox<O extends ComboboxOption>(
 
   function select(option: O) {
     close();
+    setFresh(false);
     onSelect(option);
   }
 
@@ -122,16 +141,17 @@ export const Combobox = forwardRef(function Combobox<O extends ComboboxOption>(
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event);
-    if (event.defaultPrevented) return;
+    // Enter or an arrow that ends an IME composition belongs to the composition.
+    if (event.defaultPrevented || event.nativeEvent.isComposing) return;
     if (event.key === "Enter") {
       if (isOpen && activeIndex >= 0) select(options[activeIndex]!);
       // Open with nothing highlighted (refocused), or closed on these suggestions: highlight the first.
-      else if (options.length > 0) reopen();
+      else if (available) reopen();
       else if (onEnter) onEnter();
       else return;
       event.preventDefault();
     } else if (event.key === "ArrowDown") {
-      if (options.length === 0) return;
+      if (!available) return;
       event.preventDefault();
       if (!isOpen) reopen();
       else setActiveIndex((index) => Math.min(index + 1, options.length - 1));
@@ -167,12 +187,22 @@ export const Combobox = forwardRef(function Combobox<O extends ComboboxOption>(
           type="text"
           role="combobox"
           value={value}
-          onChange={(event) => onValueChange(event.target.value)}
+          onChange={(event) => {
+            setFresh(false);
+            close();
+            onValueChange(event.target.value);
+          }}
           onKeyDown={handleKeyDown}
           onFocus={(event) => {
             onFocus?.(event);
-            // Back in the field: show the suggestions again, with nothing highlighted.
-            if (options.length > 0) setOpen(true);
+            setFocused(true);
+            // Back in the field: show the suggestions again, with nothing highlighted, unless they
+            // arrived while it was away (then the first stays highlighted).
+            if (available && !open) setOpen(true);
+          }}
+          onBlur={(event) => {
+            onBlur?.(event);
+            setFocused(false);
           }}
           aria-expanded={isOpen}
           aria-controls={listId}
