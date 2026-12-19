@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { LinkProps } from "../types.js";
 import { Header, type HeaderNavItem } from "./Header.js";
@@ -302,6 +302,21 @@ describe("Header", () => {
       for (let i = 0; i < 4; i++) await user.tab();
       expect(screen.getByRole("button", { name: "Next" })).toHaveFocus();
       expect(button).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("closes when the window widens until the button is hidden, whatever the breakpoint", async () => {
+      const user = userEvent.setup();
+      renderMenu();
+      const button = screen.getByRole("button", { name: "Menu" });
+      await user.click(button);
+      // Still shown: a resize alone doesn't close it.
+      act(() => window.dispatchEvent(new Event("resize")));
+      expect(button).toHaveAttribute("aria-expanded", "true");
+      // jsdom has no stylesheet, so hide the button as `sm:hidden` would.
+      button.style.display = "none";
+      act(() => window.dispatchEvent(new Event("resize")));
+      expect(button).toHaveAttribute("aria-expanded", "false");
+      expect(screen.getByRole("banner")).not.toHaveAttribute("data-menu-open");
     });
 
     it("ignores an Escape outside the header or one already handled", async () => {

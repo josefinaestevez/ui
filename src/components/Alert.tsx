@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../utils/cn.js";
+import { CloseButton } from "./CloseButton.js";
 import { isPresent } from "../utils/isPresent.js";
 
 type Tone = "danger" | "info";
@@ -86,29 +87,12 @@ export function Alert({
       </div>
       {hasMessage && isPresent(action) && <div className="flex shrink-0 items-center gap-2">{action}</div>}
       {hasMessage && onDismiss && dismissLabel && (
-        <button
-          type="button"
-          aria-label={dismissLabel}
+        <CloseButton
+          label={dismissLabel}
           onClick={onDismiss}
-          className={cn(
-            "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors hover:text-text focus-ring",
-            // Lines the icon up with the box's padding; inline there is no padding to absorb it.
-            boxed && "-mr-2"
-          )}
-        >
-          <svg
-            aria-hidden
-            viewBox="0 0 16 16"
-            width={16}
-            height={16}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.5}
-            strokeLinecap="round"
-          >
-            <path d="m4 4 8 8m0-8-8 8" />
-          </svg>
-        </button>
+          // Lines the icon up with the box's padding; inline there is no padding to absorb it.
+          className={cn(boxed && "-mr-2")}
+        />
       )}
     </div>
   );

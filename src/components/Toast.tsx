@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "../utils/cn.js";
+import { CloseButton } from "./CloseButton.js";
 import { isPresent } from "../utils/isPresent.js";
 
 export interface ToastOptions {
@@ -156,25 +157,7 @@ export function ToastProvider({ children, dismissLabel, label, duration = 5000, 
             </svg>
             <p className="min-w-0 flex-1 py-2 leading-relaxed">{shown.message}</p>
             {isPresent(shown.action) && <div className="flex shrink-0 items-center">{shown.action}</div>}
-            <button
-              type="button"
-              aria-label={dismissLabel}
-              onClick={dismiss}
-              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors hover:text-text focus-ring"
-            >
-              <svg
-                aria-hidden
-                viewBox="0 0 16 16"
-                width={16}
-                height={16}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.5}
-                strokeLinecap="round"
-              >
-                <path d="m4 4 8 8m0-8-8 8" />
-              </svg>
-            </button>
+            <CloseButton label={dismissLabel} onClick={dismiss} />
           </div>
         )}
       </section>

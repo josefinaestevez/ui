@@ -13,7 +13,7 @@ export interface HeaderMenuButtonProps {
  * Components (with `next/link` passed from one). It sets `data-menu-open` on the enclosing
  * `<header>`, whose nav shows itself through `group-data-[menu-open]/header:` utilities. Escape
  * inside the header, a click or focus moving outside it, a click on any of its links, Back/Forward
- * and widening past `sm` close it.
+ * and widening until the button is hidden (`sm` up) close it.
  */
 export function HeaderMenuButton({ label, controls }: HeaderMenuButtonProps) {
   const [open, setOpen] = useState(false);
@@ -43,13 +43,16 @@ export function HeaderMenuButton({ label, controls }: HeaderMenuButtonProps) {
       if ((event.target as Element).closest("a")) close();
     }
     // From `sm` up the button is hidden and the nav always shows, so nothing is left to close it.
-    const wide = window.matchMedia?.("(width >= 40rem)");
+    // Checks the button itself rather than a media query, so it follows the app's `--breakpoint-sm`.
+    function onResize() {
+      if (ref.current && getComputedStyle(ref.current).display === "none") close();
+    }
     document.addEventListener("pointerdown", onPointer);
     header.addEventListener("focusout", onFocusOut);
     document.addEventListener("keydown", onKey);
     header.addEventListener("click", onClick);
     window.addEventListener("popstate", close);
-    wide?.addEventListener("change", close);
+    window.addEventListener("resize", onResize);
     return () => {
       header.removeAttribute("data-menu-open");
       document.removeEventListener("pointerdown", onPointer);
@@ -57,7 +60,7 @@ export function HeaderMenuButton({ label, controls }: HeaderMenuButtonProps) {
       document.removeEventListener("keydown", onKey);
       header.removeEventListener("click", onClick);
       window.removeEventListener("popstate", close);
-      wide?.removeEventListener("change", close);
+      window.removeEventListener("resize", onResize);
     };
   }, [open]);
 

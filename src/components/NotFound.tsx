@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { LinkComponent } from "../types.js";
 import { cn } from "../utils/cn.js";
+import { isPresent } from "../utils/isPresent.js";
 import { buttonVariants } from "./buttonVariants.js";
 
 export interface NotFoundProps<C extends LinkComponent = "a"> {
@@ -35,19 +36,17 @@ export function NotFound<C extends LinkComponent = "a">({
   const Link: LinkComponent = linkComponent ?? "a";
   return (
     <div className={cn("mx-auto flex max-w-xl flex-col items-center gap-6 px-6 py-24 text-center", className)}>
-      {code != null && code !== false && (
+      {isPresent(code) && (
         <p aria-hidden="true" className="font-display text-7xl tracking-wide text-accent sm:text-8xl">
           {code}
         </p>
       )}
       <h1 className="arcana-title sm:text-4xl">{title}</h1>
-      {message != null && message !== false && (
-        <p className="font-text text-base leading-relaxed text-text-secondary">{message}</p>
-      )}
+      {isPresent(message) && <p className="font-text text-base leading-relaxed text-text-secondary">{message}</p>}
       <Link href={homeHref} className={buttonVariants()}>
         {homeLabel}
       </Link>
-      {children != null && typeof children !== "boolean" ? (
+      {isPresent(children) && typeof children !== "boolean" ? (
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">{children}</div>
       ) : null}
     </div>
