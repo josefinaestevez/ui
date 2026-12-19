@@ -1,5 +1,7 @@
 # Design system audit: Veyra vs Phase
 
+> The record of the audit that started the package. Since 0.7.0 the colours are named by role: `arcana-ink`, `-parchment`, `-mist`, `-muted`, `-accent` and `-danger` below are now `surface`, `text`, `text-secondary`, `text-muted`, `accent` and `danger` (README, "Moving off the deprecated names").
+
 Audited `veyra/src/app/globals.css`, `veyra/src/app/layout.tsx`, `veyra/src/components/ui/*`, `phase/app/globals.css`, `phase/app/layout.tsx` and `phase/components/*` (December 2026). Phase was built by copying Veyra's design, so most of the system comes from Veyra.
 
 ## Tokens (`globals.css`)
