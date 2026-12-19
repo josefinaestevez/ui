@@ -16,10 +16,10 @@ export interface LoadingStateProps {
 /**
  * A spinner with a visible label, for a page or section that is loading: the counterpart of
  * `ErrorState`. Render it in place of the content. Screen readers read a live region's changes,
- * not a region that arrives with its text, so the announcement goes in a `role="status"` region
- * that mounts empty and gets the label just after; the visible label and the spinner are hidden
- * from assistive tech. A Client Component that takes only serializable props, so Server Components
- * can render it.
+ * not a region that arrives with its text, so the label is a `role="status"` region that mounts
+ * empty and gets its text a moment later (it keeps its height meanwhile); the spinner is hidden
+ * from assistive tech. A Client Component that takes only serializable props, so Server
+ * Components can render it.
  */
 export function LoadingState({ label, size = 40, className }: LoadingStateProps) {
   const [announced, setAnnounced] = useState(false);
@@ -31,12 +31,10 @@ export function LoadingState({ label, size = 40, className }: LoadingStateProps)
   return (
     <div className={cn("flex flex-col items-center gap-4 py-16 text-center", className)}>
       <Spinner size={size} aria-hidden="true" className="text-accent" />
-      <p aria-hidden="true" className="font-text text-sm text-text-muted">
-        {label}
-      </p>
-      <span role="status" className="sr-only">
+      {/* One copy of the label, so it isn't found or read twice. min-h holds one line while empty. */}
+      <p role="status" className="min-h-5 font-text text-sm text-text-muted">
         {announced ? label : null}
-      </span>
+      </p>
     </div>
   );
 }

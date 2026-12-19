@@ -7,6 +7,8 @@ describe("LoadingState", () => {
     render(<LoadingState label="Calculating…" />);
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Calculating…"));
+    // Shown once, in the region itself.
+    expect(screen.getAllByText("Calculating…")).toHaveLength(1);
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 
@@ -23,6 +25,6 @@ describe("LoadingState", () => {
 
   it("mounts the status region empty, then adds the label, so it is announced", () => {
     const html = renderToString(<LoadingState label="Calculating…" />);
-    expect(html).toMatch(/role="status"[^>]*><\/span>/);
+    expect(html).toMatch(/role="status"[^>]*><\/p>/);
   });
 });

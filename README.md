@@ -487,7 +487,7 @@ The message is announced through a polite `role="status"` region that is always 
 
 ### LoadingState and Divider
 
-`LoadingState` is a spinner with a visible `label` ("Calculating…") for a page or section that is loading; render it in place of the content. Screen readers only read a live region's changes, so the label is announced through a `role="status"` region that mounts empty and gets the text just after (the visible copy and the spinner are hidden from assistive tech). `size` sets the spinner (40px by default) and `className` the room around it (`py-16` by default).
+`LoadingState` is a spinner with a visible `label` ("Calculating…") for a page or section that is loading; render it in place of the content. Screen readers only read a live region's changes, so the label is a `role="status"` region that mounts empty and gets its text just after, keeping its height meanwhile (the spinner is hidden from assistive tech). The label is on the page once. `size` sets the spinner (40px by default) and `className` the room around it (`py-16` by default).
 
 `Divider` is a rule. With children it puts a short label in the middle, like the "or" between sign-in options; the label stays ordinary text, since a `separator` role would hide it from screen readers.
 
