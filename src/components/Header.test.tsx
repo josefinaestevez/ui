@@ -319,6 +319,35 @@ describe("Header", () => {
       expect(screen.getByRole("banner")).not.toHaveAttribute("data-menu-open");
     });
 
+    it("closes when the button is hidden without a window resize (ResizeObserver)", async () => {
+      const callbacks: (() => void)[] = [];
+      const disconnect = vi.fn();
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          constructor(callback: () => void) {
+            callbacks.push(callback);
+          }
+          observe() {}
+          disconnect = disconnect;
+        }
+      );
+      try {
+        const user = userEvent.setup();
+        renderMenu();
+        const button = screen.getByRole("button", { name: "Menu" });
+        await user.click(button);
+        expect(callbacks).toHaveLength(1);
+        // E.g. the browser's default font size moved a rem breakpoint: the button hides, the window keeps its size.
+        button.style.display = "none";
+        act(() => callbacks[0]!());
+        expect(button).toHaveAttribute("aria-expanded", "false");
+        expect(disconnect).toHaveBeenCalled();
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
     it("ignores an Escape outside the header or one already handled", async () => {
       const user = userEvent.setup();
       render(
