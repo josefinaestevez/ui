@@ -71,7 +71,7 @@ for needle in "bg-surface" "text-text-secondary" "bg-accent" ".display-title" "@
 done
 
 # The page's default font is font-text (theme.css's --default-font-family), not Tailwind's sans stack.
-if ! grep -qE 'html,:host\{[^}]*font-family:var\(--font-inter' <<<"$css"; then
+if ! grep -qE '(html,:host|:host,html)\{[^}]*font-family:var\(--font-inter' <<<"$css"; then
   echo "error: the page's default font doesn't follow font-text in the fixture's compiled CSS" >&2
   exit 1
 fi
