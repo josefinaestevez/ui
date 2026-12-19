@@ -41,7 +41,7 @@ Pick a concrete target (e.g. 0.14.0, or "1.0.0") and put the same words in all f
 
 ### F2. Veyra behind
 
-`"@josefinaestevez/ui": "^0.6.0"` stops at 0.6.x, so Veyra has none of the role tokens, `Toast`, the phone `Header` menu, `--radius-button` or the compact `LanguageSwitcher`, and 495 class names that the removal in F1 would leave unstyled with no build error. The upgrade is mechanical: bump to `^0.12.0`, run the README's `perl` rename, check the `@theme` block (Veyra redefines no roles, so the 0.7.0 caveat shouldn't apply), and review the 0.9.0 `Disclosure` change, the only visual default that moved. Work in the Veyra repo; it unblocks F1.
+`"@josefinaestevez/ui": "^0.6.0"` stops at 0.6.x, so Veyra has none of the role tokens, `Toast`, the phone `Header` menu, `--radius-button` or the compact `LanguageSwitcher`, and 495 class names that the removal in F1 would leave unstyled with no build error. The upgrade is mechanical: bump to `^0.12.0`, run the README's `perl` rename, check the `@theme` block (Veyra sets its palette on the deprecated `--color-arcana-*` variables, the 0.7.0 caveat, which the rename also fixes), and review the 0.9.0 `Disclosure` change, the only visual default that moved. Work in the Veyra repo; it unblocks F1.
 
 ### F3. Extracted components without consumers
 
