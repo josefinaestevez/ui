@@ -132,7 +132,7 @@ jobs:
       # Changesets CLI v3 (v1 parsed CLI output, which v3 changed), so it can
       # push the vX.Y.Z tag and create the GitHub release after publishing.
       - if: steps.gate.outputs.run == 'true'
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           # `changeset version` only edits package.json; the npm script also
